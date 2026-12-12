@@ -1,0 +1,182 @@
+# Step-by-Step Operator Execution Guide (Abductive Discovery Critic v1.6)
+
+This guide tells you **exactly what to type into Google Antigravity chat**, what happens automatically behind the scenes, what files to inspect at each of the **3 Human Wait Gates**, and how to handle Test #1 grading, Round 2 mutations, quota resets, and calibration benchmarks.
+
+> **Golden Rule:** You never need to copy-paste huge Markdown blocks between chats anymore. Just open Antigravity in this workspace (`c:\Users\karki\Desktop\discovery-scientific`) and follow the 6 steps below in order.
+
+---
+
+## Step 0: One-Time Setup Check (2 Minutes, First Run Only)
+
+1. Open this workspace (`c:\Users\karki\Desktop\discovery-scientific`) in Google Antigravity.
+2. In chat, type:
+   ```text
+   /agents
+   ```
+   Confirm you see all **5 custom subagents**:
+   - `bottleneck-scout`
+   - `researcher-a`
+   - `researcher-b`
+   - `researcher-c`
+   - `researcher-d`
+3. Confirm your **4 installed Science plugins** are enabled (`Scientific Literature`, `Genomics`, `Structural Biology`, `Chemistry`).
+4. *(Optional, recommended)* Save a clean baseline Git commit in PowerShell so every future discovery round is tracked cleanly:
+   ```powershell
+   git add .
+   git commit -m "Initialize Abductive Discovery Critic v1.6 workspace"
+   ```
+
+---
+
+## Step 1: Launch Bottleneck Scout & Clear Human Wait Gate #1
+
+Open a **fresh Antigravity chat** and paste this prompt (replacing the bracketed text with your broad topic):
+
+```text
+Using the abductive-discovery skill, run Step 0 (bottleneck-scout) for Round 1 on this broad bioscience topic:
+[INSERT YOUR BROAD TOPIC HERE — e.g., "Treatment resistance and post-withdrawal relapse in idiopathic pulmonary fibrosis"]
+
+Mine terminated/null clinical trials, human genetics-vs-drug-failure gaps, and primary literature, pre-download 2-3 open-access starter PDFs into data/papers/ if available, and stop at Human Wait Gate #1 with Options 1-4.
+```
+
+### What Happens Automatically
+- `bottleneck-scout` queries `clinical-trials-database`, `opentargets-database`, `chembl-database`, PubMed/Europe PMC/OpenAlex/bioRxiv, and checks `artifacts/discovery_ledger.md` so you don't repeat dead ends.
+- It presents **3–4 unsolved bottlenecks**, **Options 1–4** (ranked from most practical to most unconventional, framed mechanism-neutrally), and a **Starter Reading & Data Kit**, then **STOPS**.
+
+### What YOU Do at Human Wait Gate #1
+1. Read Options 1–4. Pick the option that excites you most (or propose a custom mix).
+2. Reply in the **same chat** with one of these:
+   ```text
+   I choose Option 2 (Priority Novelty Focus: Mechanistic). Please write artifacts/round_1/target_problem.md and validate it with check_artifact.py.
+   ```
+   *(If you suspect a specific mechanism, you can mention it—`bottleneck-scout` will keep the core discovery question mechanism-neutral and quarantine your hunch under `Optional Initial Lead` so Engine 1 stays unbiased.)*
+3. Wait until Antigravity confirms `artifacts/round_1/target_problem.md` passed `check_artifact.py`.
+
+---
+
+## Step 2: Run the Autonomous Blinded Discovery Core (`pre_audit`)
+
+Once `artifacts/round_1/target_problem.md` is validated, paste this prompt in chat:
+
+```text
+Using the abductive-discovery skill, launch run_discovery_round.py via run_workflow for Round 1 with:
+- mode: "pre_audit"
+- dual_seed: true
+- max_retries: 2
+
+Run automatically until Human Wait Gate #2 (after audit_turn1.md passes check_artifact.py) and summarize the Turn 1 live citation audit for my review.
+```
+
+### What Happens Automatically Behind the Scenes (Hands-Off!)
+You can step away while Antigravity runs all four phases with quota-smart model tiering (`flash` for data gathering, `pro` for deep reasoning) and deterministic `check_artifact.py` gates after every file:
+1. **Phase 1 — Blinded Evidence Packet (`artifact_1.md`, `flash`):** `researcher-a` gathers 5–8 `[S#]` sources meeting the Mandatory Composition Quota (`>=2` failed/null/contradictory, `>=1` outlier/resilience, `>=1` orthogonal), downloads OA full texts into `data/papers/` for Methods/Supplement mining, pulls raw orthogonal cross-DB metrics (Open Targets, GTEx, gnomAD, HPA, AlphaFold, ChEMBL), and writes strictly neutral evidence (**zero hypotheses**).
+2. **Phase 2 — Physically Blinded Parallel Split (`pro`):**
+   - `researcher-b` (Stage 2A) reads **ONLY** `artifact_1.md`, runs 2–3 fresh disconfirmation searches (`[C#]`), and writes `critique_2a.md`.
+   - At the exact same time, two `researcher-a` workers run **Seed A** (Biophysical/Mechanical/Energetic) and **Seed B** (Compartmental/Evolutionary/Dynamical) in isolated payloads—enforcing all 9 anomaly categories, Quantitative Bridge B equations with units (`biophysics_check.py`), Dual-Seed Non-Collapse, and the **Wildcard Seat**—without writing to disk until Stage 2A locks!
+3. **Phase 3 — Unlocked Adversarial Critique & Reality Audit (`pro`):** The same `researcher-b` session unlocks `artifact_2a*.md` + `artifact_2b*.md`, writes `critique_part1.md` (concrete cohort DAGs, Pairwise Tournament, Wildcard Seat, functional-synonym prior-art sweep) and `critique_part2.md` (**6-Point Biological Reality Sanity Audit** + **5R Human Genetic Triangulation** + Wildcard White-Space Protection + Step 13.5 Steelman & Minimal Viable Repair + Step 14 7 Stress Points).
+4. **Phase 4 — Live Citation & Prior-Art Audit (`pro`):** `researcher-c` Turn 1 verifies every `[S#]`/`[C#]` citation live (`citation-checker`, PubMed, OpenAlex, Europe PMC, ClinicalTrials.gov), executes Engine 2's Mandatory Prior-Art Handoff (`[P#]`), requires a real clickable URL on every `Verified Match`, writes `audit_turn1.md`, and **STOPS at Human Wait Gate #2**.
+
+---
+
+## Step 3: Clear Human Wait Gate #2 (Inspect Citations & Optional PDF Rescue)
+
+### What YOU Do at Human Wait Gate #2
+1. Open [artifacts/round_1/audit_turn1.md](../artifacts/round_1/audit_turn1.md) (and click the `citation-check-viewer` sidecar pill in chat if loaded).
+2. Check the **Support Verdict** column:
+   - **`Verified Match`:** Confirmed live with a clickable URL -> safe for Turn 2.
+   - **`Mismatched-Contradicted`:** Primary source contradicted the claim -> automatically dropped.
+   - **`UNVERIFIED — Paywall or Snippet Truncated`:** Real paper, but exact numbers were behind a paywall -> barred from Turn 2 primary support *unless you rescue it*.
+3. *(Optional PDF Rescue)* If a critical paywalled paper was marked `UNVERIFIED — Paywall or Snippet Truncated` and you have the PDF:
+   - Drop the PDF into `data/papers/` (or paste the exact quote in chat), and tell Antigravity to inspect it and update `audit_turn1.md` before Turn 2A.
+4. *(Optional Cross-Model Sanity Check)* Want a second opinion on a high-stakes candidate before designing experiments? You can paste `artifact_1.md` (first) and then `artifact_2a*.md` + `artifact_2b*.md` into another frontier model family and compare with `critique_part1.md` / `critique_part2.md`.
+5. When satisfied, approve **Turn 2A & 2B** by pasting:
+
+```text
+Human Wait Gate #2 approved. Launch run_discovery_round.py via run_workflow for Round 1 with:
+- mode: "post_audit"
+- max_retries: 2
+
+Stop at Human Wait Gate #3 and summarize the Two-Block 0-3 Scorecard, Step 19 Final Ruling, and emitted handoff file.
+```
+
+---
+
+## Step 4: Clear Human Wait Gate #3 (Act on the Final Ruling)
+
+Antigravity will finish `validation_part1.md` and `validation_part2.md` and present the **Step 19 Final Scientific Decision**. Follow the exact branch matching the ruling:
+
+### Branch A: Ruling = `ADVANCE` (Run Pre-Registered Test #1 + Engine 4 Grader)
+Antigravity has generated **both**:
+- `artifacts/round_1/advance_brief.md` (exact Test #1A + Test #1B triangulation protocol & wet-lab Test #2 bridge)
+- `artifacts/round_1/test1_protocol.lock.json` (machine-locked biological IDs, contrast direction, validity gate, negative-control calibration, and numeric cutoffs)
+
+**How to execute Test #1:**
+- **Option 1 — Code-First Automatic Execution (Recommended when data/APIs are public):** Paste:
+  ```text
+  Human Wait Gate #3 approved (ADVANCE). Please fetch the pre-registered Test #1A and Test #1B datasets specified in artifacts/round_1/advance_brief.md into data/test_1/ (using our Science plugins or Python), then invoke researcher-d (model: flash) to run programmatic grading (grade_test1.py) against artifacts/round_1/test1_protocol.lock.json, write artifacts/round_1/artifact_4_grade.md, validate it with check_artifact.py, and update artifacts/discovery_ledger.md.
+  ```
+- **Option 2 — Manual Browser Portal Export Fallback:** If Test #1 uses a manual browser export (e.g., GEO2R TSV, DepMap CSV, or screenshot), download the exported file(s) into `data/test_1/`, then paste:
+  ```text
+  I placed the Test #1 export files in data/test_1/ ([list filenames and which contrast each file represents]). Please invoke researcher-d (model: flash) to grade them programmatically against artifacts/round_1/advance_brief.md and artifacts/round_1/test1_protocol.lock.json, write artifacts/round_1/artifact_4_grade.md, validate with check_artifact.py, and update artifacts/discovery_ledger.md.
+  ```
+- **If `artifact_4_grade.md` returns `PASS — Model 1 Supported`:** `researcher-d` automatically creates `artifacts/round_1/collaborator_pitch.md`—a verified 1-page wet-lab bridge brief ready to share with a collaborator or CRO!
+
+---
+
+### Branch B: Ruling = `REVISE` or `DEFER` (Launch Round 2 Mutation — Max 2 Rounds)
+Antigravity has generated `artifacts/round_1/artifact_3_mutation.md` listing the narrowed question, Refuted Dead-Ends Blacklist, and mandatory new-source requirement.
+
+To launch Round 2 (uses `dual_seed: false` to stay focused and save Gemini Pro quota):
+```text
+Human Wait Gate #3 approved (Round 2 Mutation). Copy artifacts/round_1/artifact_3_mutation.md into artifacts/round_2/artifact_3_mutation.md, then run run_discovery_round.py via run_workflow with:
+- round_num: 2
+- mode: "pre_audit"
+- dual_seed: false
+- max_retries: 2
+
+Stop at Human Wait Gate #2 for my review.
+```
+*(Hard Cap Rule: Round 2 is the final mutation round—at the end of Round 2, Engine 3 must rule either `ADVANCE` or `REJECT`.)*
+
+---
+
+### Branch C: Ruling = `REJECT`
+Antigravity has archived `artifacts/round_1/closure_postmortem.md` and recorded the refuted dead end in `artifacts/discovery_ledger.md`.
+Simply open a fresh chat and either pick a different Option (1–4) from Step 0 or start a brand-new topic in `round_2`!
+
+---
+
+## Step 5: Essential Playbooks & Troubleshooting
+
+### 1. Resuming After a 5-Hour Gemini Pro Quota Reset
+Because `run_discovery_round.py` is **checkpointed**, you never lose progress or burn tokens repeating finished stages. Once your quota refreshes, just re-run the exact same prompt:
+```text
+Resume run_discovery_round.py via run_workflow for Round 1 (mode: "pre_audit", dual_seed: true). Automatically skip any stages whose validated artifacts already exist on disk.
+```
+
+### 2. Installing Optional Python Bioinformatics Packages (On Demand)
+`check_artifact.py` runs with zero extra packages. If a Code-First Test #1 requires `scipy`, `statsmodels`, `biopython`, or `openpyxl` (e.g., patient-paired responder-stratified differential expression), set up a local virtual environment once in PowerShell:
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-bio.txt
+```
+
+### 3. Running a Retrospective Time-Travel Calibration Benchmark (`T0`)
+Want to prove the pipeline can rediscover a real 2024–2025 biological breakthrough **without** peeking at papers published after it? Supply a `cutoff_date` (`T0`) right from Step 0:
+```text
+Using the abductive-discovery skill in Retrospective Benchmark Mode (cutoff_date: "2023-12-31"), run Step 0 (bottleneck-scout) for Round 1 on:
+[HISTORICAL PRE-2024 BOTTLENECK TOPIC]
+Enforce --cutoff-date 2023-12-31 in check_artifact.py across every stage so zero post-2023 citations leak in.
+```
+And pass `"cutoff_date": "2023-12-31"` in `run_discovery_round.py` Args—`check_artifact.py` will deterministically reject any artifact mentioning a post-`T0` citation year.
+
+### 4. Manually Running the Validator Yourself (Optional)
+You can check any artifact anytime from PowerShell:
+```powershell
+python .agents/skills/abductive-discovery/scripts/check_artifact.py --stage artifact_1 --file artifacts/round_1/artifact_1.md --round-dir artifacts/round_1
+```
+Run the full validator self-test suite anytime:
+```powershell
+python -m unittest discover -s .agents/skills/abductive-discovery/scripts -p "test_*.py" -v
+```

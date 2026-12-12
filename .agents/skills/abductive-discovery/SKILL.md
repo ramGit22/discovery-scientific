@@ -1,0 +1,101 @@
+---
+name: abductive-discovery
+description: >-
+  Orchestrates the Abductive Discovery Critic v1.6 bioscience discovery pipeline in Google Antigravity
+  using 5 custom subagents (bottleneck-scout, researcher-a, researcher-b, researcher-c, researcher-d),
+  quota-smart flash/pro model tiering, physically blinded run_workflow parallelism, deterministic
+  check_artifact.py gates, installed Science plugins, and 3 strategic Human Wait Gates.
+  Use when running a bioscience discovery round, bottleneck scouting, hypothesis stress-testing,
+  live citation auditing, or pre-registered Test #1 grading.
+---
+
+# Abductive Discovery Critic v1.6 — Orchestrator Skill
+
+This skill replaces the manual browser Order of Operations with a Git-backed, file-driven Antigravity pipeline engineered for **maximum true biological novelty** and **minimum wasted effort on faulty LLM hypotheses**.
+
+## Quota-Smart Model Tiering (Gemini Pro 5-Hour Window)
+
+Pass `model` explicitly at invocation time (`invoke_subagent` or `run_workflow`):
+
+| Stage / Subagent | Model Tier | Rationale |
+| :--- | :--- | :--- |
+| `bottleneck-scout` (Prompt 0) | `flash` (initial retrieval) or `pro` (bottleneck framing) | High-volume trial/literature scan; concise option framing. |
+| `researcher-a` Turn 1 (`artifact_1.md`) | `flash` | High-volume literature/OA full-text/cross-DB raw metric extraction (strictly zero hypotheses). |
+| `researcher-a` Turn 2A & 2B (`artifact_2a*.md`, `artifact_2b*.md`) | `pro` | Deep anomaly triage, counterfactuals, Quantitative Bridge B + Python dimensional checks, Wildcard generation. |
+| `researcher-b` Stages 2A, 2B-1, 2B-2 (`critique_*.md`) | `pro` | Blinded adversarial critique, concrete cohort DAGs, Pairwise Tournament, 6-Point Reality Audit, 5R Genetics, Step 13.5 Steelman. |
+| `researcher-c` Turns 1, 2A, 2B (`audit_turn1.md`, `validation_*.md`) | `pro` | Live citation/URL/prior-art audit, EIG Test #1A/#1B + Negative-Control design, Two-Block 0–3 Scorecard, `test1_protocol.lock.json`. |
+| `researcher-d` Engine 4 (`artifact_4_grade.md`) | `flash` | Deterministic Python parsing, patient-paired/responder-stratified scripts, strict lockfile grading. |
+
+---
+
+## End-to-End Execution Procedure
+
+### Stage 0 — Bottleneck Scouting & Human Wait Gate #1
+1. Invoke `bottleneck-scout` with the user's broad bioscience topic (and optional `cutoff_date` `T0` if running a Retrospective Benchmark).
+2. `bottleneck-scout` mines terminated/null Phase 2–3 trials (`clinical-trials-database`), human-genetics-vs-drug-failure gaps (`opentargets-database`, `chembl-database`), and primary literature, optionally pre-downloading 2–3 OA full-text PDFs into `data/papers/`.
+3. **HUMAN WAIT GATE #1**: Present Options 1–4 and the Starter Kit to the user. Wait for their chosen option (or custom mix).
+4. Resume the same `bottleneck-scout` subagent via `send_message` to write `artifacts/round_<n>/target_problem.md` (applying the Anti-Anchoring Custom-Mix Rule) and pass:
+   ```powershell
+   python .agents/skills/abductive-discovery/scripts/check_artifact.py --stage target_problem --file artifacts/round_1/target_problem.md --round-dir artifacts/round_1
+   ```
+
+### Stages 1–3A — Autonomous Blinded Core via `run_workflow` (`pre_audit`)
+Launch [run_discovery_round.py](./scripts/run_discovery_round.py) using `run_workflow` with `ScriptPath` pointing to its absolute path and `Args`:
+```json
+{
+  "round_num": 1,
+  "mode": "pre_audit",
+  "dual_seed": true,
+  "cutoff_date": null,
+  "max_retries": 2
+}
+```
+*(Set `"dual_seed": false` for targeted Round 2 mutations to save quota.)*
+
+What `run_discovery_round.py` executes automatically (with **Checkpointed Resumability** — any stage whose artifact already passes `check_artifact.py` is skipped automatically on resume):
+1. **Phase 1 (`researcher-a`, `model="flash"`)**: Builds blinded `artifact_1.md` (5–8 `[S#]` sources meeting the Mandatory Composition Quota, OA full-text/supplement mining, cross-DB raw metrics, zero hypotheses) -> validates with `check_artifact.py`.
+2. **Phase 2 (Physically Blinded `parallel()`)**:
+   - Stateful `researcher-b` (`model="pro"`) executes Stage 2A reading **ONLY** `artifact_1.md` -> writes `critique_2a.md` (`[C#]` 2025–2026 disconfirmation searches + simplest non-novel explanation).
+   - Concurrently, `researcher-a` (`model="pro"`) runs Dual-Seeded **Seed A** (Biophysical/Mechanical/Energetic) and **Seed B** (Compartmental/Evolutionary/Dynamical) Turn 2A -> Turn 2B (or `Standard`) into isolated return payloads so `researcher-b` physically cannot see any hypotheses during Stage 2A.
+   - After `parallel()` completes, `artifact_2a*.md` and `artifact_2b*.md` are written to `artifacts/round_<n>/` and validated by `check_artifact.py`.
+3. **Phase 3 (Statefully Unlocked `researcher-b`, `model="pro"`)**: Unlocks `artifact_2a*.md` + `artifact_2b*.md` in the same `researcher-b` conversation -> writes `critique_part1.md` (DAGs, Pairwise Tournament, Wildcard Seat, Functional-Synonym Prior-Art) -> writes `critique_part2.md` (6-Point Biological Reality Audit, 5R Genetic Triangulation, `biophysics_check.py`, Wildcard White-Space Protection, Step 13.5 Steelman, Step 14 Verdict) -> validates each with `check_artifact.py`.
+4. **Phase 4 (`researcher-c` Turn 1, `model="pro"`)**: Executes Step 17 Live Citation, Quote, Prior-Art (`[P#]`), and Execution Log Audit -> writes `audit_turn1.md` -> validates URL presence for every `Verified Match` with `check_artifact.py` -> **HALTS for Human Wait Gate #2**.
+
+### Human Wait Gate #2 — Live Audit Inspection & Optional PDF Rescue
+1. Present `artifacts/round_<n>/audit_turn1.md` (and open `citation-check-viewer` with its `sidecar://` link if generated).
+2. Let the user review `UNVERIFIED — Paywall or Snippet Truncated` rows and optionally drop missing full-text PDFs into `data/papers/` (or paste verbatim quotes) to rescue key claims.
+3. Wait for explicit user approval to proceed to Turn 2A/2B.
+
+### Stage 3B — Experimental Design, Scorecard & Final Ruling (`post_audit`)
+Run [run_discovery_round.py](./scripts/run_discovery_round.py) with:
+```json
+{
+  "round_num": 1,
+  "mode": "post_audit",
+  "cutoff_date": null,
+  "max_retries": 2
+}
+```
+This runs `researcher-c` (`model="pro"`) Turn 2A (`validation_part1.md`: EIG matrix, Test #1A + Test #1B orthogonal triangulation, Negative-Control Specificity Calibration, cross-checked against `audit_turn1.md` for zero UNVERIFIED leaks) and Turn 2B (`validation_part2.md`: non-averaged Two-Block 0–3 Scorecard, Dimension 1 full-text cap check, Step 19 rulings, and standalone handoff file `advance_brief.md` + `test1_protocol.lock.json`, `artifact_3_mutation.md`, or `closure_postmortem.md`).
+
+### Human Wait Gate #3 — Execute Final Ruling
+- **If `ADVANCE`**:
+  1. Review `artifacts/round_<n>/advance_brief.md` and `artifacts/round_<n>/test1_protocol.lock.json`.
+  2. Download/stage Test #1A (and Test #1B) datasets or portal exports into `data/test_1/` (or let `researcher-d` fetch public APIs/matrices directly via Code-First Python).
+  3. Invoke `researcher-d` (`model="flash"`) to execute programmatic grading (`grade_test1.py`), Negative-Control Specificity Calibration, and `artifact_4_grade.md` validated against `test1_protocol.lock.json`.
+  4. On verified `PASS`, `researcher-d` updates `artifacts/discovery_ledger.md` and emits `artifacts/round_<n>/collaborator_pitch.md`.
+- **If `REVISE` or `DEFER`**:
+  1. Review `artifacts/round_<n>/artifact_3_mutation.md` (strictly capped at **Round 2 of 2 MAX**).
+  2. After user approval, copy `artifact_3_mutation.md` as the Round 2 seed into `artifacts/round_2/` and run `run_discovery_round.py` with `"round_num": 2, "dual_seed": false`.
+- **If `REJECT`**:
+  1. Archive `artifacts/round_<n>/closure_postmortem.md`, ensure `artifacts/discovery_ledger.md` is updated, and choose a new Option from Prompt 0.
+
+---
+
+## Automated Gate Retry Loop
+Whenever `check_artifact.py` fails (exit code `1`), pass its JSON error list and remediation hints from [quick_fix_remediations.md](./references/quick_fix_remediations.md) back to the same subagent (max 2 auto-repairs). If a gate still fails after 2 retries, stop and escalate cleanly to the user.
+
+## Optional Cross-Model Sanity Check (High-Stakes Wet-Lab Candidates)
+Before committing significant wet-lab resources, you can drop these clean, self-contained Markdown files into an independent frontier model family for a second opinion on Engine 2:
+1. First send `artifacts/round_<n>/artifact_1.md` ONLY (blind Stage 2A check).
+2. Then send `artifacts/round_<n>/artifact_2a*.md` + `artifacts/round_<n>/artifact_2b*.md` and compare against `artifacts/round_<n>/critique_part1.md` and `critique_part2.md`.

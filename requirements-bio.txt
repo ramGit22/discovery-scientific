@@ -1,0 +1,17 @@
+# Optional Python dependencies for Code-First quantitative reanalysis (Engine 1 Step 3, Engine 2 Step 13, Engine 4)
+# Note: check_artifact.py requires ONLY the Python 3.12 standard library (zero external dependencies).
+# Install on demand inside a local virtual environment:
+#   python -m venv .venv
+#   .\.venv\Scripts\Activate.ps1
+#   pip install -r requirements-bio.txt
+
+numpy>=1.26
+pandas>=2.2
+requests>=2.31
+scipy>=1.13
+statsmodels>=0.14
+openpyxl>=3.1
+biopython>=1.83
+# Optional specialized packages (install if needed for small-molecule or raw RNA-seq count modeling):
+# rdkit>=2024.3
+# pydeseq2>=0.4

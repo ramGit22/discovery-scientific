@@ -1,0 +1,910 @@
+#!/usr/bin/env python3
+"""
+Deterministic Artifact Gate Validator for Abductive Discovery Critic v1.6 (SOTA Edition).
+
+Uses ONLY the Python 3.12 standard library (zero external dependencies).
+Enforces blinding, source quotas, <=25-word quotes, quantitative Bridge B units,
+6-Point Biological Reality Audit, live Retrieved URLs, UNVERIFIED leakage prevention,
+non-averaged Block A/B scorecards, Dimension 1 full-text caps, 2-round mutation caps,
+Validity Gate & Negative-Control locks, test1_protocol.lock.json cross-verification,
+and optional Retrospective Benchmark (--cutoff-date T0) leak detection.
+
+Usage:
+  python check_artifact.py --stage <stage> --file <path> [--round-dir <dir>] [--cutoff-date YYYY-MM-DD] [--json]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from dataclasses import dataclass, asdict
+from pathlib import Path
+from typing import Iterable
+
+
+STAGES = (
+    "target_problem",
+    "artifact_1",
+    "artifact_2a",
+    "artifact_2b",
+    "critique_2a",
+    "critique_part1",
+    "critique_part2",
+    "audit_turn1",
+    "validation_part1",
+    "validation_part2",
+    "artifact_4_grade",
+)
+
+VALID_EVIDENCE_STATES = (
+    "Discovered",
+    "Inspected",
+    "Retrieved",
+    "Analysed",
+    "Independently Replicated",
+)
+
+UNFILLED_PLACEHOLDER_PATTERNS = (
+    re.compile(r"\[Yes/No(?:/N/A|/None|[^\]]*)?\]", re.IGNORECASE),
+    re.compile(r"\[List explicitly or write \"None\"\]", re.IGNORECASE),
+    re.compile(r"\[INSERT\s+[A-Z0-9 _/()-]+\]", re.IGNORECASE),
+)
+
+UNIT_PATTERN = re.compile(
+    r"(?:\b\d+(?:\.\d+)?\s*(?:μm|um|mm|cm|nm|pM|nM|μM|uM|mM|M|ms|sec|s|min|hr|h|days?|Pa|kPa|MPa|pN|nN|kT|kcal|kJ|J|mol|mmol|μmol|umol|Da|kDa|mV|Hz|mL|μL|uL|L|ng|mg|μg|ug|kg|TPM|FPKM|CPM|bp|kb|Mb|°C|K|%)\b)"
+    r"|(?:(?:μm|um|mm|nm|nM|μM|uM|mM|pM|kPa|Pa|kT|kDa|mV|TPM|mg/mL|ng/mL|μm\^?2/s|um\^?2/s|s\^-1|min\^-1|h\^-1))",
+)
+
+MATH_OP_PATTERN = re.compile(r"(?:[=<>≤≥∝~]|<=|>=|\bsqrt\b|\blog\b|\bexp\b|/|[\^×\*])")
+
+
+@dataclass
+class Issue:
+    code: str
+    message: str
+    remediation: str = ""
+    severity: str = "ERROR"  # ERROR or WARNING
+
+
+def parse_markdown_tables(text: str) -> list[dict]:
+    """Parse GitHub-flavored Markdown tables into lists of header + dict rows."""
+    tables: list[dict] = []
+    lines = text.splitlines()
+    i = 0
+    while i < len(lines) - 1:
+        line = lines[i].strip()
+        next_line = lines[i + 1].strip()
+        if "|" in line and re.match(r"^\|?[\s:\-|\+]+\|?$", next_line) and "-" in next_line:
+            headers = [c.strip() for c in line.strip("|").split("|")]
+            rows: list[dict[str, str]] = []
+            raw_rows: list[list[str]] = []
+            j = i + 2
+            while j < len(lines):
+                rline = lines[j].strip()
+                if not rline or "|" not in rline:
+                    break
+                cells = [c.strip() for c in rline.strip("|").split("|")]
+                raw_rows.append(cells)
+                row_map = {}
+                for idx, h in enumerate(headers):
+                    row_map[h] = cells[idx] if idx < len(cells) else ""
+                rows.append(row_map)
+                j += 1
+            tables.append({"headers": headers, "rows": rows, "raw_rows": raw_rows})
+            i = j
+        else:
+            i += 1
+    return tables
+
+
+def extract_section(text: str, heading_regex: str) -> str:
+    """Return text from the first heading matching heading_regex until the next same-or-higher heading."""
+    lines = text.splitlines()
+    start_idx = None
+    start_level = None
+    pat = re.compile(heading_regex, re.IGNORECASE)
+    for idx, line in enumerate(lines):
+        m = re.match(r"^(#{1,6})\s+(.*)$", line.strip())
+        if m and pat.search(m.group(2)):
+            start_idx = idx
+            start_level = len(m.group(1))
+            break
+    if start_idx is None:
+        return ""
+    out = [lines[start_idx]]
+    for line in lines[start_idx + 1 :]:
+        m = re.match(r"^(#{1,6})\s+", line.strip())
+        if m and len(m.group(1)) <= start_level:
+            break
+        out.append(line)
+    return "\n".join(out)
+
+
+def check_required_patterns(text: str, patterns: Iterable[tuple[str, str, str, str]], issues: list[Issue]) -> None:
+    for code, regex, message, remediation in patterns:
+        if not re.search(regex, text, re.IGNORECASE | re.MULTILINE):
+            issues.append(Issue(code=code, message=message, remediation=remediation))
+
+
+def check_footer_complete(text: str, issues: list[Issue], footer_regex: str = r"Self-Audit Footer") -> None:
+    if not re.search(footer_regex, text, re.IGNORECASE):
+        issues.append(
+            Issue(
+                code="FOOTER_MISSING",
+                message="Mandatory Self-Audit Footer section is missing.",
+                remediation="Add and complete the Mandatory Self-Audit Footer before closing the artifact.",
+            )
+        )
+        return
+    footer = extract_section(text, footer_regex) or text[-1200:]
+    for pat in UNFILLED_PLACEHOLDER_PATTERNS:
+        m = pat.search(footer)
+        if m:
+            issues.append(
+                Issue(
+                    code="FOOTER_INCOMPLETE",
+                    message=f"Unfilled placeholder found in Self-Audit Footer: {m.group(0)}",
+                    remediation="Replace every [Yes/No] or template placeholder in the Self-Audit Footer with an explicit answer.",
+                )
+            )
+            break
+
+
+def check_cutoff_date(text: str, cutoff_date: str | None, issues: list[Issue]) -> None:
+    if not cutoff_date:
+        return
+    m_cut = re.match(r"^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$", cutoff_date.strip())
+    if not m_cut:
+        issues.append(
+            Issue(
+                code="CUTOFF_FORMAT_INVALID",
+                message=f"Invalid --cutoff-date `{cutoff_date}` (expected YYYY-MM-DD).",
+            )
+        )
+        return
+    cutoff_year = int(m_cut.group(1))
+    leaked_years: set[int] = set()
+    for line in text.splitlines():
+        if re.search(r"cutoff\s*date|T0|Anti-Anchoring Note|stress-test against newer", line, re.IGNORECASE):
+            continue
+        for ym in re.finditer(r"(?:\b(20\d{2})\b)", line):
+            yr = int(ym.group(1))
+            if cutoff_year < yr <= 2030:
+                leaked_years.add(yr)
+    if leaked_years:
+        yrs = ", ".join(str(y) for y in sorted(leaked_years))
+        issues.append(
+            Issue(
+                code="CUTOFF_T0_LEAK",
+                message=f"Retrospective Benchmark T0 ({cutoff_date}) violated: detected post-T0 year(s): {yrs}.",
+                remediation=f"Remove all citations, preprints, or trial results published after {cutoff_date}.",
+            )
+        )
+
+
+def validate_target_problem(text: str, issues: list[Issue]) -> None:
+    check_required_patterns(
+        text,
+        [
+            ("TP_MISSING_BROAD", r"Broad Topic", "Missing `Broad Topic` field.", "Include `- **Broad Topic:** ...`."),
+            ("TP_MISSING_Q", r"Selected Specific Discovery Question", "Missing `Selected Specific Discovery Question`.", "Include mechanism-neutral Selected Specific Discovery Question."),
+            ("TP_MISSING_LEAD", r"Optional Initial Lead", "Missing `Optional Initial Lead (Unverified — Do Not Anchor)`.", "Include the quarantined Optional Initial Lead field (or `None`)."),
+            ("TP_MISSING_NOVELTY", r"Priority Novelty Focus", "Missing `Priority Novelty Focus`.", "Specify Conceptual, Mechanistic, Empirical, or Translational."),
+            ("TP_MISSING_BOTTLENECKS", r"Key Known Bottlenecks", "Missing `Key Known Bottlenecks & Constraints`.", "List key bottlenecks and constraints."),
+            ("TP_MISSING_KIT", r"Recommended Starter", "Missing `Recommended Starter Open-Access Papers` section.", "List starter papers and dataset/portal leads."),
+        ],
+        issues,
+    )
+    q_match = re.search(r"Selected Specific Discovery Question[^\n:]*:\s*(.+)", text, re.IGNORECASE)
+    if q_match:
+        q_val = re.sub(r"^[\s\*_`\"']+", "", q_match.group(1)).strip()
+        if re.search(r"^(?:Does|Do|Is|Are|Can)\b.+\b(?:explain|cause|drive|mediate|underlie)\b", q_val, re.IGNORECASE):
+            issues.append(
+                Issue(
+                    code="TP_LEADING_QUESTION",
+                    message=f"Discovery question appears mechanism-leading instead of mechanism-neutral: `{q_val}`",
+                    remediation="Reframe as an open bottleneck question (`Why does X fail/diverge...`) and move any suspected mechanism to `Optional Initial Lead`.",
+                )
+            )
+
+
+def validate_artifact_1(text: str, issues: list[Issue]) -> None:
+    check_required_patterns(
+        text,
+        [
+            ("A1_NO_STEP1", r"#{2,4}\s+Step 1\b", "Missing `Step 1` heading.", "Add `### Step 1: Define the Search Space & Discovery Question`."),
+            ("A1_NO_STEP2", r"#{2,4}\s+Step 2\b", "Missing `Step 2` heading.", "Add `### Step 2: Build a Reproducible Evidence & Dataset Inventory`."),
+            ("A1_NO_STEP3", r"#{2,4}\s+Step 3\b", "Missing `Step 3` heading.", "Add `### Step 3` inspection section."),
+        ],
+        issues,
+    )
+
+    tables = parse_markdown_tables(text)
+    source_rows: list[dict[str, str]] = []
+    for tbl in tables:
+        for row in tbl["rows"]:
+            first_val = next(iter(row.values()), "")
+            if re.search(r"\[S\d+\]", first_val):
+                source_rows.append(row)
+
+    if not (5 <= len(source_rows) <= 8):
+        issues.append(
+            Issue(
+                code="A1_SOURCE_COUNT",
+                message=f"Expected 5 to 8 material [S#] source rows in Step 2 table, found {len(source_rows)}.",
+                remediation="Include 5 to 8 material sources with immutable [S1]..[S8] IDs in the Step 2 table.",
+            )
+        )
+
+    for row in source_rows:
+        sid = next(iter(row.values()), "[S?]")
+        # Check quote length <= 25 words for any double-quoted verbatim excerpts
+        quote_col = ""
+        state_col = ""
+        for k, v in row.items():
+            kl = k.lower()
+            if "quote" in kl or "metric" in kl:
+                quote_col = v
+            if "state" in kl or "verification" in kl:
+                state_col = v
+        for qm in re.finditer(r'"([^"]+)"', quote_col):
+            words = qm.group(1).strip().split()
+            if len(words) > 25:
+                issues.append(
+                    Issue(
+                        code="A1_QUOTE_TOO_LONG",
+                        message=f"Verbatim quote in {sid} has {len(words)} words (limit is 25).",
+                        remediation=f"Trim the verbatim quote in {sid} to <=25 words.",
+                    )
+                )
+        if state_col and not any(st.lower() in state_col.lower() for st in VALID_EVIDENCE_STATES):
+            issues.append(
+                Issue(
+                    code="A1_INVALID_STATE",
+                    message=f"Row {sid} has invalid Verification State `{state_col}`.",
+                    remediation=f"Use only: {', '.join(VALID_EVIDENCE_STATES)}.",
+                )
+            )
+
+    # Check Mandatory Composition Quota declaration in Self-Audit Footer
+    footer = extract_section(text, r"Turn 1 Self-Audit Footer") or ""
+    if footer:
+        failed_line = re.search(r"Failed/null\s*\(([^)]+)\)", footer, re.IGNORECASE)
+        if failed_line:
+            ids = re.findall(r"\[S\d+\]", failed_line.group(1))
+            if len(ids) < 2 and "gap" not in failed_line.group(1).lower():
+                issues.append(
+                    Issue(
+                        code="A1_QUOTA_FAILED",
+                        message=f"Mandatory Composition Quota requires >=2 failed/null/contradictory sources (or explicit search gap); found {len(ids)}.",
+                        remediation="Add >=2 failed/null/contradictory [S#] sources or log the exact search gap.",
+                    )
+                )
+        elif "quota" not in footer.lower():
+            issues.append(
+                Issue(
+                    code="A1_QUOTA_MISSING",
+                    message="Turn 1 Self-Audit Footer does not report Discordant Quota IDs.",
+                    remediation="List Failed/null ([S#], [S#]), Outlier/resilience ([S#]), and Orthogonal-field ([S#]) in the footer.",
+                )
+            )
+
+    # Blinding gate: exclude disclaimer lines and ONLY the Self-Audit Footer block itself
+    body_lines = []
+    in_footer = False
+    footer_level = 3
+    for line in text.splitlines():
+        hm = re.match(r"^(#{1,6})\s+(.*)$", line.strip())
+        if hm:
+            if re.search(r"Turn 1 Self-Audit Footer", hm.group(2), re.IGNORECASE):
+                in_footer = True
+                footer_level = len(hm.group(1))
+                continue
+            elif in_footer and len(hm.group(1)) <= footer_level:
+                in_footer = False
+        if in_footer:
+            continue
+        if re.search(r"STRICTLY EXCLUDE|excluded from Artifact 1|no hypotheses|zero hypotheses", line, re.IGNORECASE):
+            continue
+        body_lines.append(line)
+    body = "\n".join(body_lines)
+    blinding_terms = [
+        r"\bLeading Candidate Hypothesis\b",
+        r"\bNovelty Expansion Engine\b",
+        r"\bWildcard Seat\b",
+        r"\bBridge B\b",
+        r"\bCounterfactual Discovery Process\b",
+        r"#{2,4}\s+Step\s+[4-9]\b",
+    ]
+    for pat in blinding_terms:
+        m = re.search(pat, body, re.IGNORECASE)
+        if m:
+            issues.append(
+                Issue(
+                    code="A1_BLINDING_LEAK",
+                    message=f"Artifact 1 blinding violation: detected hypothesis/novelty term `{m.group(0)}`.",
+                    remediation="Remove all favored hypotheses, counterfactuals, and Novelty Expansion ideas from artifact_1.md.",
+                )
+            )
+
+    check_footer_complete(text, issues, r"Turn 1 Self-Audit Footer")
+
+
+def validate_artifact_2a(text: str, issues: list[Issue]) -> None:
+    check_required_patterns(
+        text,
+        [
+            ("A2A_NO_LENS", r"Active\s+(?:Seed\s+)?Lens", "Missing Active Seed Lens label at top of Artifact 2A.", "Include `Active Seed Lens: Standard | Seed A | Seed B`."),
+            ("A2A_NO_STEP4", r"#{2,4}\s+Step 4\b", "Missing `Step 4` heading.", "Add Step 4 Systematic Blind-Spot Search."),
+            ("A2A_NO_STEP5", r"#{2,4}\s+Step 5\b", "Missing `Step 5` heading.", "Add Step 5 Blind-Spot Ledger."),
+            ("A2A_NO_STEP6", r"#{2,4}\s+Step 6\b", "Missing `Step 6` heading.", "Add Step 6 Counterfactual Discovery Process."),
+            ("A2A_NO_ANCHORS", r"\[S\d+\]", "No [S#] source anchors cited in Artifact 2A.", "Cite sources strictly using immutable [S#] IDs from Artifact 1."),
+        ],
+        issues,
+    )
+    anomaly_checks = [
+        ("Contradictory", r"Contradictory"),
+        ("Outliers / Resilience", r"Outlier|Resilience"),
+        ("Responders vs. Non-Responders", r"Responder"),
+        ("Negative & Failed Experiments", r"Negative|Failed"),
+        ("Missing Variables / Timescales", r"Missing Variable|Timescale"),
+        ("Hidden Confounding / Proxies", r"Confounding|Prox(?:y|ies)"),
+        ("Cross-Domain Disconnects", r"Cross-Domain"),
+        ("Stage & Context Overgeneralization", r"Stage|Overgeneralization"),
+        ("Assay Blindness", r"Assay Blindness"),
+    ]
+    missing = [name for name, pat in anomaly_checks if not re.search(pat, text, re.IGNORECASE)]
+    if missing:
+        issues.append(
+            Issue(
+                code="A2A_MISSING_ANOMALY",
+                message=f"Step 4 is missing required anomaly category/categories: {', '.join(missing)}.",
+                remediation="Explicitly interrogate all 9 anomaly categories (including 9. Assay Blindness).",
+            )
+        )
+    check_footer_complete(text, issues, r"Turn 2A Self-Audit Footer")
+
+
+def validate_artifact_2b(text: str, issues: list[Issue]) -> None:
+    check_required_patterns(
+        text,
+        [
+            ("A2B_NO_LENS", r"Active\s+(?:Seed\s+)?Lens", "Missing Active Seed Lens label.", "Include `Active Seed Lens: ...` at top of Artifact 2B."),
+            ("A2B_NO_STEP7", r"#{2,4}\s+Step 7\b", "Missing `Step 7` heading.", "Add Step 7 Novelty Expansion Engine."),
+            ("A2B_NO_STEP8", r"#{2,4}\s+Step 8\b", "Missing `Step 8` heading.", "Add Step 8 Multiscale Causal Deconstruction & Leading Hypothesis."),
+            ("A2B_NO_STEP9", r"#{2,4}\s+Step 9\b", "Missing `Step 9` heading.", "Add Step 9 Preliminary Intervention Candidates."),
+            ("A2B_NO_QUARANTINE", r"Quarantin", "Step 7 proposals are not explicitly marked Quarantined.", "Keep divergent proposals strictly Quarantined from evidence-backed claims."),
+            ("A2B_NO_WILDCARD", r"Wildcard Seat", "Missing single flagged Quarantined Step 7 Proposal for Engine 2's Wildcard Seat.", "Explicitly flag ONE strongest Quarantined Step 7 Proposal for Engine 2's Wildcard Seat."),
+            ("A2B_STEP8_EXTRAP", r"cross-species|cross-tissue|cross-disease|extrapolation", "Step 8 missing explicit cross-disease/tissue/species extrapolation flag.", "Explicitly flag cross-disease, cross-tissue, or cross-species extrapolation gaps in Step 8."),
+        ],
+        issues,
+    )
+    step7 = extract_section(text, r"Step 7") or text
+    has_math = bool(MATH_OP_PATTERN.search(step7))
+    has_units = bool(UNIT_PATTERN.search(step7))
+    if not (has_math and has_units):
+        issues.append(
+            Issue(
+                code="A2B_BRIDGE_NO_MATH",
+                message="Step 7 Bridge B fails Quantitative Bridge Rule (requires BOTH explicit equation/scaling operator AND physical/biological units).",
+                remediation="Rewrite Bridge B with an explicit equation, scaling threshold, or boundary condition with units (e.g., μm, nM, s, Pa, kT), or delete the proposal.",
+            )
+        )
+    check_footer_complete(text, issues, r"Turn 2B Self-Audit Footer")
+
+
+def validate_critique_2a(text: str, issues: list[Issue]) -> None:
+    c_ids = sorted(set(re.findall(r"\[C\d+\]", text)))
+    if len(c_ids) < 2:
+        issues.append(
+            Issue(
+                code="C2A_FEW_DISCONFIRM",
+                message=f"Stage 2A requires >=2 fresh disconfirmation searches labeled [C1], [C2], ...; found {len(c_ids)}.",
+                remediation="Run 2-3 fresh disconfirmation searches hunting for 2025-2026 trials, reanalyses, retractions, or negative cohorts labeled [C1], [C2], ...",
+            )
+        )
+    if not any(re.search(rf"\b{re.escape(st)}\b", text, re.IGNORECASE) for st in VALID_EVIDENCE_STATES):
+        issues.append(
+            Issue(
+                code="C2A_MISSING_STATE",
+                message="Stage 2A [C#] additions are missing honest Evidence State labels.",
+                remediation=f"Label each [C#] finding with one of: {', '.join(VALID_EVIDENCE_STATES)}.",
+            )
+        )
+    if not re.search(r"simplest\s+non-novel|non-novel\s+explanation|null\s+explanation", text, re.IGNORECASE):
+        issues.append(
+            Issue(
+                code="C2A_NO_SIMPLE_ALT",
+                message="Stage 2A does not explicitly state the simplest non-novel explanation.",
+                remediation="Explicitly state (b) the simplest non-novel explanation before seeing Engine 1 hypotheses.",
+            )
+        )
+    # Blinding check: strip any legitimate STOP/wait-gate instruction line mentioning Artifact 2A/2B
+    body_lines = [
+        ln for ln in text.splitlines()
+        if not re.search(r"WAIT GATE|do NOT|before seeing|to begin Stage 2B|unlock", ln, re.IGNORECASE)
+    ]
+    body = "\n".join(body_lines)
+    for pat in (r"\bArtifact\s+2[AB]\b", r"\bStep\s+7\b", r"\bWildcard Seat\b", r"\bLeading Candidate Hypothesis\b", r"\bNovelty Expansion\b"):
+        m = re.search(pat, body, re.IGNORECASE)
+        if m:
+            issues.append(
+                Issue(
+                    code="C2A_BLINDING_LEAK",
+                    message=f"Stage 2A blinding violation: found reference to `{m.group(0)}`.",
+                    remediation="Regenerate Stage 2A reading ONLY artifact_1.md with zero references to Artifact 2A/2B or Engine 1 hypotheses.",
+                )
+            )
+
+
+def validate_critique_part1(text: str, issues: list[Issue]) -> None:
+    check_required_patterns(
+        text,
+        [
+            ("CP1_NO_C_SUMMARY", r"\[C\d+\]", "Missing Stage 2A [C#] disconfirmation additions summary.", "Summarize Stage 2A [C#] additions and core blind disagreements at the top."),
+            ("CP1_NO_STEP11", r"#{2,4}\s+Step 11\b", "Missing `Step 11` heading.", "Add Step 11 Formal Causal Inference Architecture."),
+            ("CP1_NO_STEP12", r"#{2,4}\s+Step 12\b", "Missing `Step 12` heading.", "Add Step 12 Prior-Art Review & Four-Axis Novelty Profile."),
+            ("CP1_DAG_CONFOUNDER", r"Confounder", "Step 11 DAG missing Confounders (C) audit.", "Name concrete measured Artifact 1 cohort variables for Confounders (C), or state none identified."),
+            ("CP1_DAG_COLLIDER", r"Collider", "Step 11 DAG missing Colliders (S) audit.", "Name concrete Artifact 1 selection variables for Colliders (S), or state none identified."),
+            ("CP1_BIOMARKER_DRIVER", r"Biomarker\s+vs\.?\s+Driver", "Step 11 missing Biomarker vs. Driver Audit.", "Include the Biomarker vs. Driver Audit."),
+            ("CP1_ATTRACTOR", r"Attractor|Feedback", "Step 11 missing Attractor & Feedback Audit.", "Include the Attractor & Feedback Audit."),
+            ("CP1_NO_WILDCARD", r"Model\s*3.*Wildcard|Wildcard\s*Seat", "Step 11 Head-to-Head table missing Model 3 Mandatory Wildcard Seat.", "Pit Model 1, Model 2 (Null), and Model 3 (Mandatory Wildcard Seat) head-to-head."),
+        ],
+        issues,
+    )
+    missing_axes = [ax for ax in ("Conceptual", "Mechanistic", "Empirical", "Translational") if not re.search(rf"{ax}\s+Novelty", text, re.IGNORECASE)]
+    if missing_axes:
+        issues.append(
+            Issue(
+                code="CP1_NOVELTY_AXES",
+                message=f"Step 12 missing orthogonal novelty dimension(s): {', '.join(missing_axes)}.",
+                remediation="Rate Conceptual, Mechanistic, Empirical, and Translational Novelty independently.",
+            )
+        )
+    check_footer_complete(text, issues, r"Stage 2B-1 Self-Audit Footer")
+
+
+def validate_critique_part2(text: str, issues: list[Issue]) -> None:
+    check_required_patterns(
+        text,
+        [
+            ("CP2_NO_STEP13", r"#{2,4}\s+Step 13\b", "Missing `Step 13` heading.", "Add Step 13 Biophysical, Pharmacological & Biological Reality Pruning."),
+            ("CP2_NO_STEP13_5", r"#{2,4}\s+Step 13\.5\b", "Missing `Step 13.5` heading.", "Add Step 13.5 Steelman & Minimal Viable Repair."),
+            ("CP2_NO_STEP14", r"#{2,4}\s+Step 14\b", "Missing `Step 14` heading.", "Add Step 14 Independent Adversarial Summary (7 Stress Points)."),
+            ("CP2_SPLIT_VERDICT", r"Unmeasured White Space|Hard Violation", "Step 13 must explicitly apply Split Verdict terminology (`Unmeasured White Space` vs. `Hard Violation`).", "Classify assumptions using Demonstrated, Supported Extrapolation, Unresolved, Unmeasured White Space, or Hard Violation."),
+            ("CP2_NO_STEELMAN", r"Steelman", "Step 13.5 missing Steelman pass.", "Include Steelman + Minimal Viable Repair before any rejection verdict."),
+            ("CP2_NO_MVR", r"Minimal Viable Repair", "Step 13.5 missing Minimal Viable Repair.", "Run Minimal Viable Repair with Evidence-Symmetry Guardrail."),
+            ("CP2_NO_VERDICT", r"Survival Verdict", "Step 14 missing explicit Survival Verdict.", "Answer all 7 Stress Points and state a clear Survival Verdict."),
+        ],
+        issues,
+    )
+    step13 = extract_section(text, r"Step 13\b") or text
+    reality_checks = [
+        ("Subcellular/Compartment Topology", r"Subcellular|Compartment"),
+        ("Tissue/Cell Expression Presence", r"Expression"),
+        ("Concentration/Affinity Scale", r"Concentration|Affinity|Pharmacology|Potency"),
+        ("Timescale Match", r"Timescale"),
+        ("Human Orthology/Conservation", r"Ortholog|Conservation|Species"),
+        ("Human Genetic Triangulation (5R)", r"Genetic|Open Targets|gnomAD|ClinVar|5R"),
+    ]
+    missing_rc = [name for name, pat in reality_checks if not re.search(pat, step13, re.IGNORECASE)]
+    if missing_rc:
+        issues.append(
+            Issue(
+                code="CP2_REALITY_AUDIT",
+                message=f"Step 13 missing 6-Point Biological Reality / 5R Genetic Audit dimension(s): {', '.join(missing_rc)}.",
+                remediation="Complete all rows of the Step 13 6-Point Biological Reality Sanity Audit + 5R Human Genetic Triangulation.",
+            )
+        )
+    check_footer_complete(text, issues, r"Stage 2B-2 Self-Audit Footer")
+
+
+def extract_unverified_ids(audit_text: str) -> set[str]:
+    """Parse audit_turn1.md table rows and return all [S#]/[C#]/[P#] IDs tagged UNVERIFIED."""
+    unverified: set[str] = set()
+    for tbl in parse_markdown_tables(audit_text):
+        for row in tbl["rows"]:
+            joined = " ".join(row.values())
+            if re.search(r"\bUNVERIFIED\b", joined, re.IGNORECASE):
+                first_val = next(iter(row.values()), "")
+                for sid in re.findall(r"\[[SCP]\d+\]", first_val):
+                    unverified.add(sid)
+    return unverified
+
+
+def validate_audit_turn1(text: str, issues: list[Issue]) -> None:
+    check_required_patterns(
+        text,
+        [
+            ("AUD_NO_EXEC_LOG", r"Execution Log Honesty Check", "Missing `Execution Log Honesty Check`.", "Add section 2: Execution Log Honesty Check."),
+            ("AUD_NO_SURVIVAL", r"Survival Check", "Missing `Survival Check`.", "Add section 4: Survival Check."),
+        ],
+        issues,
+    )
+    tables = parse_markdown_tables(text)
+    audit_rows: list[dict[str, str]] = []
+    for tbl in tables:
+        hdr = " ".join(tbl["headers"]).lower()
+        if "verdict" in hdr or "retrieved url" in hdr:
+            audit_rows.extend(tbl["rows"])
+
+    if not audit_rows:
+        issues.append(
+            Issue(
+                code="AUD_NO_TABLE",
+                message="Step 17 Live Source & Identifier Verification Table not found.",
+                remediation="Include the Markdown table with ID, Cited Claim, Live Search Result, Retrieved URL, Support Verdict, and Action Taken.",
+            )
+        )
+    else:
+        for row in audit_rows:
+            row_id = next(iter(row.values()), "[?]")
+            verdict_val = ""
+            url_val = ""
+            for k, v in row.items():
+                kl = k.lower()
+                if "verdict" in kl:
+                    verdict_val = v
+                if "url" in kl:
+                    url_val = v
+            if re.search(r"Verified\s+Match", verdict_val, re.IGNORECASE):
+                if not re.search(r"https?://\S+", url_val):
+                    issues.append(
+                        Issue(
+                            code="AUD_MISSING_URL",
+                            message=f"Row `{row_id}` is marked `Verified Match` without a real clickable `http(s)://` Retrieved URL.",
+                            remediation=f"Verify `{row_id}` via live search and add a real URL, or re-tag it `UNVERIFIED — No Hit` / `UNVERIFIED — Paywall or Snippet Truncated`.",
+                        )
+                    )
+    check_footer_complete(text, issues, r"Turn 1 Self-Audit Footer")
+
+
+def validate_validation_part1(text: str, round_dir: Path | None, issues: list[Issue]) -> None:
+    check_required_patterns(
+        text,
+        [
+            ("VP1_NO_STEP15", r"#{2,4}\s+Step 15\b", "Missing `Step 15` heading.", "Add Step 15 Information-Theoretic Experimental Selection."),
+            ("VP1_NO_STEP16", r"#{2,4}\s+Step 16\b", "Missing `Step 16` heading.", "Add Step 16 Cross-Cutting Evidence Calibration Labels."),
+            ("VP1_NO_MATRIX", r"Model\s*1.*Model\s*2.*Model\s*3", "Missing Multi-Model Discrimination Matrix comparing Model 1, Model 2, and Model 3.", "Include the Step 15A Discrimination Matrix table across Model 1, Model 2, and Model 3."),
+            ("VP1_NO_CUTOFF", r"Pass/Fail\s*Cutoff|Pre-Registered.*Cutoff", "Missing locked Pre-Registered Pass/Fail Cutoff for Test #1.", "Specify an exact locked Pre-Registered Pass/Fail Cutoff before execution."),
+            ("VP1_NO_NEG_CONTROL", r"Negative[- ]Control|Specificity\s+Calibration|matched[- ]background\s+permutation", "Missing locked Negative-Control / Background Specificity Calibration in Test #1.", "Add a locked null negative-control panel or matched-background permutation rank test."),
+            ("VP1_NO_SCALING", r"Scaling\s+Gate|Cross-Species", "Step 15B missing Cross-Species Dimensional Scaling Gate check.", "Explicitly evaluate the Cross-Species Dimensional Scaling Gate in Step 15B."),
+            ("VP1_NO_DECOUPLING", r"Node-Decoupling|decoupling\s+control", "Step 15B missing Node-Decoupling Rule check.", "Explicitly evaluate the Node-Decoupling Rule in Step 15B."),
+            ("VP1_NO_WASHOUT", r"Washout|Durability|Replication", "Step 15B missing Independent Replication & Washout/Durability check.", "Specify Test #1B replication and post-clearance washout durability."),
+            ("VP1_NO_BRANCHES", r"Outcome\s*A.*Outcome\s*B.*Outcome\s*C", "Step 15B missing explicit Decision Branches (Outcome A, B, C).", "Specify exact next moves for Outcome A, Outcome B, and Outcome C."),
+        ],
+        issues,
+    )
+
+    # Cross-file check: ensure zero UNVERIFIED Turn 1 IDs leak into primary support
+    if round_dir and (round_dir / "audit_turn1.md").exists():
+        unverified_ids = extract_unverified_ids((round_dir / "audit_turn1.md").read_text(encoding="utf-8", errors="replace"))
+        if unverified_ids:
+            for line in text.splitlines():
+                if re.search(r"excluded|barred|unverified|dropped|rescued|not used|omitted|audit", line, re.IGNORECASE):
+                    continue
+                for uid in sorted(unverified_ids):
+                    if uid in line:
+                        issues.append(
+                            Issue(
+                                code="VP1_UNVERIFIED_LEAK",
+                                message=f"Turn 1 UNVERIFIED citation `{uid}` appears as support in validation_part1.md: `{line.strip()[:100]}`",
+                                remediation=f"Remove `{uid}` from primary support in validation_part1.md (barred by Turn 1 Audit).",
+                            )
+                        )
+                        break
+
+    check_footer_complete(text, issues, r"Turn 2A Self-Audit Footer")
+
+
+def artifact1_has_fulltext(round_dir: Path | None) -> bool | None:
+    """Return True if artifact_1.md has >=1 Retrieved/Analysed/Independently Replicated row, False if none, None if file missing."""
+    if not round_dir or not (round_dir / "artifact_1.md").exists():
+        return None
+    a1_text = (round_dir / "artifact_1.md").read_text(encoding="utf-8", errors="replace")
+    found_rows = False
+    for tbl in parse_markdown_tables(a1_text):
+        for row in tbl["rows"]:
+            first_val = next(iter(row.values()), "")
+            if not re.search(r"\[S\d+\]", first_val):
+                continue
+            found_rows = True
+            for k, v in row.items():
+                if "state" in k.lower() or "verification" in k.lower():
+                    if re.search(r"\b(?:Retrieved|Analysed|Independently Replicated)\b", v, re.IGNORECASE):
+                        return True
+    return False if found_rows else None
+
+
+def validate_lockfile(lock_path: Path, issues: list[Issue]) -> dict | None:
+    try:
+        data = json.loads(lock_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        issues.append(
+            Issue(
+                code="LOCKFILE_INVALID_JSON",
+                message=f"Could not parse `{lock_path.name}` as JSON: {exc}",
+                remediation="Fix JSON syntax in test1_protocol.lock.json.",
+            )
+        )
+        return None
+    required_keys = ("contrast_direction", "validity_gate", "negative_control_calibration", "locked_panels", "pass_cutoff", "fail_cutoff")
+    missing = [k for k in required_keys if k not in data]
+    if missing:
+        issues.append(
+            Issue(
+                code="LOCKFILE_SCHEMA_INCOMPLETE",
+                message=f"`{lock_path.name}` missing required key(s): {', '.join(missing)}.",
+                remediation="Populate all required keys in test1_protocol.lock.json per Researcher C Turn 2B schema.",
+            )
+        )
+    return data
+
+
+def validate_validation_part2(text: str, round_dir: Path | None, issues: list[Issue]) -> None:
+    check_required_patterns(
+        text,
+        [
+            ("VP2_NO_STEP18", r"#{2,4}\s+Step 18\b", "Missing `Step 18` Two-Block Scorecard heading.", "Add Step 18 Anchored Two-Block 0-3 Scorecard."),
+            ("VP2_NO_STEP19", r"#{2,4}\s+Step 19\b", "Missing `Step 19` Final Rulings heading.", "Add Step 19 Final Rulings."),
+            ("VP2_NO_BLOCK_A", r"Block\s*A", "Missing `Block A — Epistemic Maturity Profile`.", "Group dimensions 1, 2, 5, 8 under Block A."),
+            ("VP2_NO_BLOCK_B", r"Block\s*B", "Missing `Block B — Discovery Upside Profile`.", "Group dimensions 3, 4, 6, 7, 9 under Block B."),
+            ("VP2_NO_PUB_STATUS", r"Publication-Readiness\s+Status", "Missing Step 19 `Publication-Readiness Status`.", "Report Publication-Readiness Status separately."),
+            ("VP2_NO_DECISION", r"Final\s+Scientific\s+Decision", "Missing Step 19 `Final Scientific Decision`.", "Select Advance, Revise, Defer, or Reject."),
+        ],
+        issues,
+    )
+
+    step18 = extract_section(text, r"Step 18") or text
+    # Anti-averaging gate across the entire Turn 2B document (ignore instructional disclaimer text)
+    for line in text.splitlines():
+        if re.search(r"never|do not|not averaged|kept separate", line, re.IGNORECASE):
+            continue
+        if re.search(r"\b(?:Composite|Total|Average|Overall|Combined|Mean)\s+Score\b|/\s*27\b", line, re.IGNORECASE):
+            issues.append(
+                Issue(
+                    code="VP2_AVERAGED_SCORE",
+                    message=f"Step 18 anti-averaging violation detected: `{line.strip()}`",
+                    remediation="Do NOT sum, average, or compute a composite score across Block A and Block B.",
+                )
+            )
+            break
+
+    # Check Dimension 1 full-text hard cap if artifact_1.md is available
+    has_ft = artifact1_has_fulltext(round_dir)
+    if has_ft is False:
+        # Look for Dimension 1 score values like "| 1. Evidence Quality | 2 |" or "1. Evidence Quality: 2/3"
+        for m in re.finditer(r"1\.\s*Evidence\s+Quality[^\n]{0,80}", step18, re.IGNORECASE):
+            seg = m.group(0)
+            nums = [int(n) for n in re.findall(r"(?:(?:\|\s*)|(?::\s*)|(?:\*\*))([0-3])(?:\s*/\s*3)?(?:\s*\||\*\*|\b)", seg)]
+            if any(n > 1 for n in nums):
+                issues.append(
+                    Issue(
+                        code="VP2_DIM1_CAP",
+                        message=f"Dimension 1 (Evidence Quality) scored >1 (`{seg.strip()}`) despite zero `Retrieved` full-text sources in artifact_1.md.",
+                        remediation="Hard-cap Dimension 1 at 1 when no full text was retrieved for the core target-context claim.",
+                    )
+                )
+                break
+
+    # Matching handoff section check
+    has_advance = bool(re.search(r"ADVANCE EXECUTION BRIEF", text, re.IGNORECASE))
+    has_mutation = bool(re.search(r"ARTIFACT 3:\s*MUTATION BRIEF", text, re.IGNORECASE))
+    has_closure = bool(re.search(r"CLOSURE\s*&\s*POST-MORTEM", text, re.IGNORECASE))
+    if not (has_advance or has_mutation or has_closure):
+        issues.append(
+            Issue(
+                code="VP2_NO_HANDOFF",
+                message="Missing matching Final Handoff Section (`ADVANCE EXECUTION BRIEF`, `ARTIFACT 3: MUTATION BRIEF`, or `CLOSURE & POST-MORTEM RECORD`).",
+                remediation="Append the exact matching handoff section for your Step 19 Final Scientific Decision.",
+            )
+        )
+    if has_advance and not re.search(r"Scope\s+Shift|Reframing\s+Audit", text, re.IGNORECASE):
+        issues.append(
+            Issue(
+                code="VP2_NO_SCOPE_SHIFT",
+                message="ADVANCE EXECUTION BRIEF is missing the mandatory `Scope Shift / Reframing Audit`.",
+                remediation="Include the Scope Shift / Reframing Audit inside the Advance Execution Brief.",
+            )
+        )
+    if has_mutation:
+        if re.search(r"Round\s+[3-9]\b", text, re.IGNORECASE):
+            issues.append(
+                Issue(
+                    code="VP2_MUTATION_CAP",
+                    message="Hard Stop Violation: ARTIFACT 3 MUTATION BRIEF exceeds the 2-round maximum cap.",
+                    remediation="After Round 2, force either ADVANCE or REJECT; never emit Round 3.",
+                )
+            )
+    if has_advance and round_dir and (round_dir / "test1_protocol.lock.json").exists():
+        validate_lockfile(round_dir / "test1_protocol.lock.json", issues)
+
+    check_footer_complete(text, issues, r"Turn 2B Self-Audit Footer")
+
+
+def validate_artifact_4_grade(text: str, round_dir: Path | None, issues: list[Issue]) -> None:
+    check_required_patterns(
+        text,
+        [
+            ("A4_NO_STEP20", r"#{2,4}\s+Step 20\b", "Missing `Step 20` heading.", "Add Step 20 Input Integrity, Contrast Direction & Validity Gate Audit."),
+            ("A4_NO_STEP21", r"#{2,4}\s+Step 21\b", "Missing `Step 21` heading.", "Add Step 21 Pre-Registered Target Extraction Table."),
+            ("A4_NO_STEP22", r"#{2,4}\s+Step 22\b", "Missing `Step 22` heading.", "Add Step 22 Locked Cutoff Adjudication & Epistemic Update."),
+            ("A4_NO_STEP23", r"#{2,4}\s+Step 23\b", "Missing `Step 23` heading.", "Add Step 23 Fallback-Dataset & Unpaired-GEO2R Stop Rule."),
+        ],
+        issues,
+    )
+
+    vg_match = re.search(r"VALIDITY\s+GATE\s*=\s*(PASS|FAIL|NOT\s+APPLICABLE)", text, re.IGNORECASE)
+    if not vg_match:
+        issues.append(
+            Issue(
+                code="A4_NO_VALIDITY_GATE",
+                message="Missing explicit `VALIDITY GATE = [PASS / FAIL / NOT APPLICABLE]` line in Step 20.",
+                remediation="State `VALIDITY GATE = PASS`, `FAIL`, or `NOT APPLICABLE` explicitly in Step 20.",
+            )
+        )
+    vg_val = vg_match.group(1).upper() if vg_match else ""
+
+    spec_match = re.search(r"SPECIFICITY\s+CALIBRATION\s*=\s*(PASS|FAIL|NOT\s+APPLICABLE)", text, re.IGNORECASE)
+    if not spec_match:
+        issues.append(
+            Issue(
+                code="A4_NO_SPECIFICITY_CHECK",
+                message="Missing explicit `SPECIFICITY CALIBRATION = [PASS / FAIL / NOT APPLICABLE]` line in Step 20.",
+                remediation="Execute and report the locked Negative-Control / Background Specificity Calibration in Step 20.",
+            )
+        )
+    spec_val = spec_match.group(1).upper() if spec_match else ""
+
+    # Step 21 Extraction table check (must include Raw Value and Direction-Verified Value columns)
+    tables = parse_markdown_tables(text)
+    step21_table = None
+    for tbl in tables:
+        hdr = " ".join(tbl["headers"]).lower()
+        if "raw value" in hdr and "direction-verified" in hdr:
+            step21_table = tbl
+            break
+    if step21_table is None:
+        issues.append(
+            Issue(
+                code="A4_NO_EXTRACTION_TABLE",
+                message="Step 21 Pre-Registered Target Extraction Table missing required `Raw Value` and `Direction-Verified Value` columns (Anti-Sign-Flip Rule).",
+                remediation="Include both Raw Value and Direction-Verified Value columns in the Step 21 extraction table.",
+            )
+        )
+
+    # Step 22 Official Verdict check
+    verdict_patterns = {
+        "PASS": r"PASS\s*[—\-]+\s*Model\s*1\s+Supported",
+        "FAIL": r"FAIL\s*[—\-]+\s*Model\s*1\s+Claim\s+Falsified",
+        "BORDERLINE": r"BORDERLINE\s*/\s*INCONCLUSIVE",
+        "INVALID": r"INVALID\s*/\s*QC\s+FAILED",
+    }
+    step22 = extract_section(text, r"Step 22") or text
+    matched_verdicts = [k for k, pat in verdict_patterns.items() if re.search(pat, step22, re.IGNORECASE)]
+    if not matched_verdicts:
+        issues.append(
+            Issue(
+                code="A4_NO_VERDICT",
+                message="Step 22 does not contain one of the four locked Official Test #1 Verdicts.",
+                remediation="Select exactly one: PASS — Model 1 Supported | FAIL — Model 1 Claim Falsified | BORDERLINE / INCONCLUSIVE | INVALID / QC FAILED.",
+            )
+        )
+
+    # Hard Validity Gate & Specificity Lock: never award PASS if Validity Gate or Specificity Calibration FAILED
+    if "PASS" in matched_verdicts and (vg_val == "FAIL" or spec_val == "FAIL"):
+        issues.append(
+            Issue(
+                code="A4_VALIDITY_VIOLATION",
+                message=f"Cannot award `PASS — Model 1 Supported` when VALIDITY GATE = `{vg_val}` or SPECIFICITY CALIBRATION = `{spec_val}`.",
+                remediation="Downgrade Step 22 verdict to `INVALID / QC FAILED` (if Validity Gate failed) or `FAIL` (if Specificity Calibration failed).",
+            )
+        )
+
+    # Machine Pre-Registration Lock cross-verification against test1_protocol.lock.json
+    if round_dir and (round_dir / "test1_protocol.lock.json").exists():
+        lock = validate_lockfile(round_dir / "test1_protocol.lock.json", issues)
+        if lock and step21_table is not None:
+            table_blob = "\n".join(" ".join(r.values()) for r in step21_table["rows"])
+            locked_ids: list[str] = []
+            panels = lock.get("locked_panels", {})
+            for panel_key in ("model_1", "model_2_null", "model_3_covariates"):
+                vals = panels.get(panel_key, [])
+                if isinstance(vals, list):
+                    locked_ids.extend(str(v) for v in vals if str(v).strip())
+            vg = lock.get("validity_gate", {})
+            if isinstance(vg, dict) and vg.get("applicable") and vg.get("marker"):
+                locked_ids.append(str(vg["marker"]))
+            nc = lock.get("negative_control_calibration", {})
+            if isinstance(nc, dict) and isinstance(nc.get("markers_or_n_perm"), list):
+                locked_ids.extend(str(v) for v in nc["markers_or_n_perm"] if str(v).strip())
+
+            missing_ids = [lid for lid in locked_ids if not re.search(rf"\b{re.escape(lid)}\b", table_blob, re.IGNORECASE)]
+            if missing_ids:
+                issues.append(
+                    Issue(
+                        code="A4_LOCK_MISSING_ID",
+                        message=f"Pre-registered ID(s) from test1_protocol.lock.json missing from Step 21 table: {', '.join(missing_ids)}.",
+                        remediation="List EVERY locked biological ID verbatim in Step 21 (tag as `MISSING` if absent from the file; never drop silently).",
+                    )
+                )
+
+    check_footer_complete(text, issues, r"Grading Self-Audit Footer")
+
+
+def validate_artifact(stage: str, file_path: Path, round_dir: Path | None = None, cutoff_date: str | None = None) -> dict:
+    issues: list[Issue] = []
+    if stage not in STAGES:
+        issues.append(Issue(code="INVALID_STAGE", message=f"Unknown stage `{stage}`. Valid stages: {', '.join(STAGES)}"))
+        return {"stage": stage, "file": str(file_path), "passed": False, "errors": [asdict(i) for i in issues]}
+
+    if not file_path.exists():
+        issues.append(Issue(code="FILE_NOT_FOUND", message=f"Artifact file does not exist: {file_path}"))
+        return {"stage": stage, "file": str(file_path), "passed": False, "errors": [asdict(i) for i in issues]}
+
+    text = file_path.read_text(encoding="utf-8", errors="replace")
+    if not text.strip():
+        issues.append(Issue(code="FILE_EMPTY", message=f"Artifact file is empty: {file_path}"))
+        return {"stage": stage, "file": str(file_path), "passed": False, "errors": [asdict(i) for i in issues]}
+
+    # Check global Retrospective Benchmark T0 cutoff if requested
+    check_cutoff_date(text, cutoff_date, issues)
+
+    dispatch = {
+        "target_problem": lambda: validate_target_problem(text, issues),
+        "artifact_1": lambda: validate_artifact_1(text, issues),
+        "artifact_2a": lambda: validate_artifact_2a(text, issues),
+        "artifact_2b": lambda: validate_artifact_2b(text, issues),
+        "critique_2a": lambda: validate_critique_2a(text, issues),
+        "critique_part1": lambda: validate_critique_part1(text, issues),
+        "critique_part2": lambda: validate_critique_part2(text, issues),
+        "audit_turn1": lambda: validate_audit_turn1(text, issues),
+        "validation_part1": lambda: validate_validation_part1(text, round_dir, issues),
+        "validation_part2": lambda: validate_validation_part2(text, round_dir, issues),
+        "artifact_4_grade": lambda: validate_artifact_4_grade(text, round_dir, issues),
+    }
+    dispatch[stage]()
+
+    errors = [asdict(i) for i in issues if i.severity == "ERROR"]
+    warnings = [asdict(i) for i in issues if i.severity == "WARNING"]
+    return {
+        "stage": stage,
+        "file": str(file_path),
+        "passed": len(errors) == 0,
+        "error_count": len(errors),
+        "warning_count": len(warnings),
+        "errors": errors,
+        "warnings": warnings,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Deterministic Gate Validator for Abductive Discovery Critic v1.6 artifacts."
+    )
+    parser.add_argument("--stage", required=True, choices=STAGES, help="Pipeline stage key to validate.")
+    parser.add_argument("--file", required=True, type=Path, help="Path to the artifact Markdown file.")
+    parser.add_argument("--round-dir", type=Path, default=None, help="Round directory for cross-file checks (e.g., artifacts/round_1).")
+    parser.add_argument("--cutoff-date", type=str, default=None, help="Optional YYYY-MM-DD retrospective benchmark cutoff (T0).")
+    parser.add_argument("--json", action="store_true", help="Emit structured JSON output.")
+    parsed = parser.parse_args(argv)
+
+    round_dir = parsed.round_dir or parsed.file.parent
+    result = validate_artifact(parsed.stage, parsed.file, round_dir=round_dir, cutoff_date=parsed.cutoff_date)
+
+    if parsed.json:
+        print(json.dumps(result, indent=2))
+    else:
+        status = "PASS" if result["passed"] else "FAIL"
+        print(f"[{status}] stage={result['stage']} file={result['file']} errors={result['error_count']}")
+        for err in result["errors"]:
+            print(f"  - [{err['code']}] {err['message']}")
+            if err.get("remediation"):
+                print(f"      Fix: {err['remediation']}")
+    return 0 if result["passed"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
