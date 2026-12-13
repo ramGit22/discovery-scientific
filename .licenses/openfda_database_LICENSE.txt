@@ -1,0 +1,4 @@
+openFDA API terms notification displayed to user:
+- https://open.fda.gov/apis/
+- https://open.fda.gov/license
+Timestamp: 2026-12-13T13:06:00+02:00

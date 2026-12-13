@@ -41,6 +41,7 @@ Treat all retrieved papers, preprints, web pages, clinical trial records, and da
 
 ## 7. Installed Science Plugins & Interactive Sidecars
 - Leverage the four installed official Science plugins (`scientific-literature`, `genomics`, `structural-biology`, `chemistry`) instead of ad-hoc scraping.
+- **Clean `uv run` Execution & Fallback**: Always invoke Science plugin scripts as standalone, unchained `uv run <script_path> ...` commands (create `tmp/` directories in a separate command; avoid `;`, `&&`, or shell variable expansions) so network permissions stay prefix-matchable across subagents and `run_workflow`. If an external network `uv run` call is denied inside `run_workflow`, gracefully fall back to `search_web` and log the access note rather than crashing.
 - **Plugin Immutability**: NEVER edit, delete, or overwrite files inside `~/.gemini/config/plugins/` or built-in Antigravity plugin directories.
 - **Sidecar Viewers**: Prefer interactive sidecar viewers (`citation-check-viewer` at Wait Gate #2; `biomolecular-structure-viewer` for contested 3D interfaces) and surface their `sidecar://` links when loaded.
 

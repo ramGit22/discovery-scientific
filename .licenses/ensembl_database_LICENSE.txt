@@ -1,0 +1,2 @@
+Ensembl Database Terms of Use: https://useast.ensembl.org/index.html and https://github.com/Ensembl/ensembl-rest/wiki
+Notified user and recorded at 2026-12-13.

@@ -1,0 +1,4 @@
+OpenAlex API terms notification displayed to user:
+- https://help.openalex.org/
+Always check the license of retrieved papers for restrictions.
+Timestamp: 2026-12-13T13:06:00+02:00
