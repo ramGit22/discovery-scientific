@@ -266,6 +266,26 @@ Block A and Block B are kept separate and never summed or averaged.
 - Any rule skipped or compressed? None
 """
 
+VALID_PARKED_LEAD_SECTION = """
+# PARKED LEAD RECORD
+- Hypothesis Status: NOT FALSIFIED — Untested with Available Data
+- Parked Hypothesis & Epistemic Label: Localized dermal ECM remodeling (Mechanistically Plausible Untested Hypothesis); no Hard Violation found in Step 13.5.
+- Why Untestable In Silico: Engine 4 returned INVALID / QC FAILED because whole-tissue bulk cohorts dilute the target cells below 5% and lack responder metadata.
+- Next Decisive Test: Paired organ-culture assay (n >= 6 donors) with locked falsification criterion.
+- Re-Entry Trigger: Release of a cell-type-resolved cohort with responder labels.
+"""
+
+VALIDATION_PART2_PARK = VALID_VALIDATION_PART2.replace(
+    "2. Final Scientific Decision: Advance", "2. Final Scientific Decision: Park"
+).split("# ADVANCE EXECUTION BRIEF")[0] + VALID_PARKED_LEAD_SECTION + """
+### Turn 2B Self-Audit Footer
+- Block A and Block B kept separate (not averaged or summed)? Yes
+- Dimension 1 hard-capped at 1 if no full text was retrieved for the core target-context claim? N/A
+- Scope Shift / Reframing Audit included in Final Handoff Section? N/A
+- Matching Final Handoff Section (and test1_protocol.lock.json if ADVANCE) included cleanly? Yes
+- Any rule skipped or compressed? None
+"""
+
 VALID_LOCKFILE = {
     "round": 1,
     "hypothesis_id": "Model 1",
@@ -445,6 +465,44 @@ class TestCheckArtifact(unittest.TestCase):
         codes = {e["code"] for e in res["errors"]}
         self.assertIn("A4_VALIDITY_VIOLATION", codes)
         self.assertIn("A4_LOCK_MISSING_ID", codes)
+
+    def test_validation_part2_park_ruling_passes_with_complete_record(self) -> None:
+        res = ca.validate_artifact("validation_part2", self.write("vp2_park.md", VALIDATION_PART2_PARK), round_dir=self.round_dir)
+        self.assertTrue(res["passed"], f"Expected PASS for PARK ruling, got: {res['errors']}")
+
+    def test_validation_part2_park_requires_status_and_fields(self) -> None:
+        bad = (
+            VALIDATION_PART2_PARK
+            .replace("NOT FALSIFIED — Untested with Available Data", "Inconclusive")
+            .replace("Re-Entry Trigger", "Later")
+            .replace("Next Decisive Test", "Something")
+        )
+        res = ca.validate_artifact("validation_part2", self.write("vp2_park_bad.md", bad), round_dir=self.round_dir)
+        codes = {e["code"] for e in res["errors"]}
+        self.assertIn("VP2_PARK_NO_STATUS", codes)
+        self.assertIn("VP2_PARK_NO_REENTRY", codes)
+        self.assertIn("VP2_PARK_NO_NEXT_TEST", codes)
+
+    def test_validation_part2_reject_on_invalid_test_is_flagged(self) -> None:
+        base = VALID_VALIDATION_PART2.split("# ADVANCE EXECUTION BRIEF")[0].replace(
+            "2. Final Scientific Decision: Advance", "2. Final Scientific Decision: Reject"
+        )
+        footer = VALID_VALIDATION_PART2.split("### Turn 2B Self-Audit Footer")[1]
+        bad = (
+            base
+            + "\n# CLOSURE & POST-MORTEM RECORD\nRejected because Test #1 was INVALID / QC FAILED and data were underpowered.\n"
+            + "\n### Turn 2B Self-Audit Footer"
+            + footer
+        )
+        res = ca.validate_artifact("validation_part2", self.write("vp2_rej_bad.md", bad), round_dir=self.round_dir)
+        self.assertIn("VP2_REJECT_ON_INVALID", {e["code"] for e in res["errors"]})
+
+        good = bad.replace(
+            "Rejected because Test #1 was INVALID / QC FAILED and data were underpowered.",
+            "Rejected due to a verified Hard Violation (human genetics direction-of-effect contradicts the model).",
+        )
+        res = ca.validate_artifact("validation_part2", self.write("vp2_rej_good.md", good), round_dir=self.round_dir)
+        self.assertNotIn("VP2_REJECT_ON_INVALID", {e["code"] for e in res["errors"]})
 
     def test_retrospective_cutoff_date_catches_future_leak(self) -> None:
         path = self.write("a1.md", VALID_ARTIFACT_1)

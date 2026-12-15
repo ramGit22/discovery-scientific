@@ -322,7 +322,10 @@ async def run_post_audit():
         f"Scope Shift Audit, and emit BOTH `{val_p2}` AND the matching standalone handoff file:\n"
         f"- If ADVANCE: `{ROUND_DIR / 'advance_brief.md'}` AND `{ROUND_DIR / 'test1_protocol.lock.json'}`\n"
         f"- If REVISE/DEFER: `{ROUND_DIR / 'artifact_3_mutation.md'}` (Round {ROUND_NUM} of 2 MAX)\n"
-        f"- If REJECT: `{ROUND_DIR / 'closure_postmortem.md'}` (and update `artifacts/discovery_ledger.md`)."
+        f"- If PARK (no Hard Violation / no valid falsification, but untestable with available data or 2-round cap reached): "
+        f"`{ROUND_DIR / 'parked_lead.md'}` (status `NOT FALSIFIED — Untested with Available Data`; log under Parked Unmeasured White Space Leads in `artifacts/discovery_ledger.md`)\n"
+        f"- If REJECT (ONLY for a Hard Violation, valid Engine 4 FAIL, Turn 1 audit collapse, or unfalsifiability; NEVER for an INVALID/inconclusive test or data gap): "
+        f"`{ROUND_DIR / 'closure_postmortem.md'}` (and update `artifacts/discovery_ledger.md`)."
     )
     await run_validated_turn(validator_agent, "validation_part2", val_p2, t2b_prompt)
     del validator_agent
@@ -335,6 +338,7 @@ async def run_post_audit():
         "advance_brief_exists": (ROUND_DIR / "advance_brief.md").exists(),
         "lockfile_exists": (ROUND_DIR / "test1_protocol.lock.json").exists(),
         "mutation_brief_exists": (ROUND_DIR / "artifact_3_mutation.md").exists(),
+        "parked_lead_exists": (ROUND_DIR / "parked_lead.md").exists(),
         "closure_exists": (ROUND_DIR / "closure_postmortem.md").exists(),
     }
     print(json.dumps(summary, indent=2))

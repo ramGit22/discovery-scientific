@@ -136,11 +136,18 @@ Human Wait Gate #3 approved (Round 2 Mutation). Copy artifacts/round_1/artifact_
 
 Stop at Human Wait Gate #2 for my review.
 ```
-*(Hard Cap Rule: Round 2 is the final mutation round—at the end of Round 2, Engine 3 must rule either `ADVANCE` or `REJECT`.)*
+*(Hard Cap Rule: Round 2 is the final mutation round—at the end of Round 2, Engine 3 must rule `ADVANCE`, `PARK`, or `REJECT`.)*
+
+---
+
+### Branch B2: Ruling = `PARK` (Not Falsified — Untested with Available Data)
+Use this when the hypothesis has no `Hard Violation` and no valid falsification, but no available public dataset can discriminate it (e.g., Engine 4 returned `INVALID / QC FAILED`, or the 2-round cap was reached). **An invalid or underpowered test is never evidence against a hypothesis.**
+Antigravity writes `artifacts/round_<n>/parked_lead.md` (status `NOT FALSIFIED — Untested with Available Data`, why it is untestable in silico, next decisive wet-lab test, and a re-entry trigger) and logs the lead under **Parked Unmeasured White Space Leads** in `artifacts/discovery_ledger.md` (never under Refuted Dead Ends). Take it to the pre-registered wet-lab Test #2/#3, or reopen it only when the Re-Entry Trigger occurs.
 
 ---
 
 ### Branch C: Ruling = `REJECT`
+`REJECT` is reserved for a verified `Hard Violation`, a **valid** Engine 4 `FAIL` (`VALIDITY GATE = PASS`), a Turn 1 audit collapse, or unfalsifiability. `check_artifact.py` flags (`VP2_REJECT_ON_INVALID`) any rejection justified only by an invalid/inconclusive test or data gap.
 Antigravity has archived `artifacts/round_1/closure_postmortem.md` and recorded the refuted dead end in `artifacts/discovery_ledger.md`.
 Simply open a fresh chat and either pick a different Option (1–4) from Step 0 or start a brand-new topic in `round_2`!
 

@@ -652,7 +652,7 @@ def validate_validation_part2(text: str, round_dir: Path | None, issues: list[Is
             ("VP2_NO_BLOCK_A", r"Block\s*A", "Missing `Block A — Epistemic Maturity Profile`.", "Group dimensions 1, 2, 5, 8 under Block A."),
             ("VP2_NO_BLOCK_B", r"Block\s*B", "Missing `Block B — Discovery Upside Profile`.", "Group dimensions 3, 4, 6, 7, 9 under Block B."),
             ("VP2_NO_PUB_STATUS", r"Publication-Readiness\s+Status", "Missing Step 19 `Publication-Readiness Status`.", "Report Publication-Readiness Status separately."),
-            ("VP2_NO_DECISION", r"Final\s+Scientific\s+Decision", "Missing Step 19 `Final Scientific Decision`.", "Select Advance, Revise, Defer, or Reject."),
+            ("VP2_NO_DECISION", r"Final\s+Scientific\s+Decision", "Missing Step 19 `Final Scientific Decision`.", "Select Advance, Revise, Defer, Park, or Reject."),
         ],
         issues,
     )
@@ -693,14 +693,58 @@ def validate_validation_part2(text: str, round_dir: Path | None, issues: list[Is
     has_advance = bool(re.search(r"ADVANCE EXECUTION BRIEF", text, re.IGNORECASE))
     has_mutation = bool(re.search(r"ARTIFACT 3:\s*MUTATION BRIEF", text, re.IGNORECASE))
     has_closure = bool(re.search(r"CLOSURE\s*&\s*POST-MORTEM", text, re.IGNORECASE))
-    if not (has_advance or has_mutation or has_closure):
+    has_parked = bool(re.search(r"PARKED\s+LEAD\s+RECORD", text, re.IGNORECASE))
+    if not (has_advance or has_mutation or has_closure or has_parked):
         issues.append(
             Issue(
                 code="VP2_NO_HANDOFF",
-                message="Missing matching Final Handoff Section (`ADVANCE EXECUTION BRIEF`, `ARTIFACT 3: MUTATION BRIEF`, or `CLOSURE & POST-MORTEM RECORD`).",
+                message="Missing matching Final Handoff Section (`ADVANCE EXECUTION BRIEF`, `ARTIFACT 3: MUTATION BRIEF`, `PARKED LEAD RECORD`, or `CLOSURE & POST-MORTEM RECORD`).",
                 remediation="Append the exact matching handoff section for your Step 19 Final Scientific Decision.",
             )
         )
+    if has_parked:
+        if not re.search(r"NOT\s+FALSIFIED\s*[—\-]+\s*Untested\s+with\s+Available\s+Data", text, re.IGNORECASE):
+            issues.append(
+                Issue(
+                    code="VP2_PARK_NO_STATUS",
+                    message="PARKED LEAD RECORD is missing the mandatory status `NOT FALSIFIED — Untested with Available Data`.",
+                    remediation="State `Hypothesis Status: NOT FALSIFIED — Untested with Available Data` verbatim in the Parked Lead Record.",
+                )
+            )
+        for code, pat, label in (
+            ("VP2_PARK_NO_REASON", r"Why\s+Untestable", "`Why Untestable In Silico`"),
+            ("VP2_PARK_NO_NEXT_TEST", r"Next\s+Decisive\s+Test", "`Next Decisive Test`"),
+            ("VP2_PARK_NO_REENTRY", r"Re-?Entry\s+Trigger", "`Re-Entry Trigger`"),
+        ):
+            if not re.search(pat, text, re.IGNORECASE):
+                issues.append(
+                    Issue(
+                        code=code,
+                        message=f"PARKED LEAD RECORD is missing the mandatory {label} field.",
+                        remediation=f"Add the {label} field to the Parked Lead Record.",
+                    )
+                )
+    if has_closure:
+        # Absence-of-evidence guard: REJECT may never rest on an invalid / inconclusive test or a data gap.
+        closure_sec = re.split(r"CLOSURE\s*&\s*POST-MORTEM", text, maxsplit=1, flags=re.IGNORECASE)[-1]
+        basis_ok = re.search(
+            r"Hard\s+Violation|valid\s+(?:Engine\s*4\s+)?FAIL|Turn\s*1\s+Audit\s+Collapse|audit\s+collapse|unfalsifiab",
+            closure_sec,
+            re.IGNORECASE,
+        )
+        invalid_basis = re.search(
+            r"(?:INVALID\s*/\s*QC\s+FAILED|INCONCLUSIVE|insufficient\s+data|underpowered|data\s+gap)",
+            closure_sec,
+            re.IGNORECASE,
+        )
+        if invalid_basis and not basis_ok:
+            issues.append(
+                Issue(
+                    code="VP2_REJECT_ON_INVALID",
+                    message="CLOSURE & POST-MORTEM justifies rejection by an INVALID / inconclusive / underpowered test or data gap without a Hard Violation, valid FAIL, audit collapse, or unfalsifiability.",
+                    remediation="Absence of evidence is not evidence of absence. Rule `Park` (write `PARKED LEAD RECORD` + `parked_lead.md`) instead of `Reject`, or cite the genuine rejection basis.",
+                )
+            )
     if has_advance and not re.search(r"Scope\s+Shift|Reframing\s+Audit", text, re.IGNORECASE):
         issues.append(
             Issue(
@@ -715,7 +759,7 @@ def validate_validation_part2(text: str, round_dir: Path | None, issues: list[Is
                 Issue(
                     code="VP2_MUTATION_CAP",
                     message="Hard Stop Violation: ARTIFACT 3 MUTATION BRIEF exceeds the 2-round maximum cap.",
-                    remediation="After Round 2, force either ADVANCE or REJECT; never emit Round 3.",
+                    remediation="After Round 2, force ADVANCE, PARK, or REJECT; never emit Round 3.",
                 )
             )
     if has_advance and round_dir and (round_dir / "test1_protocol.lock.json").exists():

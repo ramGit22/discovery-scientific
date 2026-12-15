@@ -87,7 +87,11 @@ This runs `researcher-c` (`model="pro"`) Turn 2A (`validation_part1.md`: EIG mat
 - **If `REVISE` or `DEFER`**:
   1. Review `artifacts/round_<n>/artifact_3_mutation.md` (strictly capped at **Round 2 of 2 MAX**).
   2. After user approval, copy `artifact_3_mutation.md` as the Round 2 seed into `artifacts/round_2/` and run `run_discovery_round.py` with `"round_num": 2, "dual_seed": false`.
-- **If `REJECT`**:
+- **If `PARK`** (no `Hard Violation` and no valid falsification, but no available public data can discriminate the hypothesis, an Engine 4 grade was `INVALID / QC FAILED` or `INCONCLUSIVE`, or the 2-round cap was reached):
+  1. Review `artifacts/round_<n>/parked_lead.md` (`NOT FALSIFIED — Untested with Available Data`).
+  2. Confirm the lead is logged under **Parked Unmeasured White Space Leads** in `artifacts/discovery_ledger.md` (never under Refuted Dead Ends).
+  3. Route the lead to its pre-registered wet-lab Test #2/#3 or its Re-Entry Trigger; do not start another in-silico round.
+- **If `REJECT`** (only for a verified `Hard Violation`, a **valid** Engine 4 `FAIL` with `VALIDITY GATE = PASS`, Turn 1 audit collapse, or unfalsifiability; **never** for an `INVALID`/inconclusive test or data gap):
   1. Archive `artifacts/round_<n>/closure_postmortem.md`, ensure `artifacts/discovery_ledger.md` is updated, and choose a new Option from Prompt 0.
 
 ---

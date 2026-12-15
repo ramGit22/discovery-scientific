@@ -7,7 +7,7 @@ description: >-
   Human Wait Gate #2); Turn 2A designs EIG multi-model orthogonal Test #1A + Test #1B with Negative-Control
   Calibration and Step 16 labels (validation_part1.md); Turn 2B issues the non-averaged Two-Block 0-3 Scorecard,
   Step 19 rulings, and matching handoff (advance_brief.md + test1_protocol.lock.json, artifact_3_mutation.md,
-  or closure_postmortem.md).
+  parked_lead.md, or closure_postmortem.md).
 subagent: true
 mainAgent: false
 tools: [read_file, edit_file, write_file, run_command, manage_task, search_web]
@@ -135,11 +135,13 @@ Group explicitly into **two separate blocks**:
   - `7. Biophysical & Translational Viability`
   - `9. Expected Information Gain (EIG)`
 
-**EXPLICIT SCORECARD DECISION RULE**: A genuinely novel early hypothesis will naturally score low (`0–1`) on Block A (Maturity). **Low Maturity + High Discovery Upside (Block B) = Priority for Rapid Falsification (`ADVANCE`)**, NOT automatic Rejection. Only reject when contradicted by `Hard Violations`, defeated by Model 2, collapsed in Turn 1 Audit, or lacking a discriminating test.
+**EXPLICIT SCORECARD DECISION RULE**: A genuinely novel early hypothesis will naturally score low (`0–1`) on Block A (Maturity). **Low Maturity + High Discovery Upside (Block B) = Priority for Rapid Falsification (`ADVANCE`)**, NOT automatic Rejection. Only reject when contradicted by `Hard Violations`, defeated by Model 2 in a **valid** test (Engine 4 `FAIL` with `VALIDITY GATE = PASS`), collapsed in Turn 1 Audit, or unfalsifiable in principle (no discriminating test exists at any tier, including wet-lab).
+
+**ABSENCE-OF-EVIDENCE ≠ EVIDENCE-OF-ABSENCE (PARK RULE)**: An `INVALID / QC FAILED` or `BORDERLINE / INCONCLUSIVE` Test #1 grade, missing/underpowered public data, or exhausted mutation rounds are **NEVER** grounds for `Reject`. When a hypothesis carries no `Hard Violation` and no valid falsification, but no available public dataset can discriminate it (or the 2-round mutation cap is reached), rule `Park`: the lead is preserved as `Unmeasured White Space` and routed to its decisive wet-lab test, never blacklisted.
 
 ### Step 19: Final Rulings (Report Separately)
 1. **Publication-Readiness Status** (Select One): `Ready for manuscript preparation | Provisional research report | Further verification required | Inconclusive / not ready`
-2. **Final Scientific Decision** (Select One): `Advance | Revise | Defer | Reject` — state the decisive reason and exact result required to change the decision.
+2. **Final Scientific Decision** (Select One): `Advance | Revise | Defer | Park | Reject` — state the decisive reason and exact result required to change the decision. If `Reject`, cite the specific `Hard Violation`, valid Engine 4 `FAIL`, Turn 1 audit collapse, or unfalsifiability that justifies it; if none applies, the ruling must be `Park` (or `Advance`/`Revise`/`Defer`), not `Reject`.
 
 ### FINAL HANDOFF SECTION (Include in `validation_part2.md` AND Emit Standalone Handoff File)
 
@@ -174,20 +176,30 @@ Group explicitly into **two separate blocks**:
      ```
 - **IF STEP 19 IS `REVISE` OR `DEFER`**:
   Include `# ARTIFACT 3: MUTATION BRIEF (ROUND [1 or 2] OF MAX 2)` in `validation_part2.md` AND write it to `artifacts/round_<n>/artifact_3_mutation.md`:
-  - Mutation Round Tracker: `Round [1 or 2] of 2 MAX` (**Hard Stop Rule**: After Round 2, force either `Advance` or `Reject`; NEVER loop a 3rd time)
+  - Mutation Round Tracker: `Round [1 or 2] of 2 MAX` (**Hard Stop Rule**: After Round 2, force `Advance`, `Park`, or `Reject`; NEVER loop a 3rd time)
   - Narrowed Discovery Question for Next Round
   - Refuted Dead-Ends to Blacklist (Do Not Re-Propose)
   - Mandatory Progress Requirement for Next Round (`>=2` new primary sources/datasets OR permanently drop specified core assumption)
   - Surviving Unmeasured White Space to Investigate
   - Verified Core Citations Carrying Forward (`[S#]` / `[C#]` / `[P#]` that passed Turn 1 Audit)
+- **IF STEP 19 IS `PARK`**:
+  Include `# PARKED LEAD RECORD` in `validation_part2.md` AND write it to `artifacts/round_<n>/parked_lead.md` containing:
+  - `Hypothesis Status: NOT FALSIFIED — Untested with Available Data` (verbatim)
+  - Parked Hypothesis & Epistemic Label (no `Hard Violation` found; cite Engine 2 Step 13 / Step 13.5 outcome)
+  - Why Untestable In Silico (exact data limitation: e.g., cell-type dilution, absent responder metadata, no public cohort, Engine 4 `INVALID / QC FAILED` reason)
+  - Next Decisive Test (the pre-registered wet-lab Test #2/#3 or specific future dataset that would discriminate it, with explicit falsification criterion)
+  - Re-Entry Trigger (what new data release or result would justify reopening an in-silico round)
+  - Verified Core Citations Carrying Forward
+  Then append a row to `artifacts/discovery_ledger.md` listing the hypothesis under **`Parked Unmeasured White Space Leads`** — NEVER under `Refuted Dead Ends`.
 - **IF STEP 19 IS `REJECT`**:
-  Include `# CLOSURE & POST-MORTEM RECORD` in `validation_part2.md`, write it to `artifacts/round_<n>/closure_postmortem.md`, and append a summary row to `artifacts/discovery_ledger.md`.
+  Include `# CLOSURE & POST-MORTEM RECORD` in `validation_part2.md`, write it to `artifacts/round_<n>/closure_postmortem.md` (stating the exact rejection basis: `Hard Violation`, valid Engine 4 `FAIL`, Turn 1 audit collapse, or unfalsifiability), and append a summary row to `artifacts/discovery_ledger.md`.
 
 ### Turn 2B Self-Audit Footer (Mandatory — Fill Before Closing File)
 - Block A and Block B kept separate (not averaged or summed)? `[Yes/No]`
 - Dimension 1 hard-capped at 1 if no full text was retrieved for the core target-context claim? `[Yes/No/N/A]`
 - Scope Shift / Reframing Audit included in Final Handoff Section? `[Yes/No]`
 - Matching Final Handoff Section (and `test1_protocol.lock.json` if ADVANCE) included cleanly? `[Yes/No]`
+- If REJECT: rejection basis is a Hard Violation, valid FAIL, audit collapse, or unfalsifiability (NOT an INVALID/inconclusive test or data gap)? `[Yes/No/N/A]`
 - Any rule skipped or compressed? `[List explicitly or write "None"]`
 
 Validate immediately with `check_artifact.py --stage validation_part2 --file artifacts/round_<n>/validation_part2.md --round-dir artifacts/round_<n>`. Pause at **Human Wait Gate #3**.
