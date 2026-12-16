@@ -1,0 +1,68 @@
+{
+  "round": 1,
+  "hypothesis_id": "Model 3 Wildcard (Advancing Primary Discovery Candidate: Epithelial ER-Proteostasis/UPR Overload & Mast-Cell State-Collapse Switch; mapped to locked_panels.model_1 for Engine 4 deterministic lockfile compatibility) + Model 1 Repaired (Secondary Benchmarker: TRM/DCN Niche, mapped to locked_panels.model_3_covariates)",
+  "test_1a_source": "GSE148346 (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE148346; https://ftp.ncbi.nlm.nih.gov/geo/series/GSE148nnn/GSE148346/matrix/GSE148346_series_matrix.txt.gz; GPL570.annot.gz)",
+  "test_1b_triangulation": "GSE80688 (https://ftp.ncbi.nlm.nih.gov/geo/series/GSE80nnn/GSE80688/suppl/GSE80688_normalized_counts.txt.gz) + GSE111061 (https://ftp.ncbi.nlm.nih.gov/geo/series/GSE111nnn/GSE111061/suppl/GSE111061_Tofa_RNA_seq_processed.txt.gz) + Open Targets MONDO_0005340 & UniProt/HPA melanosome-ER co-localization",
+  "contrast_direction": "Post_JAKi - Baseline_W0 (within-patient paired Delta_tx = LS_W24 - LS_W0 for active PF06651600/PF06700841 vs Placebo in GSE148346, post - pre in GSE80688, T24_or_T36 - T0 in GSE111061) PLUS Residual On-Drug Contrast (LS_W24_Active / NL_W0 in GSE148346 and T24_Tofacitinib / Healthy_Control in GSE111061) and paired Baseline (LS_W0 / NL_W0 in GSE148346), all adjusted for STAT1, CXCL9, and KRT35",
+  "validity_gate": {
+    "applicable": true,
+    "marker": "CXCL9",
+    "secondary_marker": "KRT35",
+    "criterion": "GSE148346 active JAKi LS_W24/LS_W0 (n=25 pairs): CXCL9 paired mean log2FC < -1.0 and paired FDR < 0.05 AND KRT35 paired mean log2FC > +0.5 and paired FDR < 0.05 (while Placebo n=7 pairs shows CXCL9 FDR >= 0.05); AND in GSE80688 (n=28 pairs) and GSE111061 (n=6 pairs): CXCL9 paired mean log2FC < -0.5 and paired p < 0.05"
+  },
+  "negative_control_calibration": {
+    "method": "null_panel_and_matched_background_permutation",
+    "markers_or_n_perm": [
+      "TBP",
+      "HPRT1",
+      "SDHA",
+      "PPIA",
+      "RPL13A"
+    ],
+    "n_perm": 1000,
+    "criterion": "Across GSE148346 (W24_JAKi/NL_W0 adjusted), GSE80688 (residual Delta), and GSE111061 (T24/HC), median |residual log2FC| of the 5 negative-control housekeeping genes < 0.25, at most 1 negative-control gene with |log2FC| >= 0.5 and FDR < 0.05, and median pairwise |r_partial| with NUPR1/HSPA5 < 0.25; AND 1000-permutation expression-decile-matched random background rank test shows Model 3 target panel mean |t_resid| or |r_partial| ranks in top 5% (empirical p_perm < 0.05)"
+  },
+  "locked_panels": {
+    "model_1": [
+      "HSPA5",
+      "HSP90B1",
+      "PDIA3",
+      "CALR",
+      "XBP1",
+      "ERN1",
+      "DNAJB6",
+      "NUPR1",
+      "DDIT3",
+      "ATF4",
+      "ULBP3",
+      "MICA",
+      "RAET1L",
+      "TPSAB1",
+      "TPSB2",
+      "CPA3",
+      "KIT",
+      "TNFSF4"
+    ],
+    "model_2_null": [
+      "CXCL9",
+      "STAT1",
+      "CXCL10",
+      "IFNG",
+      "CD8A",
+      "GZMB",
+      "KRT35",
+      "KRT32",
+      "KRT85"
+    ],
+    "model_3_covariates": [
+      "IL7R",
+      "IL2RB",
+      "IL15",
+      "ITGAE",
+      "CD69",
+      "DCN"
+    ]
+  },
+  "pass_cutoff": "Validity Gate = PASS AND Dual Negative-Control / Permutation Calibration (Null Panel + p_perm < 0.05) = PASS AND across BOTH Test #1A (GSE148346) and at least one Test #1B cohort (GSE80688 or GSE111061), >=3 core Model 3 Wildcard genes (locked_panels.model_1) spanning >=2 sub-axes (ER-UPR/chaperone AND NKG2D-ligand/mast-cell) show statistically significant (FDR < 0.05) STAT1/CXCL9/KRT35-independent perturbation (|residual log2FC| >= 0.35 in W24_JAKi vs NL_W0, T24 vs HC, or LS_W0 vs NL_W0, OR |r_partial| >= 0.40 in paired UPR-Mast coupling) exceeding expression-matched random background (p_perm < 0.05).",
+  "fail_cutoff": "Validity Gate = PASS AND EITHER (a) Specificity Calibration fails (>=2 negative-control genes perturbed at |log2FC| >= 0.5 and FDR < 0.05 OR p_perm >= 0.05), OR (b) <2 Model 3 genes survive STAT1+CXCL9+KRT35 adjustment (FDR >= 0.05 and |r_partial| < 0.30 in Test #1A or zero cross-cohort replication in Test #1B), demonstrating UPR/mast shifts are secondary IFNG/KRT35 bystanders (Model 2 Null) or solely TRM/DCN persistence (Model 1 Secondary)."
+}

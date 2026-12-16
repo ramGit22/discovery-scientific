@@ -1,0 +1,68 @@
+{
+  "round": 2,
+  "hypothesis_id": "Repaired Model 1B (Epithelial IL15RA-VTCN1-RAET1L Immune-Privilege Polarity & Non-Diluted NL Mast-Cell IL10 Erosion) vs. Model 2 (Parsimonious Clinical Null: CD8+ TRM / DC3 / Th2 PK-Washout + STAT1 Bystander & Compositional Dilution)",
+  "test_1a_source": "GSE316832 (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE316832; https://ftp.ncbi.nlm.nih.gov/geo/series/GSE316nnn/GSE316832/suppl/GSE316832_RAW.tar; 30 human scalp 10x scRNA-seq biopsies: 11 HC, 7 NL, 12 LS including 6 paired NL-LS donors 328, 420, 432, 564, 591, 722)",
+  "test_1b_triangulation": "GSE212447 (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE212447; https://ftp.ncbi.nlm.nih.gov/geo/series/GSE212nnn/GSE212447/suppl/GSE212447_RAW.tar; 10 human scalp 10x scRNA-seq biopsies: 4 AA vs 6 HC [3 C_PB + 3 C_SD]) + Open Targets MONDO_0005340 (https://platform.opentargets.org/disease/MONDO_0005340) + Human Protein Atlas & RCSB PDB 4GS7/4GOS/4S0U",
+  "contrast_direction": "Pre-Lesional NL / HC (7 NL vs 11 HC in GSE316832) PLUS LS / HC (12 LS vs 11 HC in GSE316832; 4 AA vs 6 HC [and C_PB sensitivity] in GSE212447) and Within-Donor Paired LS - NL (n=6 pairs in GSE316832), evaluated inside marker-gated HF_Epi_Core (KRT5+/KRT14+ and [SOX9+ or KRT15+ or CD200+ or KRT35+], PTPRC-/COL1A1-/PECAM1-) using donor pseudobulk log2(CPM+1), STAT1+KRT35-adjusted OLS residuals, and single-cell STAT1==0 sub-gating; PLUS non-diluted Mast_Cells (TPSAB1+/CPA3+ or KIT+, PTPRC+/CD3D-/KRT5-) intra-cell IL10/TGFB1/TNFSF4 and Mast/Total_Cells vs Mast/NonImmune_Cells vs Mast/Immune_Cells; PLUS Epithelial IL15RA vs DC3 (LAMP3+/FSCN1+/LYZ+) IL15 polarity (Delta_polarity = log2FC_epi_IL15RA - log2FC_DC3_IL15)",
+  "validity_gate": {
+    "applicable": true,
+    "marker": "CXCL9",
+    "secondary_markers": [
+      "STAT1",
+      "HLA-A"
+    ],
+    "criterion": "After uniform per-cell QC (n_genes >= 300, n_UMIs >= 500, pct_mito < 20% filtering raw droplets in CON586..CON679), median >= 500 QC-passing cells/sample with >= 8 HC, >= 5 NL, >= 8 LS donors in GSE316832 and >= 4 HC, >= 3 AA donors in GSE212447 yielding >= 10 HF_Epi_Core (or Total_Keratinocyte sensitivity) cells/donor; AND in both GSE316832 (LS/HC) and GSE212447 (AA/HC): CXCL9 (overall/immune pseudobulk) log2FC > +1.0 (p < 0.05), epithelial STAT1 log2FC > +0.5 (p < 0.05), and epithelial HLA-A log2FC > +0.3 (p < 0.05)"
+  },
+  "negative_control_calibration": {
+    "method": "null_panel_and_matched_background_permutation",
+    "markers_or_n_perm": [
+      "TBP",
+      "HPRT1",
+      "SDHA",
+      "PPIA",
+      "RPL13A"
+    ],
+    "n_perm": 1000,
+    "criterion": "Inside HF_Epi_Core across GSE316832 (NL vs HC and STAT1-adjusted LS vs HC) and GSE212447 (STAT1-adjusted AA vs HC), median |log2FC| of the 5 housekeeping negative controls < 0.25, <= 1/5 gene with |log2FC| >= 0.5 and FDR < 0.05, and median donor Spearman |r| with Model 1B targets < 0.30; AND across N=1000 expression-decile-matched random 6-gene draws from detected HF_Epi_Core genes (mean log2(CPM+1) >= 0.25), the 6-gene Model 1B epithelial panel (VTCN1, IL15RA, RAET1L, ULBP3, MICA, CD200) ranks in the top 5% (p_perm < 0.05) on mean |t_resid| in GSE316832"
+  },
+  "locked_panels": {
+    "model_1": [
+      "VTCN1",
+      "IL15RA",
+      "RAET1L",
+      "ULBP3",
+      "MICA",
+      "CD200",
+      "IL10",
+      "TGFB1",
+      "TNFSF4",
+      "TPSAB1"
+    ],
+    "model_2_null": [
+      "CXCL9",
+      "STAT1",
+      "IFNG",
+      "HLA-A",
+      "B2M",
+      "KRT35",
+      "IL15",
+      "LAMP3",
+      "CD8A",
+      "CD69",
+      "ITGAE",
+      "IL4R"
+    ],
+    "model_3_covariates": [
+      "ATF4",
+      "SLC7A11",
+      "NUPR1",
+      "DDIT3",
+      "HSPA5",
+      "KRT5",
+      "SOX9",
+      "CPA3"
+    ]
+  },
+  "pass_cutoff": "Validity Gate = PASS AND Dual Specificity Calibration (Null Panel + p_perm < 0.05) = PASS AND EITHER: (1) Inside GSE316832 HF_Epi_Core (NL vs HC OR STAT1-adjusted LS vs HC OR STAT1==0 epithelial sub-gate), >= 2 Model 1B epithelial genes (VTCN1 down, IL15RA down, RAET1L up, ULBP3 up, MICA up, CD200 down) shift in pre-registered direction (|log2FC| >= 0.35, FDR < 0.05, p_perm < 0.05), >= 1 core epithelial gene independently replicates in the same direction (|log2FC_adj| >= 0.35, p < 0.05) in GSE212447 (retaining sign in C_PB-only check), AND epithelial IL15RA shifts negatively relative to DC3 LAMP3+ myeloid IL15 (Delta_polarity < 0); OR (2) Inside GSE316832 Mast_Cells (TPSAB1+/CPA3+), intra-mast-cell IL10 (or TGFB1) decreases in NL vs HC (log2FC <= -0.5, FDR < 0.05) while Mast/Total_Cells and Mast/NonImmune_Cells stay unchanged (p >= 0.05), paired with directional Mast_Cells replication (IL10 down or TNFSF4 up, p < 0.05) in GSE212447.",
+  "fail_cutoff": "Validity Gate = PASS AND EITHER (a) Specificity Calibration fails (>= 2/5 housekeeping controls at |log2FC| >= 0.5 and FDR < 0.05 OR p_perm >= 0.05), OR (b) < 2 Model 1B epithelial genes survive NL vs HC or STAT1-adjusted/STAT1==0 LS vs HC in GSE316832 (despite adequate detection >= 10% cells or >= 5 donors/group) or IL15RA correlates positively with STAT1 across both cohorts (Model 2/PMID 42311104 bystander) AND Mast_Cells (>= 5 cells/donor in >= 5 donors/group) show zero NL vs HC IL10/TGFB1 loss (FDR >= 0.05) or zero replication in GSE212447."
+}
