@@ -1,0 +1,5 @@
+rdkit-general Tools & Data Sources Notification
+- RDKit: BSD 3-Clause License (Landrum et al., https://www.rdkit.org/)
+- OPSIN (Apache 2.0, https://opsin.ch.cam.ac.uk)
+- PubChem PUG REST (https://pubchem.ncbi.nlm.nih.gov/docs/citation-guidelines)
+Timestamp: 2026-12-14T15:18:00+02:00

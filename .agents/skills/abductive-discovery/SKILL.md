@@ -25,6 +25,7 @@ Pass `model` explicitly at invocation time (`invoke_subagent` or `run_workflow`)
 | `researcher-b` Stages 2A, 2B-1, 2B-2 (`critique_*.md`) | `pro` | Blinded adversarial critique, concrete cohort DAGs, Pairwise Tournament, 6-Point Reality Audit, 5R Genetics, Step 13.5 Steelman. |
 | `researcher-c` Turns 1, 2A, 2B (`audit_turn1.md`, `validation_*.md`) | `pro` | Live citation/URL/prior-art audit, EIG Test #1A/#1B + Negative-Control design, Two-Block 0–3 Scorecard, `test1_protocol.lock.json`. |
 | `researcher-d` Engine 4 (`artifact_4_grade.md`) | `flash` | Deterministic Python parsing, patient-paired/responder-stratified scripts, strict lockfile grading. |
+| `sdvas-auditor` Engine 5 (`*_sdvas_audit.md`, optional external gate) | `pro` | SDVAS v2.2.1 pre-submission assurance (`A0–A4` vs `Q0–Q3`, `M1–M10`, distinct recalculation, fail-closed release freeze). |
 
 ---
 
@@ -93,6 +94,15 @@ This runs `researcher-c` (`model="pro"`) Turn 2A (`validation_part1.md`: EIG mat
   3. Route the lead to its pre-registered wet-lab Test #2/#3 or its Re-Entry Trigger; do not start another in-silico round.
 - **If `REJECT`** (only for a verified `Hard Violation`, a **valid** Engine 4 `FAIL` with `VALIDITY GATE = PASS`, Turn 1 audit collapse, or unfalsifiability; **never** for an `INVALID`/inconclusive test or data gap):
   1. Archive `artifacts/round_<n>/closure_postmortem.md`, ensure `artifacts/discovery_ledger.md` is updated, and choose a new Option from Prompt 0.
+
+### Stage 5 (Optional External Release Gate) — SDVAS v2.2.1 Assurance (`sdvas-audit`)
+Run **only** when preparing an external-facing deliverable (e.g., `collaborator_pitch.md`, wet-lab pilot proposal from `parked_lead.md`, grant application, preprint, or manuscript draft) — do **not** run full SDVAS inside routine Engine 1–4 rounds:
+1. Invoke `sdvas-auditor` (`model="pro"`) using the [sdvas-audit](../sdvas-audit/SKILL.md) skill (`Mode 6` + `M9` for proposals/pitches, or `Mode 1` for full manuscripts), linking the draft and all underlying evidence files (`grade_test1_results.json`, `audit_turn1.md`, `biophysics_check.py`, `data/papers/`).
+2. Validate the generated audit report deterministically:
+   ```powershell
+   python .agents/skills/abductive-discovery/scripts/check_artifact.py --stage sdvas_audit --file artifacts/round_<n>/<doc_stem>_sdvas_audit.md --round-dir artifacts/round_<n>
+   ```
+3. Resolve any `Critical` or `Major` `ISS-###` items (if authorized via `Stage 8`), freeze the accepted version with the Stopping Declaration, and stop.
 
 ---
 

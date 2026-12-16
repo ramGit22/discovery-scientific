@@ -510,6 +510,134 @@ class TestCheckArtifact(unittest.TestCase):
         codes = {e["code"] for e in res["errors"]}
         self.assertIn("CUTOFF_T0_LEAK", codes)
 
+    def test_sdvas_audit_valid_pass_passes(self) -> None:
+        valid_sdvas = """# SDVAS v2.2.1 SCIENTIFIC AUDIT REPORT
+
+## 1. Executive Verdict
+FINAL DOCUMENT VERDICT = PASS at declared level
+M10 INSTRUCTION COMPLIANCE = FULL COMPLIANCE
+FRAMEWORK QUALIFICATION = Q0 — Designed / unbenchmarked
+
+| Component | Target | Achieved | Status |
+| :--- | :--- | :--- | :--- |
+| Document structure & math | A1 | A1 | Completed |
+| External citations | A2 | A2 | Completed |
+| Pilot scRNA reanalysis | A3 | A3 | Completed |
+| Wet-lab corroboration | A4 | N/A | Not required for this release scope |
+
+## 2. Document Classification and Audit Plan
+Document class: Protocol / proposal (Mode 6 + M9). Included: M4, M5, M9; Excluded: M1 (no clinical trial data), M6, M8.
+
+## 3. Instruction Compliance (M10)
+| INS ID | Instruction | Status |
+| :--- | :--- | :--- |
+| INS-001 | Verify all numbers against grade_test1_results.json | Completed |
+
+## 4. Coverage and Inspection Inventory
+Inspected target proposal v1.0 (lines 1-95) and grade_test1_results.json completely.
+
+## 5. Claim-Level Evidence Ledger
+| CLM ID | Claim | SRC ID | Evidence | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| CLM-001 | VTCN1 dropped in GSE212447 (adj -1.01, p=0.0018) | SRC-001 | E1 | Verified — raw-data/code reproduction |
+
+## 6. Numerical and Statistical Findings
+| CALC ID | Variable | Output | Status |
+| :--- | :--- | :--- | :--- |
+| CALC-001 | VTCN1 GSE212447 adj log2FC | -1.0140 matches -1.01 | Verified |
+
+## 7. Methods and Specialist Modules
+M9 Hypothesis Paper Rule satisfied; clinical pathology human referral noted for IHC scoring.
+
+## 8. Data and Code Reproducibility
+A3 completed via grade_test1.py and grade_test1_results.json.
+
+## 9. Independent Reconstruction and Adversarial Review
+Distinct recalculation performed; this single-model audit pass is explicitly NOT A4 human corroboration.
+
+## 10. Issue and Discrepancy Register
+| ISS ID | Severity | Finding | Status |
+| :--- | :--- | :--- | :--- |
+| ISS-001 | Minor | Rounded p=0.0018 vs 0.00182 | Closed |
+
+## 11. Required Corrections
+None — all mandatory criteria met.
+
+## 12. Future Development Register
+Optional: add power curve figure for Stage 2 organ culture.
+
+## 13. Limitations, Deviations and Human-Review Gates
+DEV-001: Wet-lab IHC staining awaits pathology lab execution (not required for pre-submission proposal scope).
+
+## 14. Final Decision and Stopping Declaration
+Stopping Declaration: The defined acceptance criteria for this release have been met. No unresolved critical or major defects affecting the declared scope remain. Optional future enhancements are recorded separately and do not prevent release. This version is frozen unless a defined reopening trigger occurs.
+
+## 15. Audit Manifest and Framework Qualification
+SDVAS v2.2.1; FRAMEWORK QUALIFICATION = Q0 — Designed / unbenchmarked.
+
+### SDVAS Audit Self-Check Footer
+- Target version, scope, and exact inspected coverage recorded without blanket unverified claims? Yes
+- A0-A4 assigned per component without self-awarding A3 or A4, and Q0-Q3 reported separately? Yes
+- FINAL DOCUMENT VERDICT and M10 INSTRUCTION COMPLIANCE reported separately and fail-closed? Yes
+- Zero false-certification wording (guaranteed accurate, scientifically certified, fully proven)? Yes
+- Any rule skipped or compressed? None
+"""
+        res = ca.validate_artifact("sdvas_audit", self.write("sdvas_ok.md", valid_sdvas), round_dir=self.round_dir)
+        self.assertTrue(res["passed"], f"Expected valid SDVAS report to pass, got: {res['errors']}")
+
+    def test_sdvas_audit_fail_closed_catches_violations(self) -> None:
+        bad_sdvas = """# SDVAS v2.2.1 SCIENTIFIC AUDIT REPORT
+
+## 1. Executive Verdict
+FINAL DOCUMENT VERDICT = PASS at declared level
+M10 INSTRUCTION COMPLIANCE = NON-COMPLIANCE
+The manuscript is guaranteed accurate across A1-A2.
+
+## 2. Document Classification and Audit Plan
+Mode 1.
+## 3. Instruction Compliance (M10)
+INS-001 pending.
+## 4. Coverage and Inspection Inventory
+Partial.
+## 5. Claim-Level Evidence Ledger
+CLM-001 checked.
+## 6. Numerical and Statistical Findings
+CALC-001 checked.
+## 7. Methods and Specialist Modules
+M9.
+## 8. Data and Code Reproducibility
+A3 N/A.
+## 9. Independent Reconstruction and Adversarial Review
+Checked.
+## 10. Issue and Discrepancy Register
+| ISS ID | Severity | Finding | Status |
+| :--- | :--- | :--- | :--- |
+| ISS-001 | Major | Denominator mismatch | Open |
+| ISS-002 | Critical | Fabricated DOI | Unresolved |
+## 11. Required Corrections
+Fix ISS-001 and ISS-002.
+## 12. Future Development Register
+None.
+## 13. Limitations, Deviations and Human-Review Gates
+DEV-001.
+## 14. Final Decision and Stopping Declaration
+Release approved.
+## 15. Audit Manifest and Framework Qualification
+Version 1.0.
+
+### SDVAS Audit Self-Check Footer
+- Target version, scope, and exact inspected coverage recorded without blanket unverified claims? Yes
+- Any rule skipped or compressed? None
+"""
+        res = ca.validate_artifact("sdvas_audit", self.write("sdvas_bad.md", bad_sdvas), round_dir=self.round_dir)
+        codes = {e["code"] for e in res["errors"]}
+        self.assertIn("SDVAS_NO_Q_STATUS", codes)
+        self.assertIn("SDVAS_FALSE_CERTIFICATION", codes)
+        self.assertIn("SDVAS_PASS_WITH_NONCOMPLIANCE", codes)
+        self.assertIn("SDVAS_PASS_WITH_MAJOR_ISSUE", codes)
+        self.assertIn("SDVAS_PASS_WITH_CRITICAL_ISSUE", codes)
+        self.assertIn("SDVAS_MISSING_STOPPING_DECLARATION", codes)
+
 
 if __name__ == "__main__":
     unittest.main()

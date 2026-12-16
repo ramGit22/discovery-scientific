@@ -36,6 +36,7 @@ STAGES = (
     "validation_part1",
     "validation_part2",
     "artifact_4_grade",
+    "sdvas_audit",
 )
 
 VALID_EVIDENCE_STATES = (
@@ -878,6 +879,154 @@ def validate_artifact_4_grade(text: str, round_dir: Path | None, issues: list[Is
     check_footer_complete(text, issues, r"Grading Self-Audit Footer")
 
 
+def validate_sdvas_audit(text: str, issues: list[Issue]) -> None:
+    """Deterministic validator for SDVAS v2.2.1 external document & pre-submission audit reports."""
+    required_sections = [
+        ("SDVAS_NO_SEC1", r"#{2,4}\s+1\.\s*Executive\s+Verdict", "Missing Section 1 (`## 1. Executive Verdict`).", "Include all 15 numbered SDVAS v2.2.1 report sections."),
+        ("SDVAS_NO_SEC2", r"#{2,4}\s+2\.\s*Document\s+Classification", "Missing Section 2 (`## 2. Document Classification and Audit Plan`).", "Add Section 2 with document class, modes, and module rationales."),
+        ("SDVAS_NO_SEC3", r"#{2,4}\s+3\.\s*Instruction\s+Compliance", "Missing Section 3 (`## 3. Instruction Compliance`).", "Add Section 3 with M10 compliance outcome and INS register."),
+        ("SDVAS_NO_SEC4", r"#{2,4}\s+4\.\s*Coverage", "Missing Section 4 (`## 4. Coverage and Inspection Inventory`).", "Add Section 4 listing inspected files, ranges, and uninspected items."),
+        ("SDVAS_NO_SEC5", r"#{2,4}\s+5\.\s*Claim", "Missing Section 5 (`## 5. Claim-Level Evidence Ledger`).", "Add Section 5 with CLM and SRC tables."),
+        ("SDVAS_NO_SEC6", r"#{2,4}\s+6\.\s*Numerical", "Missing Section 6 (`## 6. Numerical and Statistical Findings`).", "Add Section 6 with CALC log (or explicit N/A rationale)."),
+        ("SDVAS_NO_SEC7", r"#{2,4}\s+7\.\s*Methods", "Missing Section 7 (`## 7. Methods and Specialist Modules`).", "Add Section 7 covering applicable M1-M9 modules and human referrals."),
+        ("SDVAS_NO_SEC8", r"#{2,4}\s+8\.\s*Data", "Missing Section 8 (`## 8. Data and Code Reproducibility`).", "Add Section 8 with A3 applicability and lineage."),
+        ("SDVAS_NO_SEC9", r"#{2,4}\s+9\.\s*Independent\s+Reconstruction", "Missing Section 9 (`## 9. Independent Reconstruction and Adversarial Review`).", "Add Section 9 documenting distinct-route challenge and non-A4 boundary."),
+        ("SDVAS_NO_SEC10", r"#{2,4}\s+10\.\s*Issue", "Missing Section 10 (`## 10. Issue and Discrepancy Register`).", "Add Section 10 with ISS register table."),
+        ("SDVAS_NO_SEC11", r"#{2,4}\s+11\.\s*Required\s+Corrections", "Missing Section 11 (`## 11. Required Corrections`).", "Add Section 11 listing acceptance-blocking corrections only."),
+        ("SDVAS_NO_SEC12", r"#{2,4}\s+12\.\s*Future\s+Development", "Missing Section 12 (`## 12. Future Development Register`).", "Add Section 12 separating optional enhancements from defects."),
+        ("SDVAS_NO_SEC13", r"#{2,4}\s+13\.\s*Limitations", "Missing Section 13 (`## 13. Limitations, Deviations and Human-Review Gates`).", "Add Section 13 with DEV log and human-review gates."),
+        ("SDVAS_NO_SEC14", r"#{2,4}\s+14\.\s*Final\s+Decision", "Missing Section 14 (`## 14. Final Decision and Stopping Declaration`).", "Add Section 14 with verdict criteria and Stopping Declaration."),
+        ("SDVAS_NO_SEC15", r"#{2,4}\s+15\.\s*Audit\s+Manifest", "Missing Section 15 (`## 15. Audit Manifest and Framework Qualification`).", "Add Section 15 with manifest metadata and Q0-Q3 status."),
+    ]
+    check_required_patterns(text, required_sections, issues)
+
+    # Exact verdict, M10 compliance, and Q-status separation
+    verdict_match = re.search(
+        r"FINAL\s+DOCUMENT\s+VERDICT\s*=\s*(PASS\s+at\s+declared\s+level|CONDITIONAL\s+PASS|MAJOR\s+REVISION\s+REQUIRED|VALIDATION\s+BLOCKED|CRITICAL\s+INTEGRITY\s+FAILURE)",
+        text,
+        re.IGNORECASE,
+    )
+    if not verdict_match:
+        issues.append(
+            Issue(
+                code="SDVAS_NO_VERDICT",
+                message="Missing explicit `FINAL DOCUMENT VERDICT = [...]` using one of the 5 canonical SDVAS v2.2.1 verdicts.",
+                remediation="State `FINAL DOCUMENT VERDICT = PASS at declared level | CONDITIONAL PASS | MAJOR REVISION REQUIRED | VALIDATION BLOCKED | CRITICAL INTEGRITY FAILURE`.",
+            )
+        )
+    verdict_val = re.sub(r"\s+", " ", verdict_match.group(1)).upper() if verdict_match else ""
+
+    m10_match = re.search(
+        r"M10\s+INSTRUCTION\s+COMPLIANCE\s*=\s*(FULL\s+COMPLIANCE|QUALIFIED\s+COMPLIANCE|NON-COMPLIANCE|INCOMPLETE)",
+        text,
+        re.IGNORECASE,
+    )
+    if not m10_match:
+        issues.append(
+            Issue(
+                code="SDVAS_NO_M10_OUTCOME",
+                message="Missing explicit `M10 INSTRUCTION COMPLIANCE = [...]` line.",
+                remediation="Report `M10 INSTRUCTION COMPLIANCE = FULL COMPLIANCE | QUALIFIED COMPLIANCE | NON-COMPLIANCE | INCOMPLETE` separately from the scientific verdict.",
+            )
+        )
+    m10_val = re.sub(r"\s+", " ", m10_match.group(1)).upper() if m10_match else ""
+
+    if not re.search(r"FRAMEWORK\s+QUALIFICATION\s*=\s*Q[0-3]\b", text, re.IGNORECASE):
+        issues.append(
+            Issue(
+                code="SDVAS_NO_Q_STATUS",
+                message="Missing explicit separate `FRAMEWORK QUALIFICATION = Q0|Q1|Q2|Q3` declaration.",
+                remediation="Report SDVAS framework qualification (`FRAMEWORK QUALIFICATION = Q0 — Designed / unbenchmarked` unless controlled benchmarks ran) separately from document A0-A4 assurance.",
+            )
+        )
+
+    if not re.search(r"\bA[0-4]\b", text):
+        issues.append(
+            Issue(
+                code="SDVAS_NO_ASSURANCE_LEVEL",
+                message="Missing component assurance levels (`A0`–`A4`).",
+                remediation="Assign `A0`–`A4` applicability and completion states by component.",
+            )
+        )
+
+    if not re.search(r"\bINS-\d+\b", text) or not re.search(r"\bCLM-\d+\b", text):
+        issues.append(
+            Issue(
+                code="SDVAS_MISSING_STABLE_IDS",
+                message="Missing persistent register IDs (`INS-###` and `CLM-###`).",
+                remediation="Assign stable IDs (`INS-001`, `CLM-001`, `SRC-001`, `CALC-001`, `ISS-001`, `DEV-001`) across registers.",
+            )
+        )
+
+    # No False Certification rule
+    for line in text.splitlines():
+        if re.search(r"\b(?:never|zero|no\s+false|do\s+not|prohibit|forbid)\b", line, re.IGNORECASE):
+            continue
+        m_cert = re.search(r"\b(guaranteed\s+accurate|scientifically\s+certified|fully\s+proven)\b", line, re.IGNORECASE)
+        if m_cert:
+            issues.append(
+                Issue(
+                    code="SDVAS_FALSE_CERTIFICATION",
+                    message=f"Prohibited false-certification wording detected: `{m_cert.group(1)}`.",
+                    remediation="Remove false-certification phrases (`guaranteed accurate`, `scientifically certified`, `fully proven`); bound verdicts strictly to inspected scope.",
+                )
+            )
+            break
+
+    # Fail-closed gate: PASS cannot pair with NON-COMPLIANCE or INCOMPLETE
+    if verdict_val == "PASS AT DECLARED LEVEL" and m10_val in ("NON-COMPLIANCE", "INCOMPLETE"):
+        issues.append(
+            Issue(
+                code="SDVAS_PASS_WITH_NONCOMPLIANCE",
+                message=f"Fail-closed violation: cannot award `PASS at declared level` when `M10 INSTRUCTION COMPLIANCE = {m10_val}`.",
+                remediation="Downgrade verdict or resolve mandatory M10 omissions before issuing PASS.",
+            )
+        )
+
+    # Fail-closed gate: check Section 10 Issue Register for unresolved Critical/Major defects
+    sec10 = extract_section(text, r"10\.\s*Issue")
+    if sec10:
+        for tbl in parse_markdown_tables(sec10):
+            for row in tbl["rows"]:
+                row_text = " ".join(row.values())
+                sev_cell = " ".join(v for k, v in row.items() if "sev" in k.lower()) or row_text
+                stat_cell = " ".join(v for k, v in row.items() if "stat" in k.lower() or "action" in k.lower()) or row_text
+                is_closed = bool(re.search(r"\b(?:closed|resolved|fixed|none|n/a)\b", stat_cell, re.IGNORECASE))
+                is_open = bool(re.search(r"\b(?:open|unresolved|pending|blocked)\b", stat_cell, re.IGNORECASE)) and not is_closed
+                if not is_open:
+                    continue
+                if re.search(r"\bCritical\b", sev_cell, re.IGNORECASE) and verdict_val in ("PASS AT DECLARED LEVEL", "CONDITIONAL PASS"):
+                    issues.append(
+                        Issue(
+                            code="SDVAS_PASS_WITH_CRITICAL_ISSUE",
+                            message=f"Fail-closed violation: `{verdict_val}` awarded despite an unresolved Critical issue in Section 10.",
+                            remediation="Resolve every Critical issue or downgrade verdict to MAJOR REVISION REQUIRED / VALIDATION BLOCKED / CRITICAL INTEGRITY FAILURE.",
+                        )
+                    )
+                elif re.search(r"\bMajor\b", sev_cell, re.IGNORECASE) and verdict_val == "PASS AT DECLARED LEVEL":
+                    issues.append(
+                        Issue(
+                            code="SDVAS_PASS_WITH_MAJOR_ISSUE",
+                            message="Fail-closed violation: `PASS at declared level` awarded despite an unresolved Major issue in Section 10.",
+                            remediation="Resolve every Major issue or downgrade verdict to MAJOR REVISION REQUIRED / CONDITIONAL PASS (only if defensibly bounded).",
+                        )
+                    )
+
+    if verdict_val in ("PASS AT DECLARED LEVEL", "CONDITIONAL PASS"):
+        sec14 = extract_section(text, r"14\.\s*Final\s+Decision")
+        sec14_body = "\n".join(sec14.splitlines()[1:]) if sec14 else ""
+        if not re.search(r"frozen|acceptance\s+criteria.*met|reopening\s+trigger", sec14_body, re.IGNORECASE):
+            issues.append(
+                Issue(
+                    code="SDVAS_MISSING_STOPPING_DECLARATION",
+                    message="Positive release verdict missing explicit Stopping Declaration / version freeze in Section 14.",
+                    remediation="Include the SDVAS v2.2.1 Stopping Declaration and version-freeze trigger in Section 14.",
+                )
+            )
+
+    check_footer_complete(text, issues, r"SDVAS Audit Self-Check Footer")
+
+
 def validate_artifact(stage: str, file_path: Path, round_dir: Path | None = None, cutoff_date: str | None = None) -> dict:
     issues: list[Issue] = []
     if stage not in STAGES:
@@ -908,6 +1057,7 @@ def validate_artifact(stage: str, file_path: Path, round_dir: Path | None = None
         "validation_part1": lambda: validate_validation_part1(text, round_dir, issues),
         "validation_part2": lambda: validate_validation_part2(text, round_dir, issues),
         "artifact_4_grade": lambda: validate_artifact_4_grade(text, round_dir, issues),
+        "sdvas_audit": lambda: validate_sdvas_audit(text, issues),
     }
     dispatch[stage]()
 

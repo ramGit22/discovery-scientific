@@ -51,3 +51,6 @@ Always pause and wait for explicit user approval at these three checkpoints:
 1. **Human Wait Gate #1**: After Prompt 0 (`bottleneck-scout`) presents Options 1–4.
 2. **Human Wait Gate #2**: After Engine 3 Turn 1 (`audit_turn1.md`) live citation/quote/prior-art audit (so the user can inspect `UNVERIFIED` items and optionally drop full-text PDFs into `data/papers/` to rescue them).
 3. **Human Wait Gate #3**: After Engine 3 Turn 2B (`validation_part2.md`) — before launching Round 2 mutation (`artifact_3_mutation.md`, strict 2-round hard cap) or executing Test #1 grading.
+
+## 9. Optional External Release Gate (SDVAS v2.2.1 — Engine 5)
+- Before releasing any external-facing deliverable (`collaborator_pitch.md`, wet-lab pilot proposal from `parked_lead.md`, grant application, preprint, or manuscript), invoke the `sdvas-audit` skill / `sdvas-auditor` (`pro` tier) to perform a proportionate SDVAS v2.2.1 audit (`A0–A4` by component, separate `Q0–Q3` qualification, `M10` instruction compliance, fail-closed verdict, Stopping Declaration) and pass `check_artifact.py --stage sdvas_audit`. Keep routine internal Engine 1–4 rounds lean (do not run full SDVAS internally).

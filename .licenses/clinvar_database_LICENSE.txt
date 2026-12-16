@@ -1,0 +1,4 @@
+ClinVar Database (NCBI E-utilities) Terms of Use Notification
+Acknowledged by agent during Round 1 Stage 2B-2 analysis.
+Source URL: https://www.ncbi.nlm.nih.gov/clinvar/ and https://www.ncbi.nlm.nih.gov/home/about/policies/
+Timestamp: 2026-12-14T15:18:00+02:00

@@ -1,0 +1,5 @@
+cheminformatics-core Tools & Data Sources Notification
+- RDKit: BSD 3-Clause License (https://www.rdkit.org/)
+- PubChem PUG REST (https://pubchem.ncbi.nlm.nih.gov/docs/citation-guidelines)
+- ChEMBL / EMBL-EBI (CC BY-SA 3.0, https://chembl.gitbook.io/chembl-interface-documentation)
+Timestamp: 2026-12-14T15:18:00+02:00

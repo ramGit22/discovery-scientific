@@ -1,0 +1,2 @@
+GTEx Portal API Terms of Use: https://gtexportal.org/home/license and https://gtexportal.org/home/documentationPage#gtexApi
+Acknowledged: 2026-12-14T14:54:00+02:00
