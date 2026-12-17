@@ -638,6 +638,141 @@ Version 1.0.
         self.assertIn("SDVAS_PASS_WITH_CRITICAL_ISSUE", codes)
         self.assertIn("SDVAS_MISSING_STOPPING_DECLARATION", codes)
 
+    def test_artifact_4_json_cell_count_sync_catches_drift(self) -> None:
+        (self.round_dir / "test1_protocol.lock.json").write_text(
+            json.dumps(VALID_LOCKFILE), encoding="utf-8"
+        )
+        results_json = {
+            "summary_manifest": {
+                "cohorts": {
+                    "GSE212447": {"total_qc_cells": 62060, "n_samples": 10},
+                    "GSE316832": {"total_qc_cells": 51930, "n_samples": 30},
+                },
+                "combined_qc_cells": 113990,
+                "disqualifying_caveats": ["GSE212447 median housekeeping Spearman |r|=0.3319 >= 0.30"],
+            }
+        }
+        (self.round_dir / "grade_test1_results.json").write_text(json.dumps(results_json), encoding="utf-8")
+
+        drifted = VALID_ARTIFACT_4 + "\nCohort summary: GSE212447 had 62,058 QC cells (combined 113,988 QC cells).\n"
+        res_bad = ca.validate_artifact("artifact_4_grade", self.write("a4_drift.md", drifted), round_dir=self.round_dir)
+        self.assertIn("A4_JSON_CELL_COUNT_MISMATCH", {e["code"] for e in res_bad["errors"]})
+
+        exact = VALID_ARTIFACT_4 + "\nCohort summary: GSE212447 had 62,060 QC cells (combined 113,990 QC cells).\n"
+        res_ok = ca.validate_artifact("artifact_4_grade", self.write("a4_exact.md", exact), round_dir=self.round_dir)
+        self.assertTrue(res_ok["passed"], f"Expected exact JSON match to pass, got: {res_ok['errors']}")
+
+    def test_external_proposal_valid_and_regression_suite(self) -> None:
+        # Setup canonical citations.json, grade_test1_results.json, and pilot_feasibility.json
+        local_paper = self.round_dir / "pmc11189182.txt"
+        local_paper.write_text("full text", encoding="utf-8")
+
+        citations = {
+            "round": 2,
+            "citations": [
+                {
+                    "id": "PMID 42311104",
+                    "exact_title": "Long-term particulate matter exposure and risk of alopecia areata: a nationwide epidemiological study with preliminary in vitro evidence.",
+                    "authors_short": "Kim et al.",
+                    "journal": "J Invest Dermatol",
+                    "year": 2026,
+                    "access_state": "Abstract Only",
+                    "local_path": None,
+                },
+                {
+                    "id": "PMC11189182",
+                    "exact_title": "Transcriptomic profiling of human hair follicles identifies novel immune-regulatory pathways.",
+                    "authors_short": "Pye et al.",
+                    "journal": "PLoS One",
+                    "year": 2024,
+                    "access_state": "Retrieved Local Full Text",
+                    "local_path": str(local_paper),
+                },
+                {
+                    "id": "PMC11942993",
+                    "exact_title": "Baricitinib improves beard hair regrowth in adults with severe alopecia areata.",
+                    "authors_short": "King et al.",
+                    "journal": "J Am Acad Dermatol",
+                    "year": 2025,
+                    "access_state": "Retrieved Live OA (not archived locally)",
+                    "local_path": None,
+                },
+            ],
+        }
+        results_json = {
+            "summary_manifest": {
+                "cohorts": {
+                    "GSE212447": {"total_qc_cells": 62060, "n_samples": 10},
+                    "GSE316832": {"total_qc_cells": 51930, "n_samples": 30},
+                },
+                "combined_qc_cells": 113990,
+                "disqualifying_caveats": ["GSE212447 housekeeping Spearman |r|=0.3319 >= 0.30"],
+            }
+        }
+        feasibility_ok = {
+            "power_mde": {"stage1_n_per_group": 10, "alpha_bonf": 0.0167, "mde_sd_80pct": 1.62},
+            "tissue_budget": {"required_follicles_per_donor": 36, "max_single_donor_yield": 48, "feasible": True},
+            "decision_partition": {"states": ["GO", "INDETERMINATE", "KILL"], "dead_zones": 0},
+        }
+        (self.round_dir / "citations.json").write_text(json.dumps(citations), encoding="utf-8")
+        (self.round_dir / "grade_test1_results.json").write_text(json.dumps(results_json), encoding="utf-8")
+        (self.round_dir / "pilot_feasibility.json").write_text(json.dumps(feasibility_ok), encoding="utf-8")
+
+        valid_prop = """# Wet-Lab Pilot Proposal (v1.1)
+
+## 1. Rationale & Exploratory Screen
+Round 2 scRNA-seq across GSE316832 (51,930 QC cells) and GSE212447 (62,060 QC cells; combined 113,990 QC cells) was ruled `INVALID / QC FAILED` (including failed housekeeping Spearman |r| = 0.3319 >= 0.30 in GSE212447). Supporting context includes PMID 42311104, PMC11189182, and PMC11942993 (Retrieved Live OA).
+
+## 2. Stage 1 FFPE RNAscope/IF & Feasibility
+Calibrated 80% power MDE is 1.62 SD at alpha=0.0167; clinical inclusion requires a 4-week topical and 12-week systemic JAKi/steroid washout under IRB-approved Helsinki protocols.
+- **GO**: Verified bulb expression and significant downregulation.
+- **INDETERMINATE / EXPAND**: Mid-range signal requiring donor expansion.
+- **KILL**: Target absent from anagen bulb or reversed direction.
+
+## 5. Verified References
+1. Kim et al. (2026). Long-term particulate matter exposure and risk of alopecia areata: a nationwide epidemiological study with preliminary in vitro evidence. J Invest Dermatol. PMID 42311104. [Abstract Only]
+2. Pye et al. (2024). Transcriptomic profiling of human hair follicles identifies novel immune-regulatory pathways. PLoS One. PMC11189182. [Retrieved Local Full Text]
+3. King et al. (2025). Baricitinib improves beard hair regrowth in adults with severe alopecia areata. J Am Acad Dermatol. PMC11942993. [Retrieved Live OA (not archived locally)]
+4. GEO datasets: GSE316832 and GSE212447.
+"""
+        res_ok = ca.validate_artifact("external_proposal", self.write("prop_ok.md", valid_prop), round_dir=self.round_dir)
+        self.assertTrue(res_ok["passed"], f"Expected valid external_proposal to pass, got: {res_ok['errors']}")
+
+        # Regression failure fixture catching ISS-001..ISS-010 classes simultaneously
+        feasibility_bad = dict(feasibility_ok, tissue_budget={"required_follicles_per_donor": 108, "max_single_donor_yield": 48, "feasible": False})
+        (self.round_dir / "pilot_feasibility.json").write_text(json.dumps(feasibility_bad), encoding="utf-8")
+
+        bad_prop = """# Wet-Lab Pilot Proposal (v1.0 Bad)
+
+## 1. Rationale
+Exploratory analysis of GSE212447 (62,058 QC cells; combined 113,988 QC cells) is guaranteed accurate. Also see PMID 18160967 and PMC11942993 (archived locally).
+
+## 2. Stage 1 FFPE RNAscope
+- **GO**: p < 0.05.
+- **KILL**: p >= 0.05.
+
+## 5. Verified References
+1. Kim et al. (2026). Particulate matter induces ROS and IL-15RA... PMID 42311104.
+2. King et al. (2025). Baricitinib improves beard hair regrowth in adults with severe alopecia areata. PMC11942993.
+3. GSE212447.
+"""
+        res_bad = ca.validate_artifact("external_proposal", self.write("prop_bad.md", bad_prop), round_dir=self.round_dir)
+        codes = {e["code"] for e in res_bad["errors"]}
+        for expected_code in (
+            "EXT_ORPHAN_CITATION",
+            "EXT_TRUNCATED_TITLE",
+            "EXT_TITLE_MISMATCH",
+            "EXT_UNARCHIVED_LOCAL_CLAIM",
+            "EXT_JSON_CELL_COUNT_MISMATCH",
+            "EXT_OMITTED_QC_CAVEAT",
+            "EXT_INFEASIBLE_TISSUE_BUDGET",
+            "EXT_NO_POWER_MDE",
+            "EXT_INCOMPLETE_DECISION_PARTITION",
+            "EXT_MISSING_CLINICAL_GOVERNANCE",
+            "EXT_FALSE_CERTIFICATION",
+        ):
+            self.assertIn(expected_code, codes, f"Missing expected error code {expected_code}; got {codes}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -95,6 +95,19 @@ This runs `researcher-c` (`model="pro"`) Turn 2A (`validation_part1.md`: EIG mat
 - **If `REJECT`** (only for a verified `Hard Violation`, a **valid** Engine 4 `FAIL` with `VALIDITY GATE = PASS`, Turn 1 audit collapse, or unfalsifiability; **never** for an `INVALID`/inconclusive test or data gap):
   1. Archive `artifacts/round_<n>/closure_postmortem.md`, ensure `artifacts/discovery_ledger.md` is updated, and choose a new Option from Prompt 0.
 
+### Stage 4.5 (External Deliverable Drafting Protocol — Pre-SDVAS Gate)
+Run **ONLY** when drafting an external-facing deliverable (e.g., `collaborator_pitch.md`, wet-lab pilot proposal from `parked_lead.md`, grant brief, or preprint) — **NEVER** inside routine internal Engines 1–2 discovery rounds (keeping creative abductive exploration and Wildcard White-Space Protection 100% untouched):
+1. **Canonical Citations (`citations.json`)**: Populate or verify `artifacts/round_<n>/citations.json` directly from live PubMed/Europe PMC/ClinicalTrials APIs. Copy titles, journals, and access labels (`Retrieved Local Full Text` vs `Retrieved Live OA` vs `Abstract Only`) **verbatim** into the References section (zero paraphrasing, zero `...` truncation, zero orphan in-text IDs). Only claim a paper is *"archived locally"* if its file physically exists in `data/papers/`.
+2. **Balanced-Exploratory & Exact-Integer Sync**: Pull cohort/combined cell & sample counts directly from `grade_test1_results.json` (`summary_manifest`). Whenever citing exploratory metrics from an `INVALID / QC FAILED` run, report the disqualifying caveats in the same block (failed Validity Gate/Spearman `|r|`, primary null contrast, exact `n_case/n_ctrl`, and explicit `%` denominators).
+3. **Wet-Lab Pre-Draft Feasibility Script (`pilot_feasibility.py` -> `pilot_feasibility.json`)**: Before writing prose for a wet-lab pilot, run a lightweight Python script computing:
+   - **Power & MDE calibration** (informational, NOT a small-`n` ban: calculates 80% power MDE so small-`n` pilots place noisy mid-range effects into `INDETERMINATE / EXPAND` instead of falsely killing a real discovery at `p >= 0.05`).
+   - **Single-donor tissue/sample yield budget** (`arms × replicates × anatomical sites` vs. realistic per-donor clinical/surgical yield limits).
+   - **Mutually exclusive 3-state decision partition** (`GO`, `INDETERMINATE / EXPAND`, `KILL`) covering every readout branch in `GO` with zero dead zones, plus operational clinical washout/inclusion and IRB/biosafety checks.
+4. **Deterministic Pre-Flight Gate (`external_proposal`)**: Validate before calling `sdvas-auditor`:
+   ```powershell
+   python .agents/skills/abductive-discovery/scripts/check_artifact.py --stage external_proposal --file artifacts/round_<n>/<proposal>.md --round-dir artifacts/round_<n>
+   ```
+
 ### Stage 5 (Optional External Release Gate) — SDVAS v2.2.1 Assurance (`sdvas-audit`)
 Run **only** when preparing an external-facing deliverable (e.g., `collaborator_pitch.md`, wet-lab pilot proposal from `parked_lead.md`, grant application, preprint, or manuscript draft) — do **not** run full SDVAS inside routine Engine 1–4 rounds:
 1. Invoke `sdvas-auditor` (`model="pro"`) using the [sdvas-audit](../sdvas-audit/SKILL.md) skill (`Mode 6` + `M9` for proposals/pitches, or `Mode 1` for full manuscripts), linking the draft and all underlying evidence files (`grade_test1_results.json`, `audit_turn1.md`, `biophysics_check.py`, `data/papers/`).

@@ -36,6 +36,7 @@ STAGES = (
     "validation_part1",
     "validation_part2",
     "artifact_4_grade",
+    "external_proposal",
     "sdvas_audit",
 )
 
@@ -876,7 +877,375 @@ def validate_artifact_4_grade(text: str, round_dir: Path | None, issues: list[Is
                     )
                 )
 
+    # Exact-integer sync against grade_test1_results.json (if present in round_dir)
+    if round_dir and (round_dir / "grade_test1_results.json").exists():
+        _check_json_cell_counts(text, round_dir / "grade_test1_results.json", issues, code_prefix="A4")
+
     check_footer_complete(text, issues, r"Grading Self-Audit Footer")
+
+
+def _extract_json_qc_totals(json_path: Path) -> tuple[dict[str, int], int | None, bool]:
+    """Extract canonical per-cohort and combined QC cell counts + Spearman failure flag from grade_test1_results.json."""
+    try:
+        data = json.loads(json_path.read_text(encoding="utf-8", errors="replace"))
+    except Exception:
+        return {}, None, False
+
+    cohort_totals: dict[str, int] = {}
+    combined_total: int | None = None
+    spearman_failed = False
+
+    manifest = data.get("summary_manifest")
+    if isinstance(manifest, dict):
+        cohorts_m = manifest.get("cohorts", {})
+        if isinstance(cohorts_m, dict):
+            for cid, cinfo in cohorts_m.items():
+                if isinstance(cinfo, dict) and isinstance(cinfo.get("total_qc_cells"), int):
+                    cohort_totals[str(cid).upper()] = int(cinfo["total_qc_cells"])
+        if isinstance(manifest.get("combined_qc_cells"), int):
+            combined_total = int(manifest["combined_qc_cells"])
+        caveats = manifest.get("disqualifying_caveats", [])
+        if isinstance(caveats, list) and any("spearman" in str(c).lower() or "housekeeping" in str(c).lower() for c in caveats):
+            spearman_failed = True
+
+    # Backward-compatible fallback: derive totals directly from cohort sample tables if summary_manifest is absent
+    if not cohort_totals:
+        for top_key, val in data.items():
+            m_qc_list = re.match(r"^(?:qc_)?(GSE\d+)$", str(top_key), re.IGNORECASE)
+            if m_qc_list and isinstance(val, list):
+                cid = m_qc_list.group(1).upper()
+                tot = 0
+                found_any = False
+                for s in val:
+                    if isinstance(s, dict):
+                        for k in ("n_cells_qc", "qc_cells", "cells_post_qc", "n_qc_cells"):
+                            if isinstance(s.get(k), (int, float)):
+                                tot += int(s[k])
+                                found_any = True
+                                break
+                if found_any:
+                    cohort_totals[cid] = tot
+                continue
+            if not isinstance(val, dict):
+                continue
+            if re.match(r"^GSE\d+$", str(top_key), re.IGNORECASE):
+                samples = val.get("samples") or val.get("sample_qc") or val.get("per_sample_qc")
+                if isinstance(samples, list):
+                    tot = 0
+                    found_any = False
+                    for s in samples:
+                        if isinstance(s, dict):
+                            for k in ("n_cells_qc", "qc_cells", "cells_post_qc", "n_qc_cells"):
+                                if isinstance(s.get(k), (int, float)):
+                                    tot += int(s[k])
+                                    found_any = True
+                                    break
+                    if found_any:
+                        cohort_totals[str(top_key).upper()] = tot
+                elif isinstance(samples, dict):
+                    tot = 0
+                    found_any = False
+                    for s in samples.values():
+                        if isinstance(s, dict):
+                            for k in ("n_cells_qc", "qc_cells", "cells_post_qc", "n_qc_cells"):
+                                if isinstance(s.get(k), (int, float)):
+                                    tot += int(s[k])
+                                    found_any = True
+                                    break
+                    if found_any:
+                        cohort_totals[str(top_key).upper()] = tot
+                # Also detect failed housekeeping Spearman in nested dicts
+                spec = val.get("specificity_calibration") or val.get("housekeeping_specificity") or {}
+                if isinstance(spec, dict):
+                    med_r = spec.get("median_abs_spearman_r") or spec.get("median_abs_r")
+                    if isinstance(med_r, (int, float)) and float(med_r) >= 0.30:
+                        spearman_failed = True
+                    if str(spec.get("status", "")).upper() == "FAIL":
+                        spearman_failed = True
+
+    if combined_total is None and len(cohort_totals) >= 2:
+        combined_total = sum(cohort_totals.values())
+
+    # Deep scan fallback for Spearman failure key if not already flagged
+    if not spearman_failed:
+        raw_blob = json.dumps(data)
+        if re.search(r'"(?:median_abs_spearman_r|median_abs_r|hk_median_abs_r)"\s*:\s*0\.[3-9]\d*', raw_blob, re.IGNORECASE):
+            spearman_failed = True
+
+    return cohort_totals, combined_total, spearman_failed
+
+
+def _check_json_cell_counts(text: str, json_path: Path, issues: list[Issue], code_prefix: str = "A4") -> None:
+    cohort_totals, combined_total, _ = _extract_json_qc_totals(json_path)
+    if not cohort_totals and combined_total is None:
+        return
+
+    plain = re.sub(r"[`*]", "", text)
+    for cid, expected in cohort_totals.items():
+        # Match cohort ID followed within 110 chars on same line by an integer + (optional adjectives) + cells
+        for m in re.finditer(rf"\b{re.escape(cid)}\b[^\n]{{0,110}}?\b([\d,]{{4,9}})\s+(?:(?:QC[- ]?(?:passing|passed)?|post[- ]?QC)\s+)?(?:human\s+scalp\s+)?cells\b", plain, re.IGNORECASE):
+            claimed = int(m.group(1).replace(",", ""))
+            if claimed != expected and abs(claimed - expected) <= max(5000, int(expected * 0.25)):
+                issues.append(
+                    Issue(
+                        code=f"{code_prefix}_JSON_CELL_COUNT_MISMATCH",
+                        message=f"{cid} QC cell count mismatch: prose states `{claimed:,}` but `{json_path.name}` exact sum is `{expected:,}`.",
+                        remediation=f"Replace `{claimed:,}` with the exact programmatic total `{expected:,}` from `{json_path.name}`.",
+                    )
+                )
+
+    if combined_total is not None:
+        for m in re.finditer(r"\b([\d,]{5,9})\s+(?:QC[- ]?(?:passing|passed)?|post[- ]?QC)\s+(?:[a-z]+\s+){0,3}cells\b", plain, re.IGNORECASE):
+            claimed = int(m.group(1).replace(",", ""))
+            if claimed not in cohort_totals.values() and claimed != combined_total and abs(claimed - combined_total) <= max(5000, int(combined_total * 0.25)):
+                issues.append(
+                    Issue(
+                        code=f"{code_prefix}_JSON_CELL_COUNT_MISMATCH",
+                        message=f"Combined QC cell count mismatch: prose states `{claimed:,}` but `{json_path.name}` exact combined sum is `{combined_total:,}`.",
+                        remediation=f"Replace `{claimed:,}` with the exact combined programmatic total `{combined_total:,}` from `{json_path.name}`.",
+                    )
+                )
+
+
+def _normalize_title(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", title.lower()).strip()
+
+
+def validate_external_proposal(text: str, round_dir: Path | None, issues: list[Issue]) -> None:
+    """Deterministic Stage 4.5 pre-SDVAS gate for external-facing proposals, pitches, and briefs."""
+    # 1. References section presence & Zero Orphan Citations
+    ref_heading = re.search(r"^(#{2,4})\s+(?:\d+\.?\s*)?(?:Verified\s+)?Reference(?:s|\s+List)\b.*$", text, re.IGNORECASE | re.MULTILINE)
+    if not ref_heading:
+        issues.append(
+            Issue(
+                code="EXT_NO_REFERENCES",
+                message="External proposal is missing a dedicated `## References` (or `## 5. Verified References`) section.",
+                remediation="Add a numbered References section listing every cited PMID, PMCID, NCT, and GEO dataset.",
+            )
+        )
+        body_text = text
+        ref_text = ""
+    else:
+        body_text = text[: ref_heading.start()]
+        ref_text = text[ref_heading.start() :]
+
+    # Strip fenced code blocks and file:/// links before scanning body for citation IDs
+    clean_body = re.sub(r"```.*?```", "", body_text, flags=re.DOTALL)
+    clean_body = re.sub(r"file:///[^\s)\]]+", "", clean_body)
+
+    id_patterns = [
+        ("PMID", re.compile(r"\bPMID\s*:?\s*(\d{6,9})\b", re.IGNORECASE)),
+        ("PMCID", re.compile(r"\b(PMC\d{5,9})\b", re.IGNORECASE)),
+        ("NCT", re.compile(r"\b(NCT\d{8})\b", re.IGNORECASE)),
+        ("GEO", re.compile(r"\b(GSE\d{4,8})\b", re.IGNORECASE)),
+    ]
+    missing_refs: list[str] = []
+    if ref_text:
+        for label, pat in id_patterns:
+            seen: set[str] = set()
+            for m in pat.finditer(clean_body):
+                token = m.group(1).upper()
+                norm = f"PMID {token}" if label == "PMID" else token
+                if norm in seen:
+                    continue
+                seen.add(norm)
+                search_pat = rf"\bPMID\s*:?\s*{re.escape(token)}\b" if label == "PMID" else rf"\b{re.escape(token)}\b"
+                if not re.search(search_pat, ref_text, re.IGNORECASE):
+                    missing_refs.append(norm)
+        if missing_refs:
+            issues.append(
+                Issue(
+                    code="EXT_ORPHAN_CITATION",
+                    message=f"In-text identifier(s) missing from References section: {', '.join(missing_refs)}.",
+                    remediation="Add every cited PMID, PMCID, NCT, and GEO accession to the References section (zero orphan citations).",
+                )
+            )
+
+        # 2. No truncated titles ('...' or '…') in References
+        for line in ref_text.splitlines()[1:]:
+            if re.search(r"(?:\.\.\.|…)", line):
+                issues.append(
+                    Issue(
+                        code="EXT_TRUNCATED_TITLE",
+                        message=f"Truncated reference entry (`...` or `…`) detected: `{line.strip()[:100]}`.",
+                        remediation="Copy full verbatim titles from `citations.json` / PubMed without ellipsis truncation.",
+                    )
+                )
+                break
+
+    # 3. Canonical citations.json verbatim title & local-file existence check
+    if round_dir and (round_dir / "citations.json").exists() and ref_text:
+        try:
+            cit_data = json.loads((round_dir / "citations.json").read_text(encoding="utf-8", errors="replace"))
+        except Exception as exc:
+            issues.append(
+                Issue(
+                    code="EXT_INVALID_CITATIONS_JSON",
+                    message=f"Could not parse citations.json: {exc}",
+                    remediation="Ensure artifacts/round_<n>/citations.json is valid UTF-8 JSON.",
+                )
+            )
+            cit_data = {}
+
+        norm_ref_blob = _normalize_title(ref_text)
+        workspace_root = round_dir.parent.parent if round_dir.parent.name == "artifacts" else round_dir
+        entries = cit_data.get("citations", []) if isinstance(cit_data, dict) else []
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            cid = str(entry.get("id", "")).strip()
+            exact_title = str(entry.get("exact_title", "")).strip()
+            local_path = entry.get("local_path")
+            access_state = str(entry.get("access_state", "")).strip()
+            if not cid:
+                continue
+            # Check only entries referenced in the References section
+            id_pat = rf"\b{re.escape(cid)}\b"
+            if not re.search(id_pat, ref_text, re.IGNORECASE):
+                continue
+            if len(exact_title) >= 12:
+                if _normalize_title(exact_title) not in norm_ref_blob:
+                    issues.append(
+                        Issue(
+                            code="EXT_TITLE_MISMATCH",
+                            message=f"Reference `{cid}` title does not match verbatim `exact_title` in `citations.json` (`{exact_title[:80]}`).",
+                            remediation=f"Copy the exact verbatim title for `{cid}` from `citations.json` into the References section.",
+                        )
+                    )
+            if local_path:
+                lp = Path(str(local_path))
+                candidate = lp if lp.is_absolute() else (workspace_root / lp)
+                if not candidate.exists():
+                    issues.append(
+                        Issue(
+                            code="EXT_MISSING_LOCAL_FILE",
+                            message=f"`citations.json` lists local_path `{local_path}` for `{cid}`, but the file does not exist on disk.",
+                            remediation="Archive the OA full text into `data/papers/` or update `access_state` to `Retrieved Live OA (not archived locally)` and `local_path` to `null`.",
+                        )
+                    )
+            # Flag prose claiming local archival in the same clause when citations.json says local_path is null
+            if not local_path:
+                flagged_unarchived = False
+                for line in text.splitlines():
+                    for clause in re.split(r"[;]\s+|\.\s+", line):
+                        if re.search(id_pat, clause, re.IGNORECASE) and re.search(r"archived\s+locally|local\s+OA\s+full\s+text|retrieved\s+into\s+data/papers", clause, re.IGNORECASE):
+                            if re.search(r"\b(?:not|un)archived\s+locally\b|\bnot\s+archived\s+locally\b|\bnot\s+local\b", clause, re.IGNORECASE):
+                                continue
+                            issues.append(
+                                Issue(
+                                    code="EXT_UNARCHIVED_LOCAL_CLAIM",
+                                    message=f"Proposal claims `{cid}` is archived locally, but `citations.json` has `local_path: null` (`{access_state}`).",
+                                    remediation=f"Archive `{cid}` in `data/papers/` or label it accurately as `{access_state}`.",
+                                )
+                            )
+                            flagged_unarchived = True
+                            break
+                    if flagged_unarchived:
+                        break
+
+    # 4. Exact JSON Metric Sync & Balanced-Exploratory Disclosure
+    if round_dir and (round_dir / "grade_test1_results.json").exists():
+        json_path = round_dir / "grade_test1_results.json"
+        _check_json_cell_counts(text, json_path, issues, code_prefix="EXT")
+        _, _, spearman_failed = _extract_json_qc_totals(json_path)
+        if spearman_failed and re.search(r"\bexploratory\b|INVALID\s*/\s*QC\s+FAILED", text, re.IGNORECASE):
+            if not re.search(r"Spearman|housekeeping", text, re.IGNORECASE):
+                issues.append(
+                    Issue(
+                        code="EXT_OMITTED_QC_CAVEAT",
+                        message="Proposal cites exploratory results from a QC-failed run without disclosing the failed housekeeping Spearman specificity check.",
+                        remediation="Disclose the failed housekeeping Spearman |r| >= 0.30 check alongside exploratory scRNA-seq metrics (Balanced-Exploratory Disclosure Rule).",
+                    )
+                )
+
+    # 5. Pre-Draft Wet-Lab Feasibility Check (only triggered when wet-lab experimental design is proposed)
+    is_wetlab_proposal = bool(re.search(r"\b(?:FFPE|RNAscope|organ\s+culture|wet[- ]lab|Stage\s+1\b.*biops|immunohistochemistry|IHC|immunofluorescence)\b", text, re.IGNORECASE | re.DOTALL))
+    if is_wetlab_proposal:
+        if round_dir is not None:
+            feas_path = round_dir / "pilot_feasibility.json"
+            if not feas_path.exists():
+                issues.append(
+                    Issue(
+                        code="EXT_MISSING_FEASIBILITY_MANIFEST",
+                        message="Wet-lab proposal is missing `pilot_feasibility.json` in the round directory (Stage 4.5 Pre-Draft Feasibility Check).",
+                        remediation="Run `pilot_feasibility.py` to compute Power/MDE, single-donor tissue yield budget, and 3-state Go/Indeterminate/Kill partition into `pilot_feasibility.json`.",
+                    )
+                )
+            else:
+                try:
+                    feas = json.loads(feas_path.read_text(encoding="utf-8", errors="replace"))
+                except Exception as exc:
+                    issues.append(
+                        Issue(
+                            code="EXT_INVALID_FEASIBILITY_JSON",
+                            message=f"Could not parse `pilot_feasibility.json`: {exc}",
+                            remediation="Regenerate valid JSON from `pilot_feasibility.py`.",
+                        )
+                    )
+                    feas = {}
+                for req_key in ("power_mde", "tissue_budget", "decision_partition"):
+                    if req_key not in feas:
+                        issues.append(
+                            Issue(
+                                code="EXT_FEASIBILITY_MISSING_KEY",
+                                message=f"`pilot_feasibility.json` is missing required key `{req_key}`.",
+                                remediation="Include `power_mde`, `tissue_budget`, and `decision_partition` in `pilot_feasibility.json`.",
+                            )
+                        )
+                tb = feas.get("tissue_budget", {})
+                if isinstance(tb, dict) and tb.get("feasible") is False:
+                    issues.append(
+                        Issue(
+                            code="EXT_INFEASIBLE_TISSUE_BUDGET",
+                            message="`pilot_feasibility.json` reports `tissue_budget.feasible = false` (required samples/follicles exceed single-donor yield).",
+                            remediation="Restructure arms/staging (e.g., split cohorts or sequential arms) until `tissue_budget.feasible` is `true`.",
+                        )
+                    )
+
+        if not re.search(r"\b(?:power|MDE|minimum\s+detectable\s+effect)\b", text, re.IGNORECASE):
+            issues.append(
+                Issue(
+                    code="EXT_NO_POWER_MDE",
+                    message="Wet-lab proposal lacks statistical power or Minimum Detectable Effect (MDE) justification.",
+                    remediation="Report the calibrated power/MDE from `pilot_feasibility.py` so small-n rules avoid false KILL calls.",
+                )
+            )
+
+        has_go = bool(re.search(r"\bGO\b", text))
+        has_indet = bool(re.search(r"\b(?:INDETERMINATE|EXPAND|BORDERLINE|EQUIVOCAL)\b", text, re.IGNORECASE))
+        has_kill = bool(re.search(r"\b(?:KILL|NO-GO|STOP)\b", text))
+        if not (has_go and has_indet and has_kill):
+            issues.append(
+                Issue(
+                    code="EXT_INCOMPLETE_DECISION_PARTITION",
+                    message="Wet-lab decision gate must define all 3 mutually exclusive states: `GO`, `INDETERMINATE / EXPAND`, and `KILL / NO-GO`.",
+                    remediation="Add an explicit `INDETERMINATE / EXPAND` middle zone so underpowered or intermediate outcomes are never trapped in a dead zone or falsely killed.",
+                )
+            )
+
+        if not (re.search(r"\bwashout\b", text, re.IGNORECASE) and re.search(r"\b(?:IRB|ethics|Helsinki)\b", text, re.IGNORECASE)):
+            issues.append(
+                Issue(
+                    code="EXT_MISSING_CLINICAL_GOVERNANCE",
+                    message="Wet-lab human-tissue proposal is missing explicit clinical washout criteria and/or IRB/ethics governance.",
+                    remediation="Document medication washout windows (e.g., topical/systemic JAKi and intralesional steroids) alongside IRB/ethics and biosafety (BSL-2/MTA) requirements.",
+                )
+            )
+
+    # 6. Zero False-Certification Language
+    for line in text.splitlines():
+        if re.search(r"\b(?:never|zero|no\s+false|do\s+not|prohibit|forbid)\b", line, re.IGNORECASE):
+            continue
+        m_cert = re.search(r"\b(guaranteed\s+accurate|scientifically\s+certified|fully\s+proven)\b", line, re.IGNORECASE)
+        if m_cert:
+            issues.append(
+                Issue(
+                    code="EXT_FALSE_CERTIFICATION",
+                    message=f"Prohibited false-certification wording detected: `{m_cert.group(1)}`.",
+                    remediation="Remove false-certification phrases; frame pilot rationale honestly within its evidence scope.",
+                )
+            )
+            break
 
 
 def validate_sdvas_audit(text: str, issues: list[Issue]) -> None:
@@ -1057,6 +1426,7 @@ def validate_artifact(stage: str, file_path: Path, round_dir: Path | None = None
         "validation_part1": lambda: validate_validation_part1(text, round_dir, issues),
         "validation_part2": lambda: validate_validation_part2(text, round_dir, issues),
         "artifact_4_grade": lambda: validate_artifact_4_grade(text, round_dir, issues),
+        "external_proposal": lambda: validate_external_proposal(text, round_dir, issues),
         "sdvas_audit": lambda: validate_sdvas_audit(text, issues),
     }
     dispatch[stage]()
