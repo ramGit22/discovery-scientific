@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VTCN1 / IL-15RA / Mast-Cell Pilot — 2-Page Executive Concept Note (v1.2)</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 13mm 14mm 13mm 14mm;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 9.2pt;
+    line-height: 1.38;
+    color: #1b2430;
+    background: #eef2f6;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 10mm auto;
+    padding: 13mm 14mm;
+    background: #ffffff;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    page-break-after: always;
+  }
+  .page:last-child {
+    page-break-after: auto;
+  }
+  @media print {
+    body {
+      background: #ffffff;
+    }
+    .page {
+      width: auto;
+      min-height: auto;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+  }
+  .header-bar {
+    border-bottom: 2.2px solid #0f4c81;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  .kicker {
+    font-size: 7.6pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0f4c81;
+    margin-bottom: 3px;
+  }
+  h1 {
+    font-size: 13.5pt;
+    line-height: 1.22;
+    color: #102033;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .meta-line {
+    font-size: 8.1pt;
+    color: #4a5568;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .meta-line strong {
+    color: #1b2430;
+  }
+  h2 {
+    font-size: 10.2pt;
+    color: #0f4c81;
+    font-weight: 700;
+    border-left: 3.5px solid #0f4c81;
+    padding-left: 7px;
+    margin-top: 9px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  p {
+    margin-bottom: 5px;
+    text-align: justify;
+  }
+  ul {
+    margin-left: 15px;
+    margin-bottom: 5px;
+  }
+  li {
+    margin-bottom: 3px;
+  }
+  .callout {
+    background: #f4f8fc;
+    border: 1px solid #c9ddf0;
+    border-left: 3.5px solid #0f4c81;
+    border-radius: 3px;
+    padding: 6px 8px;
+    margin: 6px 0;
+    font-size: 8.7pt;
+  }
+  .callout-warn {
+    background: #fdf8f2;
+    border: 1px solid #ecd5b3;
+    border-left: 3.5px solid #b45309;
+    border-radius: 3px;
+    padding: 6px 8px;
+    margin: 6px 0;
+    font-size: 8.6pt;
+  }
+  .schematic-box {
+    border: 1px solid #d7e2ec;
+    border-radius: 4px;
+    background: #fbfdff;
+    padding: 6px 6px 3px 6px;
+    margin: 6px 0;
+  }
+  .schematic-caption {
+    font-size: 7.7pt;
+    color: #4a5568;
+    margin-top: 2px;
+    text-align: center;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 5px 0 6px 0;
+    font-size: 8.1pt;
+  }
+  th {
+    background: #0f4c81;
+    color: #ffffff;
+    text-align: left;
+    padding: 4px 5px;
+    font-weight: 600;
+  }
+  td {
+    border: 1px solid #d5dfe8;
+    padding: 4px 5px;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  .badge-go {
+    display: inline-block;
+    background: #dcfce7;
+    color: #166534;
+    font-weight: 700;
+    padding: 0 4px;
+    border-radius: 2px;
+    font-size: 7.6pt;
+  }
+  .badge-indet {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    font-weight: 700;
+    padding: 0 4px;
+    border-radius: 2px;
+    font-size: 7.6pt;
+  }
+  .badge-kill {
+    display: inline-block;
+    background: #fee2e2;
+    color: #991b1b;
+    font-weight: 700;
+    padding: 0 4px;
+    border-radius: 2px;
+    font-size: 7.6pt;
+  }
+  .two-col {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .col {
+    flex: 1;
+  }
+  .refs {
+    font-size: 7.5pt;
+    line-height: 1.3;
+    color: #334155;
+    margin-left: 14px;
+  }
+  .refs li {
+    margin-bottom: 2px;
+  }
+  .footer-note {
+    margin-top: 6px;
+    padding-top: 4px;
+    border-top: 1px solid #d5dfe8;
+    font-size: 7.6pt;
+    color: #4a5568;
+    display: flex;
+    justify-content: space-between;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.3pt;
+    background: #f1f5f9;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1 ==================== -->
+<div class="page">
+  <div class="header-bar">
+    <div class="kicker">Executive Wet-Lab Collaboration Concept Note &bull; Stage 1 Archived FFPE Pilot</div>
+    <h1>Spatial &amp; Functional Validation of Epithelial <em>VTCN1</em> (B7-H4), Intrabulbar IL-15RA Polarity, and Perifollicular Mast-Cell IL-10 in Human Scalp &amp; Beard Alopecia Areata</h1>
+    <div class="meta-line">
+      <span><strong>Proponent:</strong> [Your Name], Independent Researcher (Turku, Finland)</span>
+      <span><strong>ORCID:</strong> [0000-000X-XXXX-XXXX]</span>
+      <span><strong>Contact:</strong> [your.email@domain.com]</span>
+      <span><strong>Protocol Basis:</strong> Frozen Blueprint v1.2 (SDVAS v2.2.1 PASS) &bull; github.com/ramGit22/discovery-scientific</span>
+    </div>
+  </div>
+
+  <h2>1. Clinical Bottleneck &amp; White-Space Opportunity</h2>
+  <p>
+    Alopecia areata (AA) and its beard-localized form, <strong>alopecia barbae (BAA)</strong>, remain caught between reversible systemic JAK inhibition and local tissue morbidity. In the <code>BRAVE-AA1</code> Phase 3 randomized withdrawal trial (<code>NCT03570749</code>; King et al. 2024), <strong>80%</strong> of week-52 baricitinib responders switched to placebo relapsed by week 152 (vs. 7% continuing therapy), even though structured tofacitinib tapering can preserve 93.5% SALT&le;10 at week 48 (Shang et al. 2026 [abstract]). Meanwhile, pivotal oral JAK trials excluded beard endpoints; three Phase 2 topical JAK trials terminated early across distinct formulations (<code>NCT02553330</code> cream, <code>NCT03354637</code> solution, <code>NCT03325296</code> eyebrow ointment [Futility, no posted results]); and first-line intralesional triamcinolone acetonide (IL TAC) causes cutaneous atrophy in <strong>9/30 (30%)</strong> of treated patients (Prasanna et al. 2024). Direct beard scoring shows oral baricitinib 4 mg achieves 9/10 (90%) regrowth in male alopecia universalis (Trecarichi et al. 2026)—highlighting the core unsolved question: <strong>which hair-follicle-intrinsic checkpoints can restore durable immune privilege without lifelong systemic immunosuppression?</strong>
+  </p>
+
+  <div class="callout">
+    <strong>Why <em>VTCN1</em> (B7-H4) + Bulb IL-15RA + Perifollicular Mast-Cell IL-10?</strong>
+    <ul>
+      <li><strong>Unexplored AA White Space:</strong> Systematic PubMed, Europe PMC, and Google Patents searches returned <strong>zero prior studies or patents</strong> linking <code>VTCN1</code> to AA, and no spatial or functional testing in human hair-follicle immune privilege (HF-IP). Its sole prior human HF mention is healthy organ-culture bulk RNA-seq (Pye et al. 2024, <code>PMC11189182</code>), where 40 &mu;M UK-5099 stress downregulated <code>VTCN1</code>.</li>
+      <li><strong>Epithelial Exclusivity &amp; Human Genetics:</strong> <code>VTCN1</code> (<code>GTEx v10</code>) is selectively expressed in human skin (3.070 / 2.880 median TPM) with <strong>0.0 TPM</strong> in whole blood and fibroblasts, and is loss-of-function tolerant (<code>gnomAD v4 pLI=2.11e-9, LOEUF=1.360</code>). The NKG2D stress ligand <code>RAET1L</code> (ULBP6; AA GWAS L2G 0.6271/0.5613; TWAS Zhang et al. 2026 [abstract]) lacks a 1:1 mouse ortholog, mandating <strong>human tissue</strong> (EU 3Rs aligned).</li>
+      <li><strong>Compartmental Polarity &amp; Mast-Cell Context:</strong> Crystal structure <code>PDB 4GS7</code> separates IL-15/IL-15RA binding from IL-2RB/IL-2RG. In AA, dissociated scRNA-seq shows <code>DC3</code> <code>IL15</code>&ndash;<code>CD8T1</code> crosstalk and 2.5&times; immune expansion (Lan et al. 2026), whereas histomorphometry reports perifollicular IL-15+ T-cell expansion alongside intrabulbar IL-15/IL-15RA loss (Suzuki et al. 2024 [abstract]) and perifollicular <code>IL-10+</code> mast-cell decline (Bertolini et al. 2014).</li>
+    </ul>
+  </div>
+
+  <h2>2. Honest Preliminary Reanalysis (113,990 Scalp Cells &rarr; Why Intact FFPE Is Required)</h2>
+  <div class="callout-warn">
+    <strong>Pre-Registered In-Silico Verdict: <code>INVALID / QC FAILED</code> &rarr; Parked (NOT Claimed as Proof).</strong> We executed a deterministic reanalysis (<code>grade_test1.py</code>, <code>SEED=42</code>) across <strong>113,990 QC-passing scalp cells</strong> from <code>GSE316832</code> (30 biopsies, 51,930 cells) and <code>GSE212447</code> (10 biopsies, 62,060 cells); <em>no public beard AA transcriptomic cohort exists</em>. Both positive-control Validity Gates (<code>CXCL9/STAT1/HLA-A</code>) and Specificity Calibration failed (<code>N=1,000</code> permutation <code>p=0.1998&ndash;0.7383</code>; <code>GSE212447</code> housekeeping Spearman <code>|r|=0.3319 &ge; 0.30</code>, <code>HPRT1&ndash;VTCN1 r=0.6606</code>). <code>GSE316832</code> contained <strong>0 gated mast cells</strong> (8 <code>TPSAB1+</code> cells) and severe deep-bulb loss (<code>KRT35+</code> fell from 4.71% to 0.04% in <code>HF_Epi_Core</code>; 3.04% to 0.08% in <code>All_QC_Cells</code>).<br>
+    <strong>Quarantined Exploratory Signals &amp; Null Tension:</strong> <code>VTCN1</code> dropped in <code>GSE212447</code> (<code>adj log2FC=-1.014, p=0.0018, FDR=0.0108</code>; <code>STAT1==0 -1.188</code>, but only 0.39% AA cell positivity; fresh <code>AA vs C_PB p=0.2099</code>) and in paired <code>GSE316832</code> <code>LS&minus;NL</code> (<code>n=6</code>, <code>STAT1==0 -2.328, p=0.0089</code>), yet <code>GSE316832</code> <code>LS/HC</code> was null (<code>p=0.7948</code>) and <code>NL/HC</code> shifted upward (<code>+1.341, p=0.0214</code>). Dissociated 3' scRNA-seq cannot separate eccrine sweat glands from deep anagen VI bulbs (3&ndash;5 mm depth)—making <strong>intact FFPE spatial mapping</strong> the only honest next step.
+  </div>
+
+  <h2>3. Two-Stage Milestone-Gated Experimental Architecture</h2>
+  <div class="schematic-box">
+    <svg viewBox="0 0 740 122" width="100%" height="106" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+      <!-- Box 1 -->
+      <rect x="4" y="10" width="160" height="98" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+      <text x="84" y="26" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">IN-SILICO SCREEN</text>
+      <text x="84" y="40" text-anchor="middle" font-size="8.2" fill="#78350f">113,990 Scalp Cells</text>
+      <text x="84" y="53" text-anchor="middle" font-size="8.0" fill="#78350f">GSE316832 + GSE212447</text>
+      <text x="84" y="67" text-anchor="middle" font-size="8.0" font-weight="700" fill="#991b1b">INVALID / QC FAILED</text>
+      <text x="84" y="80" text-anchor="middle" font-size="7.6" fill="#78350f">0 Mast Cells (GSE316832)</text>
+      <text x="84" y="92" text-anchor="middle" font-size="7.6" fill="#78350f">Sweat-gland / bulb mixing</text>
+      <text x="84" y="103" text-anchor="middle" font-size="7.6" font-weight="700" fill="#78350f">0 Beard AA cohorts</text>
+
+      <!-- Arrow 1 -->
+      <line x1="164" y1="59" x2="188" y2="59" stroke="#0f4c81" stroke-width="1.8"/>
+      <polygon points="188,54 196,59 188,64" fill="#0f4c81"/>
+
+      <!-- Box 2 -->
+      <rect x="198" y="10" width="192" height="98" rx="5" fill="#eff6ff" stroke="#0f4c81" stroke-width="1.6"/>
+      <text x="294" y="25" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f4c81">STAGE 1: ARCHIVED FFPE</text>
+      <text x="294" y="38" text-anchor="middle" font-size="8.0" font-weight="600" fill="#1e3a8a">Months 1&ndash;4 &bull; Immediate Ask</text>
+      <text x="294" y="52" text-anchor="middle" font-size="7.8" fill="#1b2430">Scalp (n=15 LS, 10 NL, 15 HC)</text>
+      <text x="294" y="64" text-anchor="middle" font-size="7.8" fill="#1b2430">Beard (n=12 BAA, 12 HC; FFA excl.)</text>
+      <text x="294" y="77" text-anchor="middle" font-size="7.7" fill="#1b2430">3 Co-Primary Branches (m=3/site):</text>
+      <text x="294" y="89" text-anchor="middle" font-size="7.6" font-weight="700" fill="#0f4c81">A: VTCN1 | B: mem-IL-15RA | C: MC IL-10</text>
+      <text x="294" y="101" text-anchor="middle" font-size="7.4" fill="#475569">+ Sweat-gland control &amp; &ge;2 KRT35+ bulbs</text>
+
+      <!-- Arrow 2 -->
+      <line x1="390" y1="59" x2="414" y2="59" stroke="#0f4c81" stroke-width="1.8"/>
+      <polygon points="414,54 422,59 414,64" fill="#0f4c81"/>
+
+      <!-- Box 3: 3-State Gate -->
+      <rect x="424" y="10" width="124" height="29" rx="4" fill="#dcfce7" stroke="#166534" stroke-width="1.2"/>
+      <text x="486" y="23" text-anchor="middle" font-size="8.2" font-weight="700" fill="#166534">GO (Branch/Site)</text>
+      <text x="486" y="34" text-anchor="middle" font-size="7.2" fill="#166534">&ge;30% loss, FDR&lt;0.05</text>
+
+      <rect x="424" y="44" width="124" height="30" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+      <text x="486" y="57" text-anchor="middle" font-size="8.0" font-weight="700" fill="#92400e">INDETERMINATE</text>
+      <text x="486" y="68" text-anchor="middle" font-size="7.1" fill="#92400e">Expand n (no false kill)</text>
+
+      <rect x="424" y="79" width="124" height="29" rx="4" fill="#fee2e2" stroke="#991b1b" stroke-width="1.2"/>
+      <text x="486" y="92" text-anchor="middle" font-size="8.2" font-weight="700" fill="#991b1b">KILL / NO-GO</text>
+      <text x="486" y="103" text-anchor="middle" font-size="7.1" fill="#991b1b">&lt;15% bulb or futility</text>
+
+      <!-- Arrow 3 (from GO only) -->
+      <line x1="548" y1="25" x2="572" y2="25" stroke="#166534" stroke-width="1.8"/>
+      <polygon points="572,20 580,25 572,30" fill="#166534"/>
+
+      <!-- Box 4: Stage 2 -->
+      <rect x="582" y="10" width="154" height="98" rx="5" fill="#f0fdf4" stroke="#166534" stroke-width="1.4"/>
+      <text x="659" y="25" text-anchor="middle" font-size="9.2" font-weight="700" fill="#166534">STAGE 2: ORGAN CULTURE</text>
+      <text x="659" y="38" text-anchor="middle" font-size="7.8" font-weight="600" fill="#15803d">Months 5&ndash;10 &bull; Gated Only</text>
+      <text x="659" y="52" text-anchor="middle" font-size="7.6" fill="#1b2430">Modular single-branch batches</text>
+      <text x="659" y="64" text-anchor="middle" font-size="7.6" fill="#1b2430">16&ndash;28 anagen VI HFs / donor</text>
+      <text x="659" y="77" text-anchor="middle" font-size="7.5" fill="#1b2430">2A: VTCN1 siRNA / VTCN1-Fc</text>
+      <text x="659" y="89" text-anchor="middle" font-size="7.5" fill="#1b2430">2B: rhIL-15 + anti-CD122</text>
+      <text x="659" y="101" text-anchor="middle" font-size="7.5" fill="#1b2430">2C: CTS strip / anti-IL-10</text>
+    </svg>
+    <div class="schematic-caption">Figure 1. Two-stage milestone-gated validation workflow. Stage 1 archived FFPE mapping resolves anatomical confounding before any surgical organ-culture commitment.</div>
+  </div>
+
+  <div class="footer-note">
+    <span>VTCN1 / IL-15RA / Mast-Cell Pilot Concept Note (v1.2)</span>
+    <span>Page 1 of 2</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 2 ==================== -->
+<div class="page">
+  <h2>4. Stage 1 Protocol: Archived FFPE Scalp &amp; Beard Mapping (Immediate Collaboration Ask)</h2>
+  <p>
+    <strong>Specimens &amp; Clinical Controls (STROBE-aligned):</strong> De-identified archived &ge;4 mm full-depth FFPE biopsies (oversampled ~30&ndash;40% during pathology screening to guarantee <strong>&ge;2 intact <code>KRT35+</code> anagen VI hair bulbs/donor block</strong> prior to unblinding): <strong>Scalp</strong> (<code>n=15</code> lesional AA + <code>n=10</code> paired NL vs. <code>n=15</code> age/sex-matched HC) and <strong>Male Beard</strong> (<code>n=12</code> BAA vs. <code>n=12</code> age-matched healthy male beard). Exclude donors without documented washout (&ge;4 wk topical steroids/JAKi/calcineurin; &ge;12 wk systemic JAKi/immunosuppressants/IL TAC) and exclude beard mimics via H&amp;E/PAS (frontal fibrosing alopecia per Meli&aacute;n-Olivera et al. 2025, tinea barbae, trichotillomania, syphilis).
+  </p>
+  <p>
+    <strong>Blinded Assay &amp; Calibrated Power (<code>pilot_feasibility.py</code>, non-central <em>t</em>, 80% power):</strong> Multiplex RNAscope (mRNA) + knockdown-validated IF (protein) segmented across 4 compartments: (1) <code>KRT35+</code> anagen VI bulb matrix, (2) proximal ORS (<code>KRT5+/SOX9+</code>), (3) perifollicular CTS (&le;100 &mu;m), and (4) <strong>eccrine/apocrine sweat glands &amp; interfollicular epidermis</strong> (anatomical control). <strong>Donor (<code>n</code>) is the sole biological unit</strong> in mixed-effects regression. Co-primary multiplicity is locked at <code>m=3</code> endpoints/site (<code>BH-FDR &lt; 0.05</code>; Bonferroni <code>&alpha;=0.0167</code>), yielding 80% power MDEs of <strong>1.25 SD</strong> (scalp LS/HC), <strong>1.22 SD</strong> (scalp paired LS&minus;NL), and <strong>1.41 SD</strong> (beard LS/HC). <code>RAET1L</code>, <code>TPSAB1+ OX40L+</code>, and <code>STAT1</code>-low strata are secondary endpoints.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:19%;">Co-Primary Branch</th>
+        <th style="width:27%;"><span class="badge-go">GO</span> (Advances ONLY that Branch/Site)</th>
+        <th style="width:28%;"><span class="badge-indet">INDETERMINATE</span> (Expand <em>n</em>; No False Kill)</th>
+        <th style="width:26%;"><span class="badge-kill">KILL</span> (Permanent Branch Stop)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>A. Epithelial <code>VTCN1</code></strong><br>(KRT35-norm. bulb)</td>
+        <td>Proximal bulb presence &ge;60% healthy donors above isotype/sweat-gland <strong>AND</strong> &ge;30% AA loss (<code>FDR &lt; 0.05</code>).</td>
+        <td>Healthy bulb presence 15% to &lt;60%, OR 10% to &lt;30% loss, OR non-GO (<code>FDR &ge; 0.05</code>) with &ge;30% loss or 95% CI spanning 30%.</td>
+        <td>Healthy bulb presence &lt;15% (sweat-gland restricted), OR &lt;10% loss / increased in AA with 95% CI excluding &ge;30% loss.</td>
+      </tr>
+      <tr>
+        <td><strong>B. Membrane <code>IL-15RA</code></strong><br>(Exon-resolved vs sIL-15RA)</td>
+        <td>&ge;30% transmembrane/cytoplasmic-exon loss in <code>KRT35+</code> AA bulbs (<code>FDR &lt; 0.05</code>).</td>
+        <td>10% to &lt;30% loss, OR non-GO (<code>FDR &ge; 0.05</code>) with &ge;30% loss or 95% CI spanning 30%.</td>
+        <td>&lt;10% membrane loss / increased in AA with 95% CI excluding &ge;30% loss.</td>
+      </tr>
+      <tr>
+        <td><strong>C. Mast-Cell <code>IL-10</code></strong><br>(<code>TPSAB1+ IL-10+</code> / mm&sup2;)</td>
+        <td>&ge;30% area-normalized perifollicular density loss (<code>FDR &lt; 0.05</code>).</td>
+        <td>10% to &lt;30% loss, OR non-GO (<code>FDR &ge; 0.05</code>) with &ge;30% loss or 95% CI spanning 30%.</td>
+        <td>&lt;10% loss / increased in AA with 95% CI excluding &ge;30% loss.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="font-size:8.0pt; color:#475569; margin-top:-2px;">
+    <em>Precedence:</em> <code>KILL &gt; GO &gt; INDETERMINATE</code>. Global Stage 1 <code>KILL</code> triggers <strong>only</strong> if all three branches (A, B, and C) meet <code>KILL</code>.
+  </p>
+
+  <h2>5. Stage 2 Summary: Modular Human Anagen VI Organ Culture (Triggered Only on Stage 1 GO)</h2>
+  <p>
+    To respect realistic single-donor surgical yields (<code>pilot_feasibility.json: feasible=True</code>), Stage 2 runs <strong>modular single-branch donor batches</strong> (<code>n=6</code> scalp surgical donors/module, max 48 HFs/donor; or independent <code>n=4&ndash;6</code> male beard FUE donors, max 28 HFs/donor, if beard passes Stage 1). <strong>Batch 2A (<code>VTCN1</code>, 20 HFs/donor core):</strong> 1 &mu;M self-delivering <code>VTCN1</code> vs. scrambled siRNA (&ge;50% KD gate) + 100 nM baricitinib (&ge;80% p-STAT1 clamp gate), plus <code>&alpha;CD3/&alpha;CD28</code> (25 &mu;g/mL; Piccini et al. 2026) &plusmn; 10 &mu;g/mL <code>VTCN1-Fc</code> vs. IgG-Fc for 48&ndash;72 h <code>MHC-I/RAET1L/CD8+</code> IP collapse (with optional +8 HF <code>rhIFN-&gamma;</code> 100 IU/mL sub-arm if premature catagen is assessed, since <code>&alpha;CD3/&alpha;CD28</code> alone does not shift catagen). <strong>Batch 2B (<code>IL-15RA</code>, 16 HFs/donor):</strong> <code>rhIL-15</code> (10 ng/mL) &plusmn; anti-<code>CD122</code> (10 &mu;g/mL). <strong>Batch 2C (Mast-Cell <code>IL-10</code>, 16 HFs/donor):</strong> CTS-stripped vs. intact &plusmn; anti-<code>IL-10</code> / <code>rhIL-10</code>. Each module carries an explicit quantitative falsification boundary.
+  </p>
+
+  <h2>6. Mutual Collaboration Value, Governance &amp; Funding Path (Finland / EU)</h2>
+  <div class="two-col">
+    <div class="col">
+      <ul>
+        <li><strong>Low-Friction Division of Labor:</strong> Your laboratory leads FFPE block selection, RNAscope/IF staining, and blinded dermatopathology review. I provide full biostatistics, mixed-effects/image-analysis scripting, OSF pre-registration, and first-draft grant/manuscript writing.</li>
+        <li><strong>Publishable Either Way:</strong> First human scalp-vs-beard FFPE spatial map of <code>VTCN1</code>, exon-resolved <code>IL-15RA</code>, and area-normalized <code>TPSAB1+ IL-10+</code> MCs—publishable as a high-impact short report even on a clean negative result.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <ul>
+        <li><strong>Authorship &amp; Funding Alignment:</strong> Open to wet-lab trainee as first author and PI as senior/corresponding author (computational lead as co-first/co-author). Joint Turku/Finnish institutional partnership enables targeted pilot grants (e.g., <em>Finnish Dermatological Society</em>, <em>Turku University Foundation</em>, <em>Instrumentarium</em>, <em>NAAF</em>, <em>EHRS</em>) and <strong>Auria Biobank / Fingenious</strong> FFPE access.</li>
+        <li><strong>Governance &amp; AI-Use Transparency (ICMJE/COPE/TENK):</strong> Helsinki IRB/MTA, BSL-2 handling, and OSF pre-registration prior to unblinding. AI-assisted multi-agent tools were used under human direction for literature/prior-art screening, adversarial critique, code scaffolding, and pre-submission auditing (SDVAS v2.2.1); all quantitative scRNA-seq and power analyses ran deterministically in Python on raw GEO matrices, all citations were verified against primary PubMed/PMC records, and the human proponent assumes full scientific accountability (no AI authorship).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>7. Key Verified References (Full 17-Item Verbatim Bibliography in Technical Dossier v1.2)</h2>
+  <ol class="refs">
+    <li>King B et al. (2024). <em>Baricitinib Withdrawal and Retreatment in Patients With Severe Alopecia Areata: The BRAVE-AA1 Randomized Clinical Trial.</em> JAMA Dermatol. <code>PMC11325239</code> | <code>NCT03570749</code></li>
+    <li>Prasanna H et al. (2024). <em>A Comparative Study of Fractional CO2 Laser With Topical Triamcinolone Acetonide Versus Intralesional Triamcinolone Acetonide in the Treatment of Alopecia Areata.</em> J Cutan Aesthet Surg. <code>PMC11086937</code></li>
+    <li>Trecarichi AC et al. (2026). <em>Beard hair response in alopecia areata universalis treated with baricitinib.</em> JAAD Int. <code>PMC12950359</code></li>
+    <li>Pye D et al. (2024). <em>Activation of the integrated stress response in human hair follicles.</em> PLoS One. <code>PMC11189182</code></li>
+    <li>Suzuki T et al. (2024). <em>Interleukin-15 is a hair follicle immune privilege guardian.</em> J Autoimmun. <code>PMID 38581915</code> [Abstract Only]</li>
+    <li>Lan X, Li H, Xiao Y (2026). <em>Single-cell landscape of immune remodeling in alopecia areata suggests MIF+ fibroblasts and their potential ligand-receptor crosstalk with dendritic cells.</em> Front Med. <code>PMC13237675</code></li>
+    <li>Bertolini M et al. (2014). <em>Abnormal interactions between perifollicular mast cells and CD8+ T-cells may contribute to the pathogenesis of alopecia areata.</em> PLoS One. <code>PMC4022513</code></li>
+    <li>Piccini I et al. (2026). <em>Resident T cell activation leads to human hair follicle immune privilege loss ex vivo, which is prevented by the DHODH inhibitor farudodstat: relevance for alopecia areata.</em> Front Med. <code>PMC13169153</code></li>
+    <li>Meli&aacute;n-Olivera A et al. (2025). <em>Frontal Fibrosing Alopecia in Men: A Review of the Literature.</em> J Clin Med. <code>PMC11942993</code> &bull; Datasets: <code>GSE316832</code> (<code>PMID 41740930</code>), <code>GSE212447</code> (<code>PMID 37500727</code>).</li>
+  </ol>
+
+  <div class="footer-note">
+    <span>How to export: Open in Chrome/Edge &rarr; Print (Ctrl+P) &rarr; Save as PDF (A4, Background Graphics ON)</span>
+    <span>Page 2 of 2</span>
+  </div>
+</div>
+
+</body>
+</html>
