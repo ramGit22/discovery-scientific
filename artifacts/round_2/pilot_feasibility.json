@@ -1,0 +1,112 @@
+{
+  "round": 2,
+  "power_mde": {
+    "multiplicity_family": {
+      "co_primary_endpoints_per_site": 3,
+      "endpoints": [
+        "Branch_A_VTCN1_bulb_KRT35_norm",
+        "Branch_B_membrane_IL15RA_bulb_exon_discriminated",
+        "Branch_C_perifollicular_TPSAB1_IL10_cells_per_mm2"
+      ],
+      "method": "BH-FDR < 0.05 within m=3 co-primary endpoints per anatomical site (Bonferroni worst-case alpha = 0.0167)",
+      "alpha_nominal": 0.05,
+      "alpha_bonferroni_m3": 0.0167,
+      "target_power": 0.8
+    },
+    "stage1_scalp_LS_vs_HC_n15_per_group": {
+      "n_case": 15,
+      "n_ctrl": 15,
+      "mde_sd_alpha_0_05": 1.0598,
+      "mde_sd_alpha_bonf_m3": 1.246
+    },
+    "stage1_scalp_paired_LS_vs_NL_n10": {
+      "n_pairs": 10,
+      "mde_dz_alpha_0_05": 0.996,
+      "mde_dz_alpha_bonf_m3": 1.2235
+    },
+    "stage1_beard_LS_vs_HC_n12_per_group": {
+      "n_case": 12,
+      "n_ctrl": 12,
+      "mde_sd_alpha_0_05": 1.1968,
+      "mde_sd_alpha_bonf_m3": 1.4143
+    },
+    "stage2_paired_within_donor_n6": {
+      "n_donors_per_module": 6,
+      "mde_dz_alpha_0_05": 1.4345,
+      "mde_dz_alpha_0_025_two_arms": 1.7053
+    },
+    "calibration_note": "Stage 1 MDEs (1.22-1.41 SD across paired/unpaired contrasts at Bonferroni m=3; unpaired 1.25-1.41 SD) are realistic for large target-loss effects but underpowered for subtle effects (<1.0 SD). Therefore KILL is anchored to target absence (<15% healthy donor bulb localization) or directional null/futility (<10% reduction with 95% CI excluding >=30% loss), while noisy intermediate results route to INDETERMINATE / EXPAND."
+  },
+  "tissue_budget": {
+    "architecture": "Modular branch-gated donor cohorts (each passing Stage 1 branch runs in its own n=6 donor batch; scalp and beard run in independent site cohorts rather than forcing simultaneous paired scalp+beard across all arms)",
+    "required_follicles_per_donor": 28,
+    "max_single_donor_yield": 48,
+    "feasible": true,
+    "modules": {
+      "Batch_2A_VTCN1_core_aCD3_aCD28": {
+        "arms": 5,
+        "follicles_per_arm": 4,
+        "required_follicles_per_donor": 20,
+        "optional_rhIFNg_catagen_extension_follicles": 8,
+        "total_with_optional_catagen_extension": 28,
+        "donor_source": "Independent scalp facelift/FUE donors (n=6; typical yield 30-60 intact anagen VI HFs/donor) OR standalone male beard FUE donors (n=4-6; typical yield 20-35 intact anagen VI HFs/donor for 5-arm core=20 HFs)",
+        "max_single_donor_yield_scalp": 48,
+        "max_single_donor_yield_beard": 28,
+        "feasible_scalp": true,
+        "feasible_beard_core": true
+      },
+      "Batch_2B_IL15RA_polarity": {
+        "arms": 4,
+        "follicles_per_arm": 4,
+        "required_follicles_per_donor": 16,
+        "max_single_donor_yield_scalp": 48,
+        "max_single_donor_yield_beard": 28,
+        "feasible_scalp": true,
+        "feasible_beard": true
+      },
+      "Batch_2C_MastCell_IL10": {
+        "arms": 4,
+        "follicles_per_arm": 4,
+        "required_follicles_per_donor": 16,
+        "max_single_donor_yield_scalp": 48,
+        "max_single_donor_yield_beard": 28,
+        "feasible_scalp": true,
+        "feasible_beard": true
+      }
+    }
+  },
+  "decision_partition": {
+    "states": [
+      "GO",
+      "INDETERMINATE",
+      "KILL"
+    ],
+    "dead_zones": 0,
+    "logical_consistency_check": "PASS (Branch-level GO advances only that passing branch/site; Global Stage 1 KILL triggers ONLY when ALL 3 branches A, B, and C meet KILL criteria)",
+    "branches": {
+      "Branch_A_VTCN1": {
+        "healthy_bulb_localization_pct": {
+          "GO_prerequisite": ">= 60% healthy donors above isotype & sweat-gland-only background",
+          "INDETERMINATE_range": "15% to <60% healthy donors",
+          "KILL_range": "< 15% healthy donors (sweat-gland/epidermis restricted)"
+        },
+        "aa_vs_hc_or_paired_loss": {
+          "GO": ">= 30% KRT35-normalized bulb reduction AND BH-FDR < 0.05 (m=3)",
+          "INDETERMINATE": "Non-GO (FDR >= 0.05) or 10% to <30% reduction, OR >= 30% reduction with 0.05 <= FDR < 0.20, OR non-GO 95% CI spanning 30% loss",
+          "KILL": "< 10% reduction or increased in AA AND 95% CI excludes >= 30% reduction (futility bound)"
+        }
+      },
+      "Branch_B_membrane_IL15RA": {
+        "GO": ">= 30% transmembrane/cytoplasmic-exon IL-15RA reduction in KRT35+ bulbs AND BH-FDR < 0.05 (m=3)",
+        "INDETERMINATE": "Non-GO (FDR >= 0.05) or 10% to <30% reduction, OR >= 30% reduction with 0.05 <= FDR < 0.20, OR non-GO 95% CI spanning 30% loss",
+        "KILL": "< 10% membrane reduction or increased in AA AND 95% CI excludes >= 30% reduction"
+      },
+      "Branch_C_TPSAB1_IL10_MCs": {
+        "GO": ">= 30% area-normalized perifollicular TPSAB1+ IL-10+ density (cells/mm^2) reduction AND BH-FDR < 0.05 (m=3)",
+        "INDETERMINATE": "Non-GO (FDR >= 0.05) or 10% to <30% reduction, OR >= 30% reduction with 0.05 <= FDR < 0.20, OR non-GO 95% CI spanning 30% loss",
+        "KILL": "< 10% reduction or increased in AA AND 95% CI excludes >= 30% reduction"
+      }
+    },
+    "site_routing": "Scalp-only GO advances scalp Stage 2; Beard-only GO advances beard Stage 2; Dual-site GO advances both in separate site-specific cohorts."
+  }
+}
