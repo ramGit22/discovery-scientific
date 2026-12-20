@@ -1,6 +1,8 @@
-# Optional Python dependencies for Code-First quantitative reanalysis (Engine 1 Step 3, Engine 2 Step 13, Engine 4)
-# Note: check_artifact.py requires ONLY the Python 3.12 standard library (zero external dependencies).
-# Install on demand inside a local virtual environment:
+# Python dependencies for Code-First quantitative reanalysis (Engine 1 Step 3, Engine 2 Step 13, Engine 4)
+# Note: check_artifact.py and schema_models.py require ONLY the Python 3.12 standard library (zero external dependencies).
+# Recommended reproducible install (exact hash-pinned versions from pyproject.toml + uv.lock):
+#   uv sync --locked
+# Fallback pip install inside a local virtual environment:
 #   python -m venv .venv
 #   .\.venv\Scripts\Activate.ps1
 #   pip install -r requirements-bio.txt

@@ -35,7 +35,7 @@ This skill integrates **SDVAS v2.2.1** ([full specification](./references/sdvas_
 2. **Enforce Proportionate Assurance (`A0–A4`) & Separate `Q0–Q3` Qualification:**
    - Assign `A0–A4` **by component** (`Completed`, `Not applicable by design`, `Not required for this release scope`, `Required but blocked`, `Not performed`, `Completed with limitations`).
    - Never self-award `A3` without inspecting source data/code + running independent reconstruction; never claim `A4` without documented qualified independent human review or empirical corroboration.
-   - Always report **Framework Qualification (`Q0 — Designed / unbenchmarked` unless controlled `T01–T30` benchmark logs exist)** separately from the document's `A0–A4` assurance and verdict.
+   - Always report **Framework Qualification** separately from the document's `A0–A4` assurance and verdict: cite **`Q2 — Benchmark-tested (deterministic gate & sidecar layer)`** when verified against `benchmarks/qualification_report.json` (`30/30` `T01–T30` + `6/6` `NC1–NC6` via `benchmarks/run_qualification_suite.py`), while reporting **`Q0 — Unbenchmarked`** for LLM generative/auditor recall unless empirical `T0` / multi-document agent benchmark logs exist.
 3. **Separate Scientific Verdict from `M10` Instruction Compliance:**
    - **Document Verdict (fail closed):** `PASS at declared level` | `CONDITIONAL PASS` | `MAJOR REVISION REQUIRED` | `VALIDATION BLOCKED` | `CRITICAL INTEGRITY FAILURE`.
    - **M10 Compliance Outcome:** `FULL COMPLIANCE` | `QUALIFIED COMPLIANCE` | `NON-COMPLIANCE` | `INCOMPLETE`.

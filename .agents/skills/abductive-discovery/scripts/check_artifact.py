@@ -23,6 +23,8 @@ from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Iterable
 
+import schema_models
+
 
 STAGES = (
     "target_problem",
@@ -167,20 +169,30 @@ def check_cutoff_date(text: str, cutoff_date: str | None, issues: list[Issue]) -
         )
         return
     cutoff_year = int(m_cut.group(1))
-    leaked_years: set[int] = set()
+    cutoff_month = int(m_cut.group(2)) if m_cut.group(2) else 12
+    cutoff_day = int(m_cut.group(3)) if m_cut.group(3) else 31
+    cutoff_tuple = (cutoff_year, cutoff_month, cutoff_day)
+
+    leaked_tokens: set[str] = set()
     for line in text.splitlines():
         if re.search(r"cutoff\s*date|T0|Anti-Anchoring Note|stress-test against newer", line, re.IGNORECASE):
             continue
+        for dm in re.finditer(r"\b(20\d{2})-(0[1-9]|1[0-2])(?:-([0-2]\d|3[01]))?\b", line):
+            yr_d = int(dm.group(1))
+            mo_d = int(dm.group(2))
+            dy_d = int(dm.group(3)) if dm.group(3) else 1
+            if yr_d <= 2035 and (yr_d, mo_d, dy_d) > cutoff_tuple:
+                leaked_tokens.add(dm.group(0))
         for ym in re.finditer(r"(?:\b(20\d{2})\b)", line):
             yr = int(ym.group(1))
-            if cutoff_year < yr <= 2030:
-                leaked_years.add(yr)
-    if leaked_years:
-        yrs = ", ".join(str(y) for y in sorted(leaked_years))
+            if cutoff_year < yr <= 2035:
+                leaked_tokens.add(str(yr))
+    if leaked_tokens:
+        toks = ", ".join(sorted(leaked_tokens))
         issues.append(
             Issue(
                 code="CUTOFF_T0_LEAK",
-                message=f"Retrospective Benchmark T0 ({cutoff_date}) violated: detected post-T0 year(s): {yrs}.",
+                message=f"Retrospective Benchmark T0 ({cutoff_date}) violated: detected post-T0 date/year(s): {toks}.",
                 remediation=f"Remove all citations, preprints, or trial results published after {cutoff_date}.",
             )
         )
@@ -1401,12 +1413,57 @@ def validate_sdvas_audit(text: str, issues: list[Issue]) -> None:
     check_footer_complete(text, issues, r"SDVAS Audit Self-Check Footer")
 
 
+def _validate_stage_manifest(
+    stage: str,
+    text: str,
+    round_dir: Path | None,
+    cutoff_date: str | None,
+    require_manifest: bool,
+    issues: list[Issue],
+) -> None:
+    stage_to_manifest = {
+        "artifact_1": "artifact_1.manifest.json",
+        "critique_part2": "critique_verdict.manifest.json",
+        "validation_part2": "validation_scorecard.manifest.json",
+    }
+    if stage not in stage_to_manifest or round_dir is None:
+        return
+    mpath = round_dir / stage_to_manifest[stage]
+    if not mpath.exists():
+        if require_manifest:
+            issues.append(
+                Issue(
+                    code="MANIFEST_MISSING",
+                    message=f"Required JSON sidecar `{mpath.name}` is missing in `{round_dir}`.",
+                    remediation=f"Emit `{mpath.name}` alongside `{stage}.md` conforming to `schema_models.py`.",
+                )
+            )
+        return
+
+    if stage == "artifact_1":
+        m_issues = schema_models.validate_artifact1_manifest(mpath, md_text=text, cutoff_date=cutoff_date)
+    elif stage == "critique_part2":
+        m_issues = schema_models.validate_critique_manifest(mpath, md_text=text)
+    else:
+        has_ft = artifact1_has_fulltext(round_dir)
+        unv: set[str] = set()
+        if (round_dir / "audit_turn1.md").exists():
+            unv = extract_unverified_ids((round_dir / "audit_turn1.md").read_text(encoding="utf-8", errors="replace"))
+        m_issues = schema_models.validate_scorecard_manifest(
+            mpath, md_text=text, has_fulltext=has_ft, unverified_ids=unv
+        )
+
+    for mi in m_issues:
+        issues.append(Issue(code=mi.code, message=mi.message, remediation=mi.remediation, severity=mi.severity))
+
+
 def validate_artifact(
     stage: str,
     file_path: Path,
     round_dir: Path | None = None,
     cutoff_date: str | None = None,
     skip_local_file_check: bool = False,
+    require_manifest: bool = False,
 ) -> dict:
     issues: list[Issue] = []
     if stage not in STAGES:
@@ -1443,6 +1500,14 @@ def validate_artifact(
         "sdvas_audit": lambda: validate_sdvas_audit(text, issues),
     }
     dispatch[stage]()
+    _validate_stage_manifest(
+        stage=stage,
+        text=text,
+        round_dir=round_dir,
+        cutoff_date=cutoff_date,
+        require_manifest=require_manifest,
+        issues=issues,
+    )
 
     errors = [asdict(i) for i in issues if i.severity == "ERROR"]
     warnings = [asdict(i) for i in issues if i.severity == "WARNING"]
@@ -1466,6 +1531,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--round-dir", type=Path, default=None, help="Round directory for cross-file checks (e.g., artifacts/round_1).")
     parser.add_argument("--cutoff-date", type=str, default=None, help="Optional YYYY-MM-DD retrospective benchmark cutoff (T0).")
     parser.add_argument("--skip-local-file-check", action="store_true", help="Skip data/papers/ existence checks (for CI where gitignored PDFs are absent).")
+    parser.add_argument("--require-manifest", action="store_true", help="Require JSON sidecar manifests (*.manifest.json) for supported stages.")
     parser.add_argument("--json", action="store_true", help="Emit structured JSON output.")
     parsed = parser.parse_args(argv)
 
@@ -1476,6 +1542,7 @@ def main(argv: list[str] | None = None) -> int:
         round_dir=round_dir,
         cutoff_date=parsed.cutoff_date,
         skip_local_file_check=parsed.skip_local_file_check,
+        require_manifest=parsed.require_manifest,
     )
 
     if parsed.json:

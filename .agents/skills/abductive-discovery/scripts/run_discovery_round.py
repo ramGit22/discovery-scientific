@@ -9,6 +9,10 @@ Invoke via Antigravity's `run_workflow` tool:
     "mode": "pre_audit",       # "pre_audit" (stops at Wait Gate #2) or "post_audit" (stops at Wait Gate #3)
     "dual_seed": true,         # True for Round 1 (Seed A + Seed B), False for Round 2 targeted mutation
     "model": "inherit",        # Default "inherit" uses the user's selected chat model for all stages
+    "generator_model": null,   # Optional override for Engine 1 Researcher A (e.g., distinct family from critic)
+    "critic_model": null,      # Optional override for Engine 2 Researcher B (cross-model adversarial critique)
+    "validator_model": null,   # Optional override for Engine 3 Researcher C
+    "require_manifest": null,  # Defaults to True for round_num >= 3 (emits & validates *.manifest.json sidecars)
     "cutoff_date": null,       # Optional "YYYY-MM-DD" for Retrospective Time-Travel Benchmark Mode
     "max_retries": 2           # Automated deterministic check_artifact.py repair loops per stage
   }
@@ -28,6 +32,11 @@ DUAL_SEED = bool(args.get("dual_seed", ROUND_NUM == 1))
 MODEL = str(args.get("model") or "inherit").strip() or "inherit"
 FAST_MODEL = str(args.get("fast_model") or MODEL).strip() or MODEL
 DEEP_MODEL = str(args.get("deep_model") or MODEL).strip() or MODEL
+EVIDENCE_MODEL = str(args.get("evidence_model") or FAST_MODEL).strip() or FAST_MODEL
+GENERATOR_MODEL = str(args.get("generator_model") or DEEP_MODEL).strip() or DEEP_MODEL
+CRITIC_MODEL = str(args.get("critic_model") or DEEP_MODEL).strip() or DEEP_MODEL
+VALIDATOR_MODEL = str(args.get("validator_model") or DEEP_MODEL).strip() or DEEP_MODEL
+REQUIRE_MANIFEST = bool(args["require_manifest"]) if args.get("require_manifest") is not None else (ROUND_NUM >= 3)
 CUTOFF_DATE = args.get("cutoff_date")
 MAX_RETRIES = int(args.get("max_retries", 2))
 
@@ -52,6 +61,8 @@ def run_validator(stage: str, file_path: Path) -> tuple[bool, dict]:
     ]
     if CUTOFF_DATE:
         cmd.extend(["--cutoff-date", str(CUTOFF_DATE)])
+    if REQUIRE_MANIFEST:
+        cmd.append("--require-manifest")
     proc = subprocess.run(cmd, capture_output=True, text=True, cwd=str(WORKSPACE))
     try:
         report = json.loads(proc.stdout)
@@ -126,7 +137,7 @@ async def run_seed_discover(seed_label: str, suffix: str) -> dict:
 
     disc = agent(
         type_name="researcher-a",
-        model=DEEP_MODEL,
+        model=GENERATOR_MODEL,
         role=f"Researcher A ({seed_label})",
     )
     non_collapse = (
@@ -176,17 +187,22 @@ async def run_pre_audit():
     phase("Phase 1: Engine 1 Turn 1 — Neutral Evidence Packet")
     artifact_1 = ROUND_DIR / "artifact_1.md"
     if not run_validator("artifact_1", artifact_1)[0]:
-        ra_t1 = agent(type_name="researcher-a", model=FAST_MODEL, role="Researcher A Turn 1 (Evidence)")
+        ra_t1 = agent(type_name="researcher-a", model=EVIDENCE_MODEL, role="Researcher A Turn 1 (Evidence)")
         source_brief = (
             ROUND_DIR / "artifact_3_mutation.md"
             if (ROUND_DIR / "artifact_3_mutation.md").exists()
             else target_file
         )
+        manifest_a1_note = (
+            f"\nAlso write `{ROUND_DIR / 'artifact_1.manifest.json'}` conforming to `schema_models.py` (`contains_hypotheses: false`, 5-8 `[S#]` entries)."
+            if REQUIRE_MANIFEST
+            else ""
+        )
         t1_prompt = (
             f"Execute Turn 1 (Steps 1-3) ONLY for Round {ROUND_NUM}.{cutoff_note()}\n"
             f"Read `{source_brief}` and `artifacts/discovery_ledger.md`.\n"
             f"Use your installed Science plugins (including `paper-finder`/`paper-processing` for OA full text "
-            f"into `data/papers/` and cross-database raw metrics) and write `{artifact_1}`.\n"
+            f"into `data/papers/` and cross-database raw metrics) and write `{artifact_1}`.{manifest_a1_note}\n"
             f"STRICTLY EXCLUDE all hypotheses, counterfactuals, and Novelty Expansion ideas."
         )
         await run_validated_turn(ra_t1, "artifact_1", artifact_1, t1_prompt)
@@ -197,7 +213,7 @@ async def run_pre_audit():
     # Phase 2: Physically Blinded Parallel Split (Engine 2 Stage 2A || Engine 1 Turn 2A/2B)
     phase("Phase 2: Physically Blinded Parallel Split (Critic Stage 2A || Discover Turn 2A-2B)")
     critique_2a = ROUND_DIR / "critique_2a.md"
-    critic = agent(type_name="researcher-b", model=DEEP_MODEL, role="Researcher B (Adversarial Critic)")
+    critic = agent(type_name="researcher-b", model=CRITIC_MODEL, role="Researcher B (Adversarial Critic)")
 
     async def run_blind_critic():
         c2a_prompt = (
@@ -266,12 +282,17 @@ async def run_pre_audit():
     )
     await run_validated_turn(critic, "critique_part1", critique_p1, p2b1_prompt)
 
+    manifest_cp2_note = (
+        f" Also write `{ROUND_DIR / 'critique_verdict.manifest.json'}` conforming to `schema_models.py`."
+        if REQUIRE_MANIFEST
+        else ""
+    )
     p2b2_prompt = (
         f"Proceed to Stage 2B-2 (Steps 13, 13.5, and 14) for Round {ROUND_NUM}.{cutoff_note()}\n"
         f"Execute the mandatory 6-Point Biological Reality Sanity Audit + 5R Human Genetic Triangulation "
         f"(with Python dimensional check if quantitative parameters are contested), protect genuine "
         f"`Unmeasured White Space`, run Step 13.5 Steelman + Minimal Viable Repair, and answer all 7 Stress Points.\n"
-        f"Write `{critique_p2}`."
+        f"Write `{critique_p2}`.{manifest_cp2_note}"
     )
     await run_validated_turn(critic, "critique_part2", critique_p2, p2b2_prompt)
     del critic
@@ -279,7 +300,7 @@ async def run_pre_audit():
     # Phase 4: Engine 3 Turn 1 Live Citation & Prior-Art Audit -> PAUSE AT HUMAN WAIT GATE #2
     phase("Phase 4: Engine 3 Turn 1 — Live Citation Audit (Human Wait Gate #2)")
     audit_t1 = ROUND_DIR / "audit_turn1.md"
-    auditor = agent(type_name="researcher-c", model=DEEP_MODEL, role="Researcher C Turn 1 (Live Audit)")
+    auditor = agent(type_name="researcher-c", model=VALIDATOR_MODEL, role="Researcher C Turn 1 (Live Audit)")
     t1_audit_prompt = (
         f"Execute Turn 1 (Step 17 Live Citation, Quote, Prior-Art [P#], and Execution Log Audit) ONLY for Round {ROUND_NUM}.{cutoff_note()}\n"
         f"Read `{artifact_1}`, `{critique_p1}`, and `{critique_p2}`.\n"
@@ -290,10 +311,32 @@ async def run_pre_audit():
     await run_validated_turn(auditor, "audit_turn1", audit_t1, t1_audit_prompt)
     del auditor
 
+    if ROUND_NUM >= 3 or (ROUND_DIR / "round_execution_manifest.json").exists():
+        exec_manifest = {
+            "round": ROUND_NUM,
+            "mode_completed": "pre_audit",
+            "dual_seed": DUAL_SEED,
+            "require_manifest": REQUIRE_MANIFEST,
+            "cutoff_date": CUTOFF_DATE,
+            "models": {
+                "evidence_model": EVIDENCE_MODEL,
+                "generator_model": GENERATOR_MODEL,
+                "critic_model": CRITIC_MODEL,
+                "validator_model": VALIDATOR_MODEL,
+                "heterogeneous_generator_vs_critic": GENERATOR_MODEL != CRITIC_MODEL,
+            },
+        }
+        (ROUND_DIR / "round_execution_manifest.json").write_text(json.dumps(exec_manifest, indent=2), encoding="utf-8")
+
     summary = {
         "status": "PAUSED_AT_HUMAN_WAIT_GATE_2",
         "round": ROUND_NUM,
         "dual_seed": DUAL_SEED,
+        "models": {
+            "generator": GENERATOR_MODEL,
+            "critic": CRITIC_MODEL,
+            "validator": VALIDATOR_MODEL,
+        },
         "audit_file": str(audit_t1),
         "next_step": "Review audit_turn1.md (rescue any paywalled PDFs into data/papers/ if desired), then run mode='post_audit'.",
     }
@@ -306,7 +349,7 @@ async def run_post_audit():
         raise RuntimeError(f"`{audit_t1}` is missing or invalid. Run mode='pre_audit' and review Wait Gate #2 first.")
 
     phase("Phase 5: Engine 3 Turn 2A & 2B — Experimental Design, Scorecard & Ruling (Human Wait Gate #3)")
-    validator_agent = agent(type_name="researcher-c", model=DEEP_MODEL, role="Researcher C Turn 2A-2B (Validate)")
+    validator_agent = agent(type_name="researcher-c", model=VALIDATOR_MODEL, role="Researcher C Turn 2A-2B (Validate)")
 
     val_p1 = ROUND_DIR / "validation_part1.md"
     t2a_prompt = (
@@ -320,10 +363,15 @@ async def run_post_audit():
     await run_validated_turn(validator_agent, "validation_part1", val_p1, t2a_prompt)
 
     val_p2 = ROUND_DIR / "validation_part2.md"
+    manifest_vp2_note = (
+        f"\nAlso write `{ROUND_DIR / 'validation_scorecard.manifest.json'}` conforming to `schema_models.py`."
+        if REQUIRE_MANIFEST
+        else ""
+    )
     t2b_prompt = (
         f"Proceed to Turn 2B (Steps 18-19 + Final Handoff) for Round {ROUND_NUM}.{cutoff_note()}\n"
         f"Enforce Two-Block 0-3 Scorecard (NEVER sum or average Block A and Block B), Dimension 1 full-text cap, "
-        f"Scope Shift Audit, and emit BOTH `{val_p2}` AND the matching standalone handoff file:\n"
+        f"Scope Shift Audit, and emit BOTH `{val_p2}` AND the matching standalone handoff file:{manifest_vp2_note}\n"
         f"- If ADVANCE: `{ROUND_DIR / 'advance_brief.md'}` AND `{ROUND_DIR / 'test1_protocol.lock.json'}`\n"
         f"- If REVISE/DEFER: `{ROUND_DIR / 'artifact_3_mutation.md'}` (Round {ROUND_NUM} of 2 MAX)\n"
         f"- If PARK (no Hard Violation / no valid falsification, but untestable with available data or 2-round cap reached): "

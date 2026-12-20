@@ -124,6 +124,10 @@ Run **only** when preparing an external-facing deliverable (proposals, pitches, 
 Whenever `check_artifact.py` fails (exit code `1`), pass its JSON error list and remediation hints from [quick_fix_remediations.md](./references/quick_fix_remediations.md) back to the same subagent (max 2 auto-repairs). If a gate still fails after 2 retries, stop and escalate cleanly to the user.
 
 ## Optional Cross-Model Sanity Check (High-Stakes Wet-Lab Candidates)
-Before committing significant wet-lab resources, you can drop these clean, self-contained Markdown files into an independent frontier model family for a second opinion on Engine 2:
-1. First send `artifacts/round_<n>/artifact_1.md` ONLY (blind Stage 2A check).
-2. Then send `artifacts/round_<n>/artifact_2a*.md` + `artifacts/round_<n>/artifact_2b*.md` and compare against `artifacts/round_<n>/critique_part1.md` and `critique_part2.md`.
+To eliminate single-model blind spots without paying for multiple external API keys:
+1. **Inside Antigravity (`run_discovery_round.py` `Args`)**: You can optionally pass `"generator_model"` and `"critic_model"` to route Engine 1 and Engine 2 to distinct models (recorded in `round_execution_manifest.json`), while defaulting to `"inherit"`.
+2. **Zero-API External Blind-Review Export**: Run [export_blind_review_packet.py](./scripts/export_blind_review_packet.py) to bundle two verified, leak-checked review files into `tmp/round_<n>/cross_model_review/`:
+   ```powershell
+   python .agents/skills/abductive-discovery/scripts/export_blind_review_packet.py --round-dir artifacts/round_2
+   ```
+   First paste `step1_blinded_evidence_only.md` (strictly blinded Stage 2A check) into an independent frontier model's web UI, then paste `step2_adversarial_tournament.md` and compare against `critique_part1.md` and `critique_part2.md`.

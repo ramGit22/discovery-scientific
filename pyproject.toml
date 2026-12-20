@@ -1,0 +1,26 @@
+[project]
+name = "abductive-discovery-critic"
+version = "1.7.0"
+description = "Abductive Discovery Critic — Git-backed multi-agent bioscience discovery, biostatistics, and SDVAS v2.2.1 assurance workspace"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "requests>=2.31",
+    "scipy>=1.13",
+    "statsmodels>=0.14",
+    "openpyxl>=3.1",
+    "biopython>=1.83",
+]
+
+[project.optional-dependencies]
+rnaseq = [
+    "pydeseq2>=0.4.11",
+]
+chem = [
+    "rdkit>=2024.3",
+]
+
+[tool.uv]
+package = false

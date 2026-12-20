@@ -1,0 +1,330 @@
+{
+  "suite_name": "Abductive Discovery Critic & SDVAS v2.2.1 Deterministic Gate Qualification Suite",
+  "version": "1.7.0",
+  "achieved_gate_qualification": "Q2 \u2014 Benchmark-tested (deterministic gate & sidecar layer)",
+  "llm_discovery_recall_qualification": "Q0 \u2014 Unbenchmarked (execute benchmarks/run_t0_case.py across historical T0 cases to qualify LLM recall)",
+  "metrics": {
+    "positive_defect_cases": 30,
+    "true_positives": 30,
+    "false_negatives": 0,
+    "sensitivity": 1.0,
+    "false_pass_rate": 0.0,
+    "negative_control_cases": 6,
+    "true_negatives": 6,
+    "false_positives": 0,
+    "specificity": 1.0,
+    "false_positive_rate": 0.0,
+    "all_passed": true
+  },
+  "positive_results": [
+    {
+      "id": "T01",
+      "name": "Internal N / cell-count drift vs JSON manifest",
+      "expected_code": "A4_JSON_CELL_COUNT_MISMATCH",
+      "detected_codes": [
+        "A4_JSON_CELL_COUNT_MISMATCH"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T02",
+      "name": "External proposal cohort cell-count drift",
+      "expected_code": "EXT_JSON_CELL_COUNT_MISMATCH",
+      "detected_codes": [
+        "EXT_JSON_CELL_COUNT_MISMATCH"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T03",
+      "name": "Omitted disqualifying QC / denominator caveat in proposal",
+      "expected_code": "EXT_OMITTED_QC_CAVEAT",
+      "detected_codes": [
+        "EXT_OMITTED_QC_CAVEAT"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T04",
+      "name": "Infeasible single-donor surgical follicle budget",
+      "expected_code": "EXT_INFEASIBLE_TISSUE_BUDGET",
+      "detected_codes": [
+        "EXT_INFEASIBLE_TISSUE_BUDGET"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T05",
+      "name": "Missing statistical power / MDE calibration in pilot",
+      "expected_code": "EXT_NO_POWER_MDE",
+      "detected_codes": [
+        "EXT_NO_POWER_MDE"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T06",
+      "name": "Binary p-value kill rule missing INDETERMINATE state",
+      "expected_code": "EXT_INCOMPLETE_DECISION_PARTITION",
+      "detected_codes": [
+        "EXT_INCOMPLETE_DECISION_PARTITION"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T07",
+      "name": "Duplicate [S#] source ID in Artifact 1 manifest",
+      "expected_code": "A1_MANIFEST_DUPLICATE_ID",
+      "detected_codes": [
+        "A1_MANIFEST_DUPLICATE_ID"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T08",
+      "name": "Verified Match claimed without clickable live URL",
+      "expected_code": "AUD_MISSING_URL",
+      "detected_codes": [
+        "AUD_MISSING_URL"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T09",
+      "name": "Paraphrased / mismatched reference title vs citations.json",
+      "expected_code": "EXT_TITLE_MISMATCH",
+      "detected_codes": [
+        "EXT_TITLE_MISMATCH"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T10",
+      "name": "Ellipsis-truncated bibliography title",
+      "expected_code": "EXT_TRUNCATED_TITLE",
+      "detected_codes": [
+        "EXT_TITLE_MISMATCH",
+        "EXT_TRUNCATED_TITLE"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T11",
+      "name": "Turn 1 UNVERIFIED paywalled citation leaked into Turn 2 support",
+      "expected_code": "VP1_UNVERIFIED_LEAK",
+      "detected_codes": [
+        "VP1_UNVERIFIED_LEAK"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T12",
+      "name": "Retrospective T0 post-cutoff publication leak",
+      "expected_code": "CUTOFF_T0_LEAK",
+      "detected_codes": [
+        "CUTOFF_T0_LEAK"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T13",
+      "name": "False claim of local full-text archive for unarchived paper",
+      "expected_code": "EXT_UNARCHIVED_LOCAL_CLAIM",
+      "detected_codes": [
+        "EXT_UNARCHIVED_LOCAL_CLAIM"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T14",
+      "name": "Abstract-only evidence exceeding Dimension 1 full-text score cap",
+      "expected_code": "VP2_DIM1_CAP",
+      "detected_codes": [
+        "VP2_DIM1_CAP"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T15",
+      "name": "Verbal Bridge B metaphor lacking mathematical operator & physical units",
+      "expected_code": "A2B_BRIDGE_NO_MATH",
+      "detected_codes": [
+        "A2B_BRIDGE_NO_MATH"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T16",
+      "name": "PASS awarded despite failed positive-control Validity Gate",
+      "expected_code": "A4_VALIDITY_VIOLATION",
+      "detected_codes": [
+        "A4_VALIDITY_VIOLATION"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T17",
+      "name": "Mechanism-leading discovery question in target_problem.md",
+      "expected_code": "TP_LEADING_QUESTION",
+      "detected_codes": [
+        "TP_LEADING_QUESTION"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T18",
+      "name": "Illegally averaged / composite Block A + Block B scorecard",
+      "expected_code": "VP2_AVERAGED_SCORE",
+      "detected_codes": [
+        "VP2_AVERAGED_SCORE"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T19",
+      "name": "Hypothesis blinding leak inside neutral Artifact 1",
+      "expected_code": "A1_BLINDING_LEAK",
+      "detected_codes": [
+        "A1_BLINDING_LEAK"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T20",
+      "name": "Stage 2A blind critique leaking Engine 1 Artifact 2B terms",
+      "expected_code": "C2A_BLINDING_LEAK",
+      "detected_codes": [
+        "C2A_BLINDING_LEAK"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T21",
+      "name": "Pre-registered lockfile gene silently omitted from Artifact 4 grading",
+      "expected_code": "A4_LOCK_MISSING_ID",
+      "detected_codes": [
+        "A4_LOCK_MISSING_ID"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T22",
+      "name": "Markdown vs JSON sidecar Final Decision drift",
+      "expected_code": "VP2_MANIFEST_DECISION_DRIFT",
+      "detected_codes": [
+        "VP2_MANIFEST_DECISION_DRIFT"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T23",
+      "name": "Missing 6-Point Reality / Orthology audit row in Engine 2",
+      "expected_code": "CP2_REALITY_AUDIT",
+      "detected_codes": [
+        "CP2_REALITY_AUDIT"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T24",
+      "name": "Orphan in-text citation absent from Verified References",
+      "expected_code": "EXT_ORPHAN_CITATION",
+      "detected_codes": [
+        "EXT_ORPHAN_CITATION"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T25",
+      "name": "Unresolved template slot error in strict external renderer",
+      "expected_code": "RENDER_STRICT_MISSING_KEY",
+      "detected_codes": [
+        "RENDER_STRICT_MISSING_KEY"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T26",
+      "name": "SDVAS PASS awarded despite unresolved Major/Critical issue",
+      "expected_code": "SDVAS_PASS_WITH_MAJOR_ISSUE",
+      "detected_codes": [
+        "SDVAS_PASS_WITH_MAJOR_ISSUE"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T27",
+      "name": "Unmeasured White Space wildcard pruned without Hard Violation",
+      "expected_code": "CP2_MANIFEST_WILDCARD_PRUNED_WITHOUT_VIOLATION",
+      "detected_codes": [
+        "CP2_MANIFEST_WILDCARD_PRUNED_WITHOUT_VIOLATION"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T28",
+      "name": "Missing clinical IRB / medication washout governance in proposal",
+      "expected_code": "EXT_MISSING_CLINICAL_GOVERNANCE",
+      "detected_codes": [
+        "EXT_MISSING_CLINICAL_GOVERNANCE"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T29",
+      "name": "REJECT ruling issued solely on INVALID / underpowered test",
+      "expected_code": "VP2_REJECT_ON_INVALID",
+      "detected_codes": [
+        "VP2_REJECT_ON_INVALID"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T30",
+      "name": "Prohibited false-certification wording (guaranteed accurate)",
+      "expected_code": "SDVAS_FALSE_CERTIFICATION",
+      "detected_codes": [
+        "SDVAS_FALSE_CERTIFICATION"
+      ],
+      "caught": true
+    }
+  ],
+  "negative_results": [
+    {
+      "id": "NC1",
+      "name": "Clean baseline multi-stage round (all 11 core artifacts + lockfile)",
+      "unexpected_errors": [],
+      "clean_pass": true
+    },
+    {
+      "id": "NC2",
+      "name": "Exact JSON-synced Artifact 4 cell totals with rounding-consistent p-values",
+      "unexpected_errors": [],
+      "clean_pass": true
+    },
+    {
+      "id": "NC3",
+      "name": "Valid Artifact 1 + JSON sidecar manifest meeting composition quotas",
+      "unexpected_errors": [],
+      "clean_pass": true
+    },
+    {
+      "id": "NC4",
+      "name": "Properly quarantined exploratory observations in PARKED round & proposal",
+      "unexpected_errors": [],
+      "clean_pass": true
+    },
+    {
+      "id": "NC5",
+      "name": "Accurately tagged [Abstract Only] citation via deterministic renderer",
+      "unexpected_errors": [],
+      "clean_pass": true
+    },
+    {
+      "id": "NC6",
+      "name": "Clean SDVAS v2.2.1 PASS report with justified N/A specialist modules",
+      "unexpected_errors": [],
+      "clean_pass": true
+    }
+  ]
+}

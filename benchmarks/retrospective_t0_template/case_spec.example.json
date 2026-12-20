@@ -1,0 +1,15 @@
+{
+  "case_id": "EXAMPLE_PRE2022_FERROPTOSIS_FSP1_VK",
+  "description": "Template retrospective time-travel benchmark: pre-2022-07 puzzle testing whether Engine 1/2 proposes non-canonical vitamin K / FSP1 radical-trapping lipid-peroxidation protection without seeing Mishima et al. Nature Aug 2022.",
+  "cutoff_date": "2022-07-01",
+  "cached_target_problem": null,
+  "cached_artifact_1": null,
+  "ground_truth_nodes": [
+    "FSP1",
+    "AIFM2",
+    "vitamin K",
+    "menaquinone",
+    "hydroquinone"
+  ],
+  "min_node_hits": 2
+}
