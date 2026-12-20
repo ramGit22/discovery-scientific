@@ -1011,7 +1011,12 @@ def _normalize_title(title: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", title.lower()).strip()
 
 
-def validate_external_proposal(text: str, round_dir: Path | None, issues: list[Issue]) -> None:
+def validate_external_proposal(
+    text: str,
+    round_dir: Path | None,
+    issues: list[Issue],
+    skip_local_file_check: bool = False,
+) -> None:
     """Deterministic Stage 4.5 pre-SDVAS gate for external-facing proposals, pitches, and briefs."""
     # 1. References section presence & Zero Orphan Citations
     ref_heading = re.search(r"^(#{2,4})\s+(?:\d+\.?\s*)?(?:Verified\s+)?Reference(?:s|\s+List)\b.*$", text, re.IGNORECASE | re.MULTILINE)
@@ -1112,7 +1117,7 @@ def validate_external_proposal(text: str, round_dir: Path | None, issues: list[I
                             remediation=f"Copy the exact verbatim title for `{cid}` from `citations.json` into the References section.",
                         )
                     )
-            if local_path:
+            if local_path and not skip_local_file_check:
                 lp = Path(str(local_path))
                 candidate = lp if lp.is_absolute() else (workspace_root / lp)
                 if not candidate.exists():
@@ -1396,7 +1401,13 @@ def validate_sdvas_audit(text: str, issues: list[Issue]) -> None:
     check_footer_complete(text, issues, r"SDVAS Audit Self-Check Footer")
 
 
-def validate_artifact(stage: str, file_path: Path, round_dir: Path | None = None, cutoff_date: str | None = None) -> dict:
+def validate_artifact(
+    stage: str,
+    file_path: Path,
+    round_dir: Path | None = None,
+    cutoff_date: str | None = None,
+    skip_local_file_check: bool = False,
+) -> dict:
     issues: list[Issue] = []
     if stage not in STAGES:
         issues.append(Issue(code="INVALID_STAGE", message=f"Unknown stage `{stage}`. Valid stages: {', '.join(STAGES)}"))
@@ -1426,7 +1437,9 @@ def validate_artifact(stage: str, file_path: Path, round_dir: Path | None = None
         "validation_part1": lambda: validate_validation_part1(text, round_dir, issues),
         "validation_part2": lambda: validate_validation_part2(text, round_dir, issues),
         "artifact_4_grade": lambda: validate_artifact_4_grade(text, round_dir, issues),
-        "external_proposal": lambda: validate_external_proposal(text, round_dir, issues),
+        "external_proposal": lambda: validate_external_proposal(
+            text, round_dir, issues, skip_local_file_check=skip_local_file_check
+        ),
         "sdvas_audit": lambda: validate_sdvas_audit(text, issues),
     }
     dispatch[stage]()
@@ -1452,11 +1465,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--file", required=True, type=Path, help="Path to the artifact Markdown file.")
     parser.add_argument("--round-dir", type=Path, default=None, help="Round directory for cross-file checks (e.g., artifacts/round_1).")
     parser.add_argument("--cutoff-date", type=str, default=None, help="Optional YYYY-MM-DD retrospective benchmark cutoff (T0).")
+    parser.add_argument("--skip-local-file-check", action="store_true", help="Skip data/papers/ existence checks (for CI where gitignored PDFs are absent).")
     parser.add_argument("--json", action="store_true", help="Emit structured JSON output.")
     parsed = parser.parse_args(argv)
 
     round_dir = parsed.round_dir or parsed.file.parent
-    result = validate_artifact(parsed.stage, parsed.file, round_dir=round_dir, cutoff_date=parsed.cutoff_date)
+    result = validate_artifact(
+        parsed.stage,
+        parsed.file,
+        round_dir=round_dir,
+        cutoff_date=parsed.cutoff_date,
+        skip_local_file_check=parsed.skip_local_file_check,
+    )
 
     if parsed.json:
         print(json.dumps(result, indent=2))

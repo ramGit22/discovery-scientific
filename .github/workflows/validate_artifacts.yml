@@ -1,0 +1,62 @@
+name: Validate Discovery Pipeline & External Deliverables
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  deterministic-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run check_artifact unit tests
+        run: python .agents/skills/abductive-discovery/scripts/test_check_artifact.py -v
+
+      - name: Run render_external_doc unit tests
+        run: python .agents/skills/abductive-discovery/scripts/test_render_external_doc.py -v
+
+      - name: Validate external proposals and SDVAS audit reports
+        run: |
+          python - <<'EOF'
+          import subprocess, sys
+          from pathlib import Path
+
+          validator = Path(".agents/skills/abductive-discovery/scripts/check_artifact.py")
+          failed = False
+
+          for prop in sorted(Path("artifacts").glob("round_*/*proposal*.md")):
+              if prop.name.endswith("_sdvas_audit.md"):
+                  continue
+              res = subprocess.run([
+                  sys.executable, str(validator),
+                  "--stage", "external_proposal",
+                  "--file", str(prop),
+                  "--round-dir", str(prop.parent),
+                  "--skip-local-file-check",
+              ])
+              if res.returncode != 0:
+                  failed = True
+
+          for audit in sorted(Path("artifacts").glob("round_*/*_sdvas_audit.md")):
+              res = subprocess.run([
+                  sys.executable, str(validator),
+                  "--stage", "sdvas_audit",
+                  "--file", str(audit),
+                  "--round-dir", str(audit.parent),
+              ])
+              if res.returncode != 0:
+                  failed = True
+
+          if failed:
+              sys.exit(1)
+          print("[PASS] All external proposal and SDVAS audit gates passed.")
+          EOF
