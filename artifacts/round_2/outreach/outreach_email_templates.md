@@ -1,4 +1,4 @@
-# Ready-to-Send Wet-Lab Collaboration Email Templates (Grounded in Frozen `v1.2`)
+# Wet-Lab Collaboration Email Templates (Grounded in Frozen `v1.2`)
 
 > **Usage Rules for Maximum Reply Rate:**
 > 1. Replace every `[BRACKETED]` field before sending.
@@ -16,7 +16,7 @@ Dear Prof./Dr. `[Last Name]`,
 
 I am an independent computational biology researcher based here in Turku (`ORCID: [0000-000X-XXXX-XXXX]`). I have been following your group's work on `[1-sentence specific reference to their Turku/TYKS/InFLAMES immunology, dermatology, or spatial imaging work]`.
 
-I recently completed a pre-registered, reproducible single-cell reanalysis across 113,990 human scalp cells (`GSE316832` and `GSE212447`) investigating why alopecia areata and alopecia barbae relapse after JAK inhibitor withdrawal. Our in-silico screen honestly failed positive-control QC—showing that dissociated skin scRNA-seq misses deep anagen VI bulbs (`KRT35+` drop) and fragile perifollicular mast cells, while zero public beard AA cohorts exist. However, systematic literature and patent searches highlighted a completely unstudied, skin-epithelium-selective immune checkpoint—**`VTCN1` (`B7-H4`)** (0 prior AA publications/patents; 0.0 TPM in blood/fibroblasts)—alongside intrabulbar `IL-15RA` polarity and perifollicular `TPSAB1+ IL-10+` mast cells.
+I recently completed a pre-registered, reproducible single-cell reanalysis across 113,990 human scalp cells (`GSE316832` and `GSE212447`) investigating why alopecia areata and alopecia barbae relapse after JAK inhibitor withdrawal. Our in-silico screen honestly failed positive-control QC—showing that dissociated skin scRNA-seq misses deep anagen VI bulbs (`KRT35+` drop) and yielded `0` gated mast cells in `GSE316832`, while zero public beard AA cohorts exist. However, systematic literature and patent searches highlighted a completely unstudied, skin-expressed epithelial immune checkpoint—**`VTCN1` (`B7-H4`)** (0 prior AA publications/patents; 0.0 TPM in whole blood and cultured fibroblasts)—alongside intrabulbar `IL-15RA` polarity and perifollicular `TPSAB1+ IL-10+` mast cells.
 
 Because intact tissue is the only valid test, I have prepared a tight, milestone-gated **Stage 1 archived FFPE pilot** (RNAscope/IF on scalp & beard AA vs. healthy controls, with sweat-gland anatomical controls and calibrated power/Go-Indeterminate-Kill criteria). I am happy to contribute all biostatistics, image-analysis scripting, OSF pre-registration, and joint pilot grant drafting (e.g., Finnish Dermatological Society / Turku University Foundation / Auria Biobank), with full flexibility on trainee first-authorship and PI senior authorship.
 
@@ -37,7 +37,7 @@ Dear Prof./Dr. `[Last Name]`,
 
 I am an independent computational researcher based in Turku, Finland (`ORCID: [0000-000X-XXXX-XXXX]`). Your `[Year]` study in *`[Journal]`* on `[exact 6-10 word hook—e.g., "VTCN1 downregulation under UK-5099 ISR activation in human hair follicles (PMC11189182)" OR "resident T-cell IP collapse in human hair-follicle organ culture (PMC13169153)"]` directly motivated a focused translational pilot I would love to share briefly.
 
-Systematic literature and patent checks confirm **zero prior studies** have spatially localized or functionally tested epithelial **`VTCN1` (`B7-H4`)** in human alopecia areata or beard AA. We ran a pre-registered 113,990-cell reanalysis of `GSE316832` and `GSE212447`, which honestly returned `INVALID / QC FAILED` due to dissociated-skin deep-bulb dropout and zero gated mast cells in `GSE316832`—confirming that **archived intact FFPE mapping** (with eccrine sweat-gland specificity controls) is the decisive, lowest-risk gate before any ex vivo organ-culture work.
+Systematic literature and patent checks identified **zero prior studies** that have spatially localized or functionally tested epithelial **`VTCN1` (`B7-H4`)** in human alopecia areata or beard AA. We ran a pre-registered 113,990-cell reanalysis of `GSE316832` and `GSE212447`, which honestly returned `INVALID / QC FAILED` due to dissociated-skin deep-bulb dropout and zero gated mast cells in `GSE316832`—confirming that **archived intact FFPE mapping** (with eccrine sweat-gland specificity controls) is the decisive, lowest-risk gate before any ex vivo organ-culture work.
 
 I have designed a power-calibrated, 3-state gated **Stage 1 FFPE pilot** (`VTCN1`, exon-resolved membrane `IL-15RA`, and area-normalized `TPSAB1+ IL-10+` mast cells in scalp and beard AA) and would welcome contributing all biostatistics, OSF pre-registration, and grant/manuscript drafting alongside your laboratory (with wet-lab trainee first-authorship and PI senior authorship).
 
