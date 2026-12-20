@@ -33,25 +33,31 @@ jobs:
           validator = Path(".agents/skills/abductive-discovery/scripts/check_artifact.py")
           failed = False
 
-          for prop in sorted(Path("artifacts").glob("round_*/*proposal*.md")):
+          def find_round_dir(path: Path) -> Path:
+              for parent in path.parents:
+                  if parent.name.startswith("round_") and parent.parent.name == "artifacts":
+                      return parent
+              return path.parent
+
+          for prop in sorted(Path("artifacts").rglob("*proposal*.md")):
               if prop.name.endswith("_sdvas_audit.md"):
                   continue
               res = subprocess.run([
                   sys.executable, str(validator),
                   "--stage", "external_proposal",
                   "--file", str(prop),
-                  "--round-dir", str(prop.parent),
+                  "--round-dir", str(find_round_dir(prop)),
                   "--skip-local-file-check",
               ])
               if res.returncode != 0:
                   failed = True
 
-          for audit in sorted(Path("artifacts").glob("round_*/*_sdvas_audit.md")):
+          for audit in sorted(Path("artifacts").rglob("*_sdvas_audit.md")):
               res = subprocess.run([
                   sys.executable, str(validator),
                   "--stage", "sdvas_audit",
                   "--file", str(audit),
-                  "--round-dir", str(audit.parent),
+                  "--round-dir", str(find_round_dir(audit)),
               ])
               if res.returncode != 0:
                   failed = True
