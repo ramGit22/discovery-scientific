@@ -68,13 +68,13 @@ Run automatically until Human Wait Gate #2 (after audit_turn1.md passes check_ar
 ```
 
 ### What Happens Automatically Behind the Scenes (Hands-Off!)
-You can step away while Antigravity runs all four phases with quota-smart model tiering (`flash` for data gathering, `pro` for deep reasoning) and deterministic `check_artifact.py` gates after every file:
-1. **Phase 1 — Blinded Evidence Packet (`artifact_1.md`, `flash`):** `researcher-a` gathers 5–8 `[S#]` sources meeting the Mandatory Composition Quota (`>=2` failed/null/contradictory, `>=1` outlier/resilience, `>=1` orthogonal), downloads OA full texts into `data/papers/` for Methods/Supplement mining, pulls raw orthogonal cross-DB metrics (Open Targets, GTEx, gnomAD, HPA, AlphaFold, ChEMBL), and writes strictly neutral evidence (**zero hypotheses**).
-2. **Phase 2 — Physically Blinded Parallel Split (`pro`):**
+You can step away while Antigravity runs all four phases using your currently selected chat model (`model: "inherit"`) and deterministic `check_artifact.py` gates after every file:
+1. **Phase 1 — Blinded Evidence Packet (`artifact_1.md`):** `researcher-a` gathers 5–8 `[S#]` sources meeting the Mandatory Composition Quota (`>=2` failed/null/contradictory, `>=1` outlier/resilience, `>=1` orthogonal), downloads OA full texts into `data/papers/` for Methods/Supplement mining, pulls raw orthogonal cross-DB metrics (Open Targets, GTEx, gnomAD, HPA, AlphaFold, ChEMBL), and writes strictly neutral evidence (**zero hypotheses**).
+2. **Phase 2 — Physically Blinded Parallel Split:**
    - `researcher-b` (Stage 2A) reads **ONLY** `artifact_1.md`, runs 2–3 fresh disconfirmation searches (`[C#]`), and writes `critique_2a.md`.
    - At the exact same time, two `researcher-a` workers run **Seed A** (Biophysical/Mechanical/Energetic) and **Seed B** (Compartmental/Evolutionary/Dynamical) in isolated payloads—enforcing all 9 anomaly categories, Quantitative Bridge B equations with units (`biophysics_check.py`), Dual-Seed Non-Collapse, and the **Wildcard Seat**—without writing to disk until Stage 2A locks!
-3. **Phase 3 — Unlocked Adversarial Critique & Reality Audit (`pro`):** The same `researcher-b` session unlocks `artifact_2a*.md` + `artifact_2b*.md`, writes `critique_part1.md` (concrete cohort DAGs, Pairwise Tournament, Wildcard Seat, functional-synonym prior-art sweep) and `critique_part2.md` (**6-Point Biological Reality Sanity Audit** + **5R Human Genetic Triangulation** + Wildcard White-Space Protection + Step 13.5 Steelman & Minimal Viable Repair + Step 14 7 Stress Points).
-4. **Phase 4 — Live Citation & Prior-Art Audit (`pro`):** `researcher-c` Turn 1 verifies every `[S#]`/`[C#]` citation live (`citation-checker`, PubMed, OpenAlex, Europe PMC, ClinicalTrials.gov), executes Engine 2's Mandatory Prior-Art Handoff (`[P#]`), requires a real clickable URL on every `Verified Match`, writes `audit_turn1.md`, and **STOPS at Human Wait Gate #2**.
+3. **Phase 3 — Unlocked Adversarial Critique & Reality Audit:** The same `researcher-b` session unlocks `artifact_2a*.md` + `artifact_2b*.md`, writes `critique_part1.md` (concrete cohort DAGs, Pairwise Tournament, Wildcard Seat, functional-synonym prior-art sweep) and `critique_part2.md` (**6-Point Biological Reality Sanity Audit** + **5R Human Genetic Triangulation** + Wildcard White-Space Protection + Step 13.5 Steelman & Minimal Viable Repair + Step 14 7 Stress Points).
+4. **Phase 4 — Live Citation & Prior-Art Audit:** `researcher-c` Turn 1 verifies every `[S#]`/`[C#]` citation live (`citation-checker`, PubMed, OpenAlex, Europe PMC, ClinicalTrials.gov), executes Engine 2's Mandatory Prior-Art Handoff (`[P#]`), requires a real clickable URL on every `Verified Match`, writes `audit_turn1.md`, and **STOPS at Human Wait Gate #2**.
 
 ---
 
@@ -113,11 +113,11 @@ Antigravity has generated **both**:
 **How to execute Test #1:**
 - **Option 1 — Code-First Automatic Execution (Recommended when data/APIs are public):** Paste:
   ```text
-  Human Wait Gate #3 approved (ADVANCE). Please fetch the pre-registered Test #1A and Test #1B datasets specified in artifacts/round_1/advance_brief.md into data/test_1/ (using our Science plugins or Python), then invoke researcher-d (model: flash) to run programmatic grading (grade_test1.py) against artifacts/round_1/test1_protocol.lock.json, write artifacts/round_1/artifact_4_grade.md, validate it with check_artifact.py, and update artifacts/discovery_ledger.md.
+  Human Wait Gate #3 approved (ADVANCE). Please fetch the pre-registered Test #1A and Test #1B datasets specified in artifacts/round_1/advance_brief.md into data/test_1/ (using our Science plugins or Python), then invoke researcher-d (model: inherit) to run programmatic grading (grade_test1.py) against artifacts/round_1/test1_protocol.lock.json, write artifacts/round_1/artifact_4_grade.md, validate it with check_artifact.py, and update artifacts/discovery_ledger.md.
   ```
 - **Option 2 — Manual Browser Portal Export Fallback:** If Test #1 uses a manual browser export (e.g., GEO2R TSV, DepMap CSV, or screenshot), download the exported file(s) into `data/test_1/`, then paste:
   ```text
-  I placed the Test #1 export files in data/test_1/ ([list filenames and which contrast each file represents]). Please invoke researcher-d (model: flash) to grade them programmatically against artifacts/round_1/advance_brief.md and artifacts/round_1/test1_protocol.lock.json, write artifacts/round_1/artifact_4_grade.md, validate with check_artifact.py, and update artifacts/discovery_ledger.md.
+  I placed the Test #1 export files in data/test_1/ ([list filenames and which contrast each file represents]). Please invoke researcher-d (model: inherit) to grade them programmatically against artifacts/round_1/advance_brief.md and artifacts/round_1/test1_protocol.lock.json, write artifacts/round_1/artifact_4_grade.md, validate with check_artifact.py, and update artifacts/discovery_ledger.md.
   ```
 - **If `artifact_4_grade.md` returns `PASS — Model 1 Supported`:** `researcher-d` automatically creates `artifacts/round_1/collaborator_pitch.md`—a verified 1-page wet-lab bridge brief ready to share with a collaborator or CRO!
 
@@ -126,7 +126,7 @@ Antigravity has generated **both**:
 ### Branch B: Ruling = `REVISE` or `DEFER` (Launch Round 2 Mutation — Max 2 Rounds)
 Antigravity has generated `artifacts/round_1/artifact_3_mutation.md` listing the narrowed question, Refuted Dead-Ends Blacklist, and mandatory new-source requirement.
 
-To launch Round 2 (uses `dual_seed: false` to stay focused and save Gemini Pro quota):
+To launch Round 2 (uses `dual_seed: false` to stay focused and reduce token usage):
 ```text
 Human Wait Gate #3 approved (Round 2 Mutation). Copy artifacts/round_1/artifact_3_mutation.md into artifacts/round_2/artifact_3_mutation.md, then run run_discovery_round.py via run_workflow with:
 - round_num: 2

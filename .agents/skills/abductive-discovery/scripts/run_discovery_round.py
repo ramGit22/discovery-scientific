@@ -8,6 +8,7 @@ Invoke via Antigravity's `run_workflow` tool:
     "round_num": 1,
     "mode": "pre_audit",       # "pre_audit" (stops at Wait Gate #2) or "post_audit" (stops at Wait Gate #3)
     "dual_seed": true,         # True for Round 1 (Seed A + Seed B), False for Round 2 targeted mutation
+    "model": "inherit",        # Default "inherit" uses the user's selected chat model for all stages
     "cutoff_date": null,       # Optional "YYYY-MM-DD" for Retrospective Time-Travel Benchmark Mode
     "max_retries": 2           # Automated deterministic check_artifact.py repair loops per stage
   }
@@ -24,6 +25,9 @@ VALIDATOR = WORKSPACE / ".agents" / "skills" / "abductive-discovery" / "scripts"
 ROUND_NUM = int(args.get("round_num", 1))
 MODE = str(args.get("mode", "pre_audit")).strip().lower()
 DUAL_SEED = bool(args.get("dual_seed", ROUND_NUM == 1))
+MODEL = str(args.get("model") or "inherit").strip() or "inherit"
+FAST_MODEL = str(args.get("fast_model") or MODEL).strip() or MODEL
+DEEP_MODEL = str(args.get("deep_model") or MODEL).strip() or MODEL
 CUTOFF_DATE = args.get("cutoff_date")
 MAX_RETRIES = int(args.get("max_retries", 2))
 
@@ -122,7 +126,7 @@ async def run_seed_discover(seed_label: str, suffix: str) -> dict:
 
     disc = agent(
         type_name="researcher-a",
-        model="pro",
+        model=DEEP_MODEL,
         role=f"Researcher A ({seed_label})",
     )
     non_collapse = (
@@ -168,11 +172,11 @@ async def run_pre_audit():
     if ROUND_NUM == 1 and not target_file.exists():
         raise RuntimeError(f"Missing `{target_file}`. Complete Prompt 0 (Human Wait Gate #1) first.")
 
-    # Phase 1: Neutral Blinded Evidence Packet (flash tier)
-    phase("Phase 1: Engine 1 Turn 1 — Neutral Evidence Packet (flash)")
+    # Phase 1: Neutral Blinded Evidence Packet
+    phase("Phase 1: Engine 1 Turn 1 — Neutral Evidence Packet")
     artifact_1 = ROUND_DIR / "artifact_1.md"
     if not run_validator("artifact_1", artifact_1)[0]:
-        ra_t1 = agent(type_name="researcher-a", model="flash", role="Researcher A Turn 1 (Evidence)")
+        ra_t1 = agent(type_name="researcher-a", model=FAST_MODEL, role="Researcher A Turn 1 (Evidence)")
         source_brief = (
             ROUND_DIR / "artifact_3_mutation.md"
             if (ROUND_DIR / "artifact_3_mutation.md").exists()
@@ -193,7 +197,7 @@ async def run_pre_audit():
     # Phase 2: Physically Blinded Parallel Split (Engine 2 Stage 2A || Engine 1 Turn 2A/2B)
     phase("Phase 2: Physically Blinded Parallel Split (Critic Stage 2A || Discover Turn 2A-2B)")
     critique_2a = ROUND_DIR / "critique_2a.md"
-    critic = agent(type_name="researcher-b", model="pro", role="Researcher B (Adversarial Critic)")
+    critic = agent(type_name="researcher-b", model=DEEP_MODEL, role="Researcher B (Adversarial Critic)")
 
     async def run_blind_critic():
         c2a_prompt = (
@@ -275,7 +279,7 @@ async def run_pre_audit():
     # Phase 4: Engine 3 Turn 1 Live Citation & Prior-Art Audit -> PAUSE AT HUMAN WAIT GATE #2
     phase("Phase 4: Engine 3 Turn 1 — Live Citation Audit (Human Wait Gate #2)")
     audit_t1 = ROUND_DIR / "audit_turn1.md"
-    auditor = agent(type_name="researcher-c", model="pro", role="Researcher C Turn 1 (Live Audit)")
+    auditor = agent(type_name="researcher-c", model=DEEP_MODEL, role="Researcher C Turn 1 (Live Audit)")
     t1_audit_prompt = (
         f"Execute Turn 1 (Step 17 Live Citation, Quote, Prior-Art [P#], and Execution Log Audit) ONLY for Round {ROUND_NUM}.{cutoff_note()}\n"
         f"Read `{artifact_1}`, `{critique_p1}`, and `{critique_p2}`.\n"
@@ -302,7 +306,7 @@ async def run_post_audit():
         raise RuntimeError(f"`{audit_t1}` is missing or invalid. Run mode='pre_audit' and review Wait Gate #2 first.")
 
     phase("Phase 5: Engine 3 Turn 2A & 2B — Experimental Design, Scorecard & Ruling (Human Wait Gate #3)")
-    validator_agent = agent(type_name="researcher-c", model="pro", role="Researcher C Turn 2A-2B (Validate)")
+    validator_agent = agent(type_name="researcher-c", model=DEEP_MODEL, role="Researcher C Turn 2A-2B (Validate)")
 
     val_p1 = ROUND_DIR / "validation_part1.md"
     t2a_prompt = (

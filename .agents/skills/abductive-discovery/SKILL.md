@@ -3,7 +3,7 @@ name: abductive-discovery
 description: >-
   Orchestrates the Abductive Discovery Critic v1.6 bioscience discovery pipeline in Google Antigravity
   using 5 custom subagents (bottleneck-scout, researcher-a, researcher-b, researcher-c, researcher-d),
-  quota-smart flash/pro model tiering, physically blinded run_workflow parallelism, deterministic
+  user-selected model inheritance (`inherit`), physically blinded run_workflow parallelism, deterministic
   check_artifact.py gates, installed Science plugins, and 3 strategic Human Wait Gates.
   Use when running a bioscience discovery round, bottleneck scouting, hypothesis stress-testing,
   live citation auditing, or pre-registered Test #1 grading.
@@ -13,19 +13,19 @@ description: >-
 
 This skill replaces the manual browser Order of Operations with a Git-backed, file-driven Antigravity pipeline engineered for **maximum true biological novelty** and **minimum wasted effort on faulty LLM hypotheses**.
 
-## Quota-Smart Model Tiering (Gemini Pro 5-Hour Window)
+## Model Selection (User-Selected Model by Default)
 
-Pass `model` explicitly at invocation time (`invoke_subagent` or `run_workflow`):
+Always default to `model="inherit"` (or omit `model`) in `invoke_subagent` and `run_workflow` so every subagent runs on **the user's currently selected chat model**. Only pass a different model (or `model` / `fast_model` / `deep_model` in `run_discovery_round.py` `Args`) if the user explicitly asks to override it.
 
-| Stage / Subagent | Model Tier | Rationale |
+| Stage / Subagent | Default Model | Notes |
 | :--- | :--- | :--- |
-| `bottleneck-scout` (Prompt 0) | `flash` (initial retrieval) or `pro` (bottleneck framing) | High-volume trial/literature scan; concise option framing. |
-| `researcher-a` Turn 1 (`artifact_1.md`) | `flash` | High-volume literature/OA full-text/cross-DB raw metric extraction (strictly zero hypotheses). |
-| `researcher-a` Turn 2A & 2B (`artifact_2a*.md`, `artifact_2b*.md`) | `pro` | Deep anomaly triage, counterfactuals, Quantitative Bridge B + Python dimensional checks, Wildcard generation. |
-| `researcher-b` Stages 2A, 2B-1, 2B-2 (`critique_*.md`) | `pro` | Blinded adversarial critique, concrete cohort DAGs, Pairwise Tournament, 6-Point Reality Audit, 5R Genetics, Step 13.5 Steelman. |
-| `researcher-c` Turns 1, 2A, 2B (`audit_turn1.md`, `validation_*.md`) | `pro` | Live citation/URL/prior-art audit, EIG Test #1A/#1B + Negative-Control design, Two-Block 0–3 Scorecard, `test1_protocol.lock.json`. |
-| `researcher-d` Engine 4 (`artifact_4_grade.md`) | `flash` | Deterministic Python parsing, patient-paired/responder-stratified scripts, strict lockfile grading. |
-| `sdvas-auditor` Engine 5 (`*_sdvas_audit.md`, optional external gate) | `pro` | SDVAS v2.2.1 pre-submission assurance (`A0–A4` vs `Q0–Q3`, `M1–M10`, distinct recalculation, fail-closed release freeze). |
+| `bottleneck-scout` (Prompt 0) | `inherit` | Runs on the user-selected chat model. |
+| `researcher-a` Turn 1 (`artifact_1.md`) | `inherit` | Runs on the user-selected chat model (optional `fast_model` override in `Args`). |
+| `researcher-a` Turn 2A & 2B (`artifact_2a*.md`, `artifact_2b*.md`) | `inherit` | Runs on the user-selected chat model (optional `deep_model` override in `Args`). |
+| `researcher-b` Stages 2A, 2B-1, 2B-2 (`critique_*.md`) | `inherit` | Runs on the user-selected chat model (optional `deep_model` override in `Args`). |
+| `researcher-c` Turns 1, 2A, 2B (`audit_turn1.md`, `validation_*.md`) | `inherit` | Runs on the user-selected chat model (optional `deep_model` override in `Args`). |
+| `researcher-d` Engine 4 (`artifact_4_grade.md`) | `inherit` | Runs on the user-selected chat model. |
+| `sdvas-auditor` Engine 5 (`*_sdvas_audit.md`, optional external gate) | `inherit` | Runs on the user-selected chat model. |
 
 ---
 
@@ -54,13 +54,13 @@ Launch [run_discovery_round.py](./scripts/run_discovery_round.py) using `run_wor
 *(Set `"dual_seed": false` for targeted Round 2 mutations to save quota.)*
 
 What `run_discovery_round.py` executes automatically (with **Checkpointed Resumability** — any stage whose artifact already passes `check_artifact.py` is skipped automatically on resume):
-1. **Phase 1 (`researcher-a`, `model="flash"`)**: Builds blinded `artifact_1.md` (5–8 `[S#]` sources meeting the Mandatory Composition Quota, OA full-text/supplement mining, cross-DB raw metrics, zero hypotheses) -> validates with `check_artifact.py`.
+1. **Phase 1 (`researcher-a`, `model="inherit"`)**: Builds blinded `artifact_1.md` (5–8 `[S#]` sources meeting the Mandatory Composition Quota, OA full-text/supplement mining, cross-DB raw metrics, zero hypotheses) -> validates with `check_artifact.py`.
 2. **Phase 2 (Physically Blinded `parallel()`)**:
-   - Stateful `researcher-b` (`model="pro"`) executes Stage 2A reading **ONLY** `artifact_1.md` -> writes `critique_2a.md` (`[C#]` 2025–2026 disconfirmation searches + simplest non-novel explanation).
-   - Concurrently, `researcher-a` (`model="pro"`) runs Dual-Seeded **Seed A** (Biophysical/Mechanical/Energetic) and **Seed B** (Compartmental/Evolutionary/Dynamical) Turn 2A -> Turn 2B (or `Standard`) into isolated return payloads so `researcher-b` physically cannot see any hypotheses during Stage 2A.
+   - Stateful `researcher-b` (`model="inherit"`) executes Stage 2A reading **ONLY** `artifact_1.md` -> writes `critique_2a.md` (`[C#]` 2025–2026 disconfirmation searches + simplest non-novel explanation).
+   - Concurrently, `researcher-a` (`model="inherit"`) runs Dual-Seeded **Seed A** (Biophysical/Mechanical/Energetic) and **Seed B** (Compartmental/Evolutionary/Dynamical) Turn 2A -> Turn 2B (or `Standard`) into isolated return payloads so `researcher-b` physically cannot see any hypotheses during Stage 2A.
    - After `parallel()` completes, `artifact_2a*.md` and `artifact_2b*.md` are written to `artifacts/round_<n>/` and validated by `check_artifact.py`.
-3. **Phase 3 (Statefully Unlocked `researcher-b`, `model="pro"`)**: Unlocks `artifact_2a*.md` + `artifact_2b*.md` in the same `researcher-b` conversation -> writes `critique_part1.md` (DAGs, Pairwise Tournament, Wildcard Seat, Functional-Synonym Prior-Art) -> writes `critique_part2.md` (6-Point Biological Reality Audit, 5R Genetic Triangulation, `biophysics_check.py`, Wildcard White-Space Protection, Step 13.5 Steelman, Step 14 Verdict) -> validates each with `check_artifact.py`.
-4. **Phase 4 (`researcher-c` Turn 1, `model="pro"`)**: Executes Step 17 Live Citation, Quote, Prior-Art (`[P#]`), and Execution Log Audit -> writes `audit_turn1.md` -> validates URL presence for every `Verified Match` with `check_artifact.py` -> **HALTS for Human Wait Gate #2**.
+3. **Phase 3 (Statefully Unlocked `researcher-b`, `model="inherit"`)**: Unlocks `artifact_2a*.md` + `artifact_2b*.md` in the same `researcher-b` conversation -> writes `critique_part1.md` (DAGs, Pairwise Tournament, Wildcard Seat, Functional-Synonym Prior-Art) -> writes `critique_part2.md` (6-Point Biological Reality Audit, 5R Genetic Triangulation, `biophysics_check.py`, Wildcard White-Space Protection, Step 13.5 Steelman, Step 14 Verdict) -> validates each with `check_artifact.py`.
+4. **Phase 4 (`researcher-c` Turn 1, `model="inherit"`)**: Executes Step 17 Live Citation, Quote, Prior-Art (`[P#]`), and Execution Log Audit -> writes `audit_turn1.md` -> validates URL presence for every `Verified Match` with `check_artifact.py` -> **HALTS for Human Wait Gate #2**.
 
 ### Human Wait Gate #2 — Live Audit Inspection & Optional PDF Rescue
 1. Present `artifacts/round_<n>/audit_turn1.md` (and open `citation-check-viewer` with its `sidecar://` link if generated).
@@ -77,13 +77,13 @@ Run [run_discovery_round.py](./scripts/run_discovery_round.py) with:
   "max_retries": 2
 }
 ```
-This runs `researcher-c` (`model="pro"`) Turn 2A (`validation_part1.md`: EIG matrix, Test #1A + Test #1B orthogonal triangulation, Negative-Control Specificity Calibration, cross-checked against `audit_turn1.md` for zero UNVERIFIED leaks) and Turn 2B (`validation_part2.md`: non-averaged Two-Block 0–3 Scorecard, Dimension 1 full-text cap check, Step 19 rulings, and standalone handoff file `advance_brief.md` + `test1_protocol.lock.json`, `artifact_3_mutation.md`, or `closure_postmortem.md`).
+This runs `researcher-c` (`model="inherit"`) Turn 2A (`validation_part1.md`: EIG matrix, Test #1A + Test #1B orthogonal triangulation, Negative-Control Specificity Calibration, cross-checked against `audit_turn1.md` for zero UNVERIFIED leaks) and Turn 2B (`validation_part2.md`: non-averaged Two-Block 0–3 Scorecard, Dimension 1 full-text cap check, Step 19 rulings, and standalone handoff file `advance_brief.md` + `test1_protocol.lock.json`, `artifact_3_mutation.md`, or `closure_postmortem.md`).
 
 ### Human Wait Gate #3 — Execute Final Ruling
 - **If `ADVANCE`**:
   1. Review `artifacts/round_<n>/advance_brief.md` and `artifacts/round_<n>/test1_protocol.lock.json`.
   2. Download/stage Test #1A (and Test #1B) datasets or portal exports into `data/test_1/` (or let `researcher-d` fetch public APIs/matrices directly via Code-First Python).
-  3. Invoke `researcher-d` (`model="flash"`) to execute programmatic grading (`grade_test1.py`), Negative-Control Specificity Calibration, and `artifact_4_grade.md` validated against `test1_protocol.lock.json`.
+  3. Invoke `researcher-d` (`model="inherit"`) to execute programmatic grading (`grade_test1.py`), Negative-Control Specificity Calibration, and `artifact_4_grade.md` validated against `test1_protocol.lock.json`.
   4. On verified `PASS`, `researcher-d` updates `artifacts/discovery_ledger.md` and emits `artifacts/round_<n>/collaborator_pitch.md`.
 - **If `REVISE` or `DEFER`**:
   1. Review `artifacts/round_<n>/artifact_3_mutation.md` (strictly capped at **Round 2 of 2 MAX**).
@@ -111,7 +111,7 @@ Run **ONLY** when drafting **any** external-facing deliverable — `collaborator
 
 ### Stage 5 (External Release Gate — Never Bypass for Send-Ready Files) — SDVAS v2.2.1 Assurance (`sdvas-audit`)
 Run **only** when preparing an external-facing deliverable (proposals, pitches, concept notes, outreach emails, biobank queries under `artifacts/round_<n>/outreach/*`, grant applications, preprints, or manuscript drafts) — **never** label an external file *"send-ready"* until it passes Stage 5, and do **not** run full SDVAS inside routine Engine 1–4 rounds. GitHub Actions CI (`.github/workflows/validate_artifacts.yml`) automatically runs `test_check_artifact.py` and `check_artifact.py` on every push/PR to `main`.
-1. Invoke `sdvas-auditor` (`model="pro"`) using the [sdvas-audit](../sdvas-audit/SKILL.md) skill (`Mode 6` + `M9` for proposals/pitches/outreach, or `Mode 1` for full manuscripts), linking the draft and all underlying evidence files (`grade_test1_results.json`, `audit_turn1.md`, `citations.json`, `pilot_feasibility.json`, `data/papers/`).
+1. Invoke `sdvas-auditor` (`model="inherit"`) using the [sdvas-audit](../sdvas-audit/SKILL.md) skill (`Mode 6` + `M9` for proposals/pitches/outreach, or `Mode 1` for full manuscripts), linking the draft and all underlying evidence files (`grade_test1_results.json`, `audit_turn1.md`, `citations.json`, `pilot_feasibility.json`, `data/papers/`).
 2. Validate the generated audit report deterministically:
    ```powershell
    python .agents/skills/abductive-discovery/scripts/check_artifact.py --stage sdvas_audit --file artifacts/round_<n>/<doc_stem>_sdvas_audit.md --round-dir artifacts/round_<n>
