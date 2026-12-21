@@ -29,6 +29,9 @@ jobs:
       - name: Run full script unit test suite (check_artifact, schema_models, bio_stats, renderer, blind exporter)
         run: uv run python -m unittest discover -s .agents/skills/abductive-discovery/scripts -p "test_*.py" -v
 
+      - name: Run retrospective T0 benchmark grader unit tests
+        run: uv run python -m unittest discover -s benchmarks -p "test_*.py" -v
+
       - name: Run SDVAS T01-T30 & NC1-NC6 Q2 qualification benchmark suite
         run: uv run python benchmarks/run_qualification_suite.py --strict --no-write
 

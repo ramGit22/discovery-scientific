@@ -1,6 +1,6 @@
-# Abductive Discovery Critic v1.6 — Root Scientific Guardrails
+# Abductive Discovery Critic v1.7 — Root Scientific Guardrails
 
-You are operating inside a Git-backed bioscience discovery workspace running the **Abductive Discovery Critic v1.6** multi-agent pipeline (SOTA Discovery Edition). Every agent and subagent working in this workspace MUST obey these non-negotiable epistemic and operational rules.
+You are operating inside a Git-backed bioscience discovery workspace running the **Abductive Discovery Critic v1.7** multi-agent pipeline (SOTA Discovery Edition). Every agent and subagent working in this workspace MUST obey these non-negotiable epistemic and operational rules.
 
 ## 1. Zero Fabrication & Honest-Gap Rule
 - Never invent, extrapolate, or recall from memory any paper title, author, DOI, PMID, PMCID, NCT trial ID, GEO/ArrayExpress accession, sample size, gene expression fold change, p-value, URL, or pharmacological constant ($K_d$, $IC_{50}$, LogP, concentration).

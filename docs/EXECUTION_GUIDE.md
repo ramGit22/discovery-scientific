@@ -1,4 +1,4 @@
-# Step-by-Step Operator Execution Guide (Abductive Discovery Critic v1.6)
+# Step-by-Step Operator Execution Guide (Abductive Discovery Critic v1.7)
 
 This guide tells you **exactly what to type into Google Antigravity chat**, what happens automatically behind the scenes, what files to inspect at each of the **3 Human Wait Gates**, and how to handle Test #1 grading, Round 2 mutations, quota resets, and calibration benchmarks.
 
@@ -13,17 +13,18 @@ This guide tells you **exactly what to type into Google Antigravity chat**, what
    ```text
    /agents
    ```
-   Confirm you see all **5 custom subagents**:
+   Confirm you see all **6 custom subagents**:
    - `bottleneck-scout`
    - `researcher-a`
    - `researcher-b`
    - `researcher-c`
    - `researcher-d`
+   - `sdvas-auditor` (Stage 5 external release assurance gate)
 3. Confirm your **4 installed Science plugins** are enabled (`Scientific Literature`, `Genomics`, `Structural Biology`, `Chemistry`).
 4. *(Optional, recommended)* Save a clean baseline Git commit in PowerShell so every future discovery round is tracked cleanly:
    ```powershell
    git add .
-   git commit -m "Initialize Abductive Discovery Critic v1.6 workspace"
+   git commit -m "Initialize Abductive Discovery Critic v1.7 workspace"
    ```
 
 ---

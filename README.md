@@ -1,4 +1,4 @@
-# Abductive Discovery Critic v1.6 — Google Antigravity Workspace
+# Abductive Discovery Critic v1.7 — Google Antigravity Workspace
 
 A Git-backed, multi-agent bioscience discovery pipeline designed to surface **high-novelty, falsifiable biological mechanisms** while ruthlessly eliminating LLM confabulations, citation hallucinations, and post-hoc goalpost shifting.
 
@@ -9,7 +9,7 @@ A Git-backed, multi-agent bioscience discovery pipeline designed to surface **hi
 
 ## 60-Second Quickstart
 
-1. **One-time check:** In Antigravity chat, type `/agents` and verify all 5 subagents appear (`bottleneck-scout`, `researcher-a`, `researcher-b`, `researcher-c`, `researcher-d`).
+1. **One-time check:** In Antigravity chat, type `/agents` and verify all 6 subagents appear (`bottleneck-scout`, `researcher-a`, `researcher-b`, `researcher-c`, `researcher-d`, `sdvas-auditor`).
 2. **Start a discovery run:** Open a fresh Antigravity chat in this workspace and paste:
    ```text
    Using the abductive-discovery skill, run Step 0 (bottleneck-scout) for Round 1 on this broad bioscience topic:
@@ -36,8 +36,9 @@ A Git-backed, multi-agent bioscience discovery pipeline designed to surface **hi
 ## Workspace Directory Map
 
 - `AGENTS.md` — Always-on scientific guardrails (zero fabrication, blinding, mandatory gate checks, Science plugin routing).
-- `.agents/agents/` — The 5 custom subagents (`bottleneck-scout`, `researcher-a`, `researcher-b`, `researcher-c`, `researcher-d`).
-- `.agents/skills/abductive-discovery/` — Orchestrator `SKILL.md`, `scripts/run_discovery_round.py`, deterministic validator `scripts/check_artifact.py`, and `scripts/test_check_artifact.py`.
+- `.agents/agents/` — The 6 custom subagents (`bottleneck-scout`, `researcher-a`, `researcher-b`, `researcher-c`, `researcher-d`, `sdvas-auditor`).
+- `.agents/skills/abductive-discovery/` — Orchestrator `SKILL.md`, `scripts/run_discovery_round.py`, deterministic validator `scripts/check_artifact.py`, sidecar schema validator `scripts/schema_models.py`, biostatistics toolkit `scripts/bio_stats.py`, external renderer `scripts/render_external_doc.py`, cross-model blind exporter `scripts/export_blind_review_packet.py`, and unit tests (`test_*.py`).
+- `.agents/skills/sdvas-audit/` — Stage 5 external release assurance skill (`SDVAS v2.2.1`).
 - `artifacts/round_<n>/` — All structured handoff artifacts and `test1_protocol.lock.json` for Round `<n>`.
 - `artifacts/discovery_ledger.md` — Permanent cross-run ledger of tested leads, blacklisted dead ends, and parked `Unmeasured White Space`.
 - `data/papers/` — Downloaded open-access full-text PDFs/XMLs (drop paywalled rescue PDFs here at Wait Gate #2).

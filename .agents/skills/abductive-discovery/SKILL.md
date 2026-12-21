@@ -1,15 +1,15 @@
 ---
 name: abductive-discovery
 description: >-
-  Orchestrates the Abductive Discovery Critic v1.6 bioscience discovery pipeline in Google Antigravity
-  using 5 custom subagents (bottleneck-scout, researcher-a, researcher-b, researcher-c, researcher-d),
-  user-selected model inheritance (`inherit`), physically blinded run_workflow parallelism, deterministic
-  check_artifact.py gates, installed Science plugins, and 3 strategic Human Wait Gates.
-  Use when running a bioscience discovery round, bottleneck scouting, hypothesis stress-testing,
-  live citation auditing, or pre-registered Test #1 grading.
+  Orchestrates the Abductive Discovery Critic v1.7 bioscience discovery pipeline in Google Antigravity
+  using 6 custom subagents (bottleneck-scout, researcher-a, researcher-b, researcher-c, researcher-d,
+  sdvas-auditor), user-selected model inheritance (`inherit`), physically blinded run_workflow parallelism,
+  deterministic check_artifact.py & JSON sidecar manifest gates, installed Science plugins, and 3 strategic
+  Human Wait Gates. Use when running a bioscience discovery round, bottleneck scouting, hypothesis
+  stress-testing, live citation auditing, or pre-registered Test #1 grading.
 ---
 
-# Abductive Discovery Critic v1.6 — Orchestrator Skill
+# Abductive Discovery Critic v1.7 — Orchestrator Skill
 
 This skill replaces the manual browser Order of Operations with a Git-backed, file-driven Antigravity pipeline engineered for **maximum true biological novelty** and **minimum wasted effort on faulty LLM hypotheses**.
 

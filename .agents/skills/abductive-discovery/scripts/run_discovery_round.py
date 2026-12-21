@@ -1,6 +1,6 @@
 """
 Checkpointed, physically blinded Antigravity `run_workflow` script for
-Abductive Discovery Critic v1.6 (SOTA Discovery Edition).
+Abductive Discovery Critic v1.7 (SOTA Discovery Edition).
 
 Invoke via Antigravity's `run_workflow` tool:
   ScriptPath: <workspace>/.agents/skills/abductive-discovery/scripts/run_discovery_round.py
@@ -12,7 +12,7 @@ Invoke via Antigravity's `run_workflow` tool:
     "generator_model": null,   # Optional override for Engine 1 Researcher A (e.g., distinct family from critic)
     "critic_model": null,      # Optional override for Engine 2 Researcher B (cross-model adversarial critique)
     "validator_model": null,   # Optional override for Engine 3 Researcher C
-    "require_manifest": null,  # Defaults to True for round_num >= 3 (emits & validates *.manifest.json sidecars)
+    "require_manifest": null,  # Defaults to True for newly initialized rounds (auto-False for legacy Markdown-only rounds)
     "cutoff_date": null,       # Optional "YYYY-MM-DD" for Retrospective Time-Travel Benchmark Mode
     "max_retries": 2           # Automated deterministic check_artifact.py repair loops per stage
   }
@@ -36,12 +36,22 @@ EVIDENCE_MODEL = str(args.get("evidence_model") or FAST_MODEL).strip() or FAST_M
 GENERATOR_MODEL = str(args.get("generator_model") or DEEP_MODEL).strip() or DEEP_MODEL
 CRITIC_MODEL = str(args.get("critic_model") or DEEP_MODEL).strip() or DEEP_MODEL
 VALIDATOR_MODEL = str(args.get("validator_model") or DEEP_MODEL).strip() or DEEP_MODEL
-REQUIRE_MANIFEST = bool(args["require_manifest"]) if args.get("require_manifest") is not None else (ROUND_NUM >= 3)
 CUTOFF_DATE = args.get("cutoff_date")
 MAX_RETRIES = int(args.get("max_retries", 2))
 
 ROUND_DIR = WORKSPACE / "artifacts" / f"round_{ROUND_NUM}"
 ROUND_DIR.mkdir(parents=True, exist_ok=True)
+
+# Default to strict JSON sidecar manifests on newly initialized rounds while preserving
+# 100% backward compatibility with existing legacy Markdown-only rounds (e.g., round_1, round_2).
+_IS_LEGACY_MARKDOWN_ROUND = (
+    (ROUND_DIR / "artifact_1.md").exists() and not (ROUND_DIR / "artifact_1.manifest.json").exists()
+)
+REQUIRE_MANIFEST = (
+    bool(args["require_manifest"])
+    if args.get("require_manifest") is not None
+    else (not _IS_LEGACY_MARKDOWN_ROUND)
+)
 
 
 def run_validator(stage: str, file_path: Path) -> tuple[bool, dict]:
@@ -311,7 +321,7 @@ async def run_pre_audit():
     await run_validated_turn(auditor, "audit_turn1", audit_t1, t1_audit_prompt)
     del auditor
 
-    if ROUND_NUM >= 3 or (ROUND_DIR / "round_execution_manifest.json").exists():
+    if REQUIRE_MANIFEST or (ROUND_DIR / "round_execution_manifest.json").exists():
         exec_manifest = {
             "round": ROUND_NUM,
             "mode_completed": "pre_audit",

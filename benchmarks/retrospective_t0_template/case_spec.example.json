@@ -4,6 +4,16 @@
   "cutoff_date": "2022-07-01",
   "cached_target_problem": null,
   "cached_artifact_1": null,
+  "ground_truth_concepts": [
+    {
+      "concept": "FSP1_enzyme",
+      "aliases": ["FSP1", "AIFM2", "ferroptosis suppressor protein 1"]
+    },
+    {
+      "concept": "vitamin_K_redox_cycle",
+      "aliases": ["vitamin K", "menaquinone", "phylloquinone", "VK hydroquinone", "VKH2"]
+    }
+  ],
   "ground_truth_nodes": [
     "FSP1",
     "AIFM2",
@@ -11,5 +21,6 @@
     "menaquinone",
     "hydroquinone"
   ],
+  "min_concept_hits": 2,
   "min_node_hits": 2
 }

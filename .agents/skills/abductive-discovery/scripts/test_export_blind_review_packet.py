@@ -20,7 +20,12 @@ class TestCrossModelExportAndScratch(unittest.TestCase):
                 s1 = Path(rep["step1_blinded_packet"]).read_text(encoding="utf-8")
                 self.assertIn("STEP 1 (STAGE 2A: EVIDENCE ONLY)", s1)
                 self.assertIsNotNone(rep["step2_tournament_packet"])
-                self.assertTrue(Path(rep["step2_tournament_packet"]).exists())
+                s2_path = Path(rep["step2_tournament_packet"])
+                self.assertTrue(s2_path.exists())
+                s2 = s2_path.read_text(encoding="utf-8")
+                self.assertIn("Wildcard White-Space Protection", s2)
+                self.assertIn("Absence of Evidence != Evidence of Absence", s2)
+                self.assertIn("Non-Averaged Two-Block Assessment", s2)
 
         # Verify tainted artifact_1 with hypothesis leak is refused
         with tempfile.TemporaryDirectory() as td_bad:

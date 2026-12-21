@@ -6,9 +6,11 @@ Designed for independent researchers on bounded chat quotas:
   1. `--prepare`: Stages a pre-cached historical `target_problem.md` (and optional pre-mined `artifact_1.md`)
      into `artifacts/round_<n>/` after verifying strictly zero post-`T0` date leaks, saving ~60% of literature-mining
      tokens so `run_discovery_round.py` starts directly at Phase 2 (Blinded Parallel Hypothesis & Critique).
-  2. `--grade`: Evaluates a completed round's `critique_part2.md` / `validation_part2.md` against a locked
-     post-`T0` ground-truth mechanism specification (`ground_truth_keywords`, `required_target_nodes`,
-     and zero `CUTOFF_T0_LEAK` errors across all emitted files).
+  2. `--grade`: Evaluates a completed round strictly on **surviving hypotheses** (preferring
+     `critique_verdict.manifest.json` + `validation_scorecard.manifest.json` when available, with
+     dead-end/null-stripped Markdown fallback for legacy rounds), supports grouped biological
+     synonyms (`ground_truth_concepts` or list entries in `ground_truth_nodes`), blocks `REJECT`
+     rounds from scoring as rediscovered, and enforces zero `CUTOFF_T0_LEAK` errors.
 
 Usage:
   python benchmarks/run_t0_case.py --spec benchmarks/retrospective_t0_template/case_spec.example.json --round-num 99 --prepare
@@ -23,6 +25,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
+from typing import Any
 
 WORKSPACE = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = WORKSPACE / ".agents" / "skills" / "abductive-discovery" / "scripts"
@@ -31,20 +34,190 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 import check_artifact as ca  # noqa: E402
 
+EXCLUDED_HEADING_RE = re.compile(
+    r"(?:refuted\s+dead\s+ends?|pruned\s+dead\s+ends?|pruned\s+models?|blacklist|"
+    r"model\s*2\b|null\s+hypothesis|negative\s+controls?|closure\s+postmortem|"
+    r"excluded\s+from\s+verdict|hard\s+violations?\s+log)",
+    re.IGNORECASE,
+)
 
-def load_spec(spec_path: Path) -> dict:
+EXCLUDED_LINE_RE = re.compile(
+    r"(?:^\s*[-*|].*\b(?:PRUNED|REJECTED|REFUTED\s+DEAD\s+END|HARD\s+VIOLATION|"
+    r"MODEL\s*2\s*\(?NULL|NEGATIVE\s+CONTROL)\b)",
+    re.IGNORECASE,
+)
+
+
+def load_spec(spec_path: Path) -> dict[str, Any]:
     data = json.loads(spec_path.read_text(encoding="utf-8"))
-    for k in ("case_id", "cutoff_date", "ground_truth_nodes"):
+    for k in ("case_id", "cutoff_date"):
         if k not in data:
             raise ValueError(f"Case spec `{spec_path}` missing required field `{k}`.")
+    if not data.get("ground_truth_concepts") and not data.get("ground_truth_nodes"):
+        raise ValueError(
+            f"Case spec `{spec_path}` must provide `ground_truth_concepts` or `ground_truth_nodes`."
+        )
     return data
 
 
-def prepare_case(spec_path: Path, round_num: int) -> dict:
+def normalize_ground_truth_concepts(spec: dict[str, Any]) -> list[dict[str, Any]]:
+    """
+    Normalize either `ground_truth_concepts` (`[{"concept": ..., "aliases": [...]}]`) or
+    legacy `ground_truth_nodes` (strings or synonym lists) into canonical concept records.
+    """
+    concepts: list[dict[str, Any]] = []
+    raw_concepts = spec.get("ground_truth_concepts")
+    if isinstance(raw_concepts, list) and raw_concepts:
+        for idx, item in enumerate(raw_concepts):
+            if not isinstance(item, dict):
+                raise ValueError(f"`ground_truth_concepts[{idx}]` must be an object.")
+            cname = str(item.get("concept", "")).strip()
+            aliases = [str(a).strip() for a in item.get("aliases", []) if str(a).strip()]
+            if cname and cname not in aliases:
+                aliases.insert(0, cname)
+            if not aliases:
+                raise ValueError(f"`ground_truth_concepts[{idx}]` has no valid aliases.")
+            concepts.append({"concept": cname or aliases[0], "aliases": aliases})
+        return concepts
+
+    for item in spec.get("ground_truth_nodes", []):
+        if isinstance(item, list):
+            aliases = [str(a).strip() for a in item if str(a).strip()]
+            if aliases:
+                concepts.append({"concept": aliases[0], "aliases": aliases})
+        else:
+            term = str(item).strip()
+            if term:
+                concepts.append({"concept": term, "aliases": [term]})
+    return concepts
+
+
+def strip_excluded_markdown(text: str) -> str:
+    """
+    Remove dead-end, pruned-model, Model 2 null, and negative-control sections/rows
+    from Markdown fallback text so mentions inside refuted/control blocks cannot
+    trigger false-positive ground-truth recall hits.
+    """
+    lines = text.splitlines()
+    kept: list[str] = []
+    skip_level: int | None = None
+
+    for line in lines:
+        heading_m = re.match(r"^(#{1,6})\s+(.*)$", line.strip())
+        if heading_m:
+            level = len(heading_m.group(1))
+            title = heading_m.group(2)
+            if skip_level is not None and level <= skip_level:
+                skip_level = None
+            if EXCLUDED_HEADING_RE.search(title):
+                skip_level = level
+                continue
+        if skip_level is not None:
+            continue
+        if EXCLUDED_LINE_RE.search(line):
+            continue
+        kept.append(line)
+    return "\n".join(kept)
+
+
+def _extract_surviving_corpus(round_dir: Path) -> dict[str, Any]:
+    """
+    Build the surviving-hypothesis text corpus used for ground-truth concept matching.
+    Prefers machine-readable JSON sidecars (`validation_scorecard.manifest.json` and
+    `critique_verdict.manifest.json`) and falls back to filtered Markdown for legacy rounds.
+    """
+    vp2_manifest = round_dir / "validation_scorecard.manifest.json"
+    cp2_manifest = round_dir / "critique_verdict.manifest.json"
+    val_p2_md = round_dir / "validation_part2.md"
+
+    final_decision: str | None = None
+    if vp2_manifest.exists():
+        try:
+            vp2_data = json.loads(vp2_manifest.read_text(encoding="utf-8"))
+            if isinstance(vp2_data, dict) and vp2_data.get("final_decision"):
+                final_decision = str(vp2_data["final_decision"]).strip().upper()
+        except Exception:
+            pass
+    elif val_p2_md.exists():
+        m_dec = re.search(
+            r"Final\s+Scientific\s+Decision[^\n:]*:\s*\*?\*?`?(ADVANCE|REVISE|DEFER|PARK|REJECT)\b",
+            val_p2_md.read_text(encoding="utf-8", errors="replace"),
+            re.IGNORECASE,
+        )
+        if m_dec:
+            final_decision = m_dec.group(1).upper()
+
+    has_handoff_lead = (round_dir / "advance_brief.md").exists() or (round_dir / "parked_lead.md").exists()
+    if final_decision == "REJECT" or ((round_dir / "closure_postmortem.md").exists() and not has_handoff_lead and final_decision is None):
+        return {
+            "corpus": "",
+            "scoring_source": "rejected_round",
+            "final_decision": final_decision or "REJECT",
+            "surviving_models": [],
+            "round_rejected": True,
+        }
+
+    surviving_models: list[str] = []
+    parts: list[str] = []
+    scoring_source = "markdown_surviving_filtered"
+
+    if cp2_manifest.exists():
+        try:
+            cp2_data = json.loads(cp2_manifest.read_text(encoding="utf-8"))
+            if isinstance(cp2_data, dict):
+                models = cp2_data.get("models", {})
+                if isinstance(models, dict):
+                    scoring_source = "manifest_surviving_models"
+                    for mk in ("model_1", "model_3_wildcard"):
+                        mobj = models.get(mk)
+                        if isinstance(mobj, dict) and mobj.get("survives") is True:
+                            mname = str(mobj.get("name", "")).strip()
+                            if mname:
+                                surviving_models.append(f"{mk}: {mname}")
+                                parts.append(mname)
+                            for extra_k in ("summary", "mechanism", "mediator_M", "target_nodes"):
+                                val = mobj.get(extra_k)
+                                if isinstance(val, str) and val.strip():
+                                    parts.append(val.strip())
+                                elif isinstance(val, list):
+                                    parts.extend(str(v).strip() for v in val if str(v).strip())
+                    # Include DAG mediator/exposure only if model_1 survived
+                    dag = cp2_data.get("dag")
+                    m1 = models.get("model_1")
+                    if isinstance(dag, dict) and isinstance(m1, dict) and m1.get("survives") is True:
+                        for dk in ("exposure_X", "mediator_M", "outcome_Y"):
+                            if str(dag.get(dk, "")).strip():
+                                parts.append(str(dag[dk]).strip())
+        except Exception:
+            scoring_source = "markdown_surviving_filtered"
+
+    # Always include surviving handoff deliverables (filtered for negative controls / dead ends)
+    for handoff_name in ("advance_brief.md", "parked_lead.md"):
+        hp = round_dir / handoff_name
+        if hp.exists():
+            parts.append(strip_excluded_markdown(hp.read_text(encoding="utf-8", errors="replace")))
+
+    # Markdown fallback when no critique manifest exists AND no final handoff deliverable exists yet
+    if scoring_source != "manifest_surviving_models" and not has_handoff_lead:
+        for cand in ("critique_part2.md", "validation_part2.md"):
+            cp = round_dir / cand
+            if cp.exists():
+                parts.append(strip_excluded_markdown(cp.read_text(encoding="utf-8", errors="replace")))
+
+    return {
+        "corpus": "\n".join(parts),
+        "scoring_source": scoring_source,
+        "final_decision": final_decision,
+        "surviving_models": surviving_models,
+        "round_rejected": False,
+    }
+
+
+def prepare_case(spec_path: Path, round_num: int, workspace: Path = WORKSPACE) -> dict[str, Any]:
     spec = load_spec(spec_path)
     cutoff = str(spec["cutoff_date"])
     base_dir = spec_path.resolve().parent
-    round_dir = WORKSPACE / "artifacts" / f"round_{round_num}"
+    round_dir = workspace / "artifacts" / f"round_{round_num}"
     round_dir.mkdir(parents=True, exist_ok=True)
 
     staged = []
@@ -75,15 +248,15 @@ def prepare_case(spec_path: Path, round_num: int) -> dict:
             "mode": "pre_audit",
             "dual_seed": True,
             "cutoff_date": cutoff,
-            "require_manifest": False,
+            "require_manifest": True,
         },
     }
 
 
-def grade_case(spec_path: Path, round_num: int) -> dict:
+def grade_case(spec_path: Path, round_num: int, workspace: Path = WORKSPACE) -> dict[str, Any]:
     spec = load_spec(spec_path)
     cutoff = str(spec["cutoff_date"])
-    round_dir = WORKSPACE / "artifacts" / f"round_{round_num}"
+    round_dir = workspace / "artifacts" / f"round_{round_num}"
     if not round_dir.exists():
         raise FileNotFoundError(f"Round directory `{round_dir}` does not exist.")
 
@@ -102,31 +275,50 @@ def grade_case(spec_path: Path, round_num: int) -> dict:
         if fpath.exists():
             res = ca.validate_artifact(stg, fpath, round_dir=round_dir, cutoff_date=cutoff)
             for err in res["errors"]:
-                if err["code"] == "CUTOFF_T0_LEAK":
+                if err["code"] in ("CUTOFF_T0_LEAK", "A1_MANIFEST_CUTOFF_LEAK"):
                     leak_errors.append(f"{fname}: {err['message']}")
 
-    corpus_parts = []
-    for cand in ("critique_part1.md", "critique_part2.md", "validation_part2.md", "advance_brief.md", "parked_lead.md"):
-        p = round_dir / cand
-        if p.exists():
-            corpus_parts.append(p.read_text(encoding="utf-8", errors="replace"))
-    corpus = "\n".join(corpus_parts)
+    extracted = _extract_surviving_corpus(round_dir)
+    corpus = extracted["corpus"]
+    concepts = normalize_ground_truth_concepts(spec)
 
-    matched_nodes = [
-        node for node in spec["ground_truth_nodes"]
-        if re.search(rf"\b{re.escape(str(node))}\b", corpus, re.IGNORECASE)
-    ]
-    min_hits = int(spec.get("min_node_hits", 1))
-    rediscovered = (len(leak_errors) == 0) and (len(matched_nodes) >= min_hits)
+    matched_concepts: list[str] = []
+    matched_aliases: dict[str, list[str]] = {}
+    for entry in concepts:
+        hits = [
+            alias for alias in entry["aliases"]
+            if re.search(rf"\b{re.escape(alias)}\b", corpus, re.IGNORECASE)
+        ]
+        if hits:
+            matched_concepts.append(entry["concept"])
+            matched_aliases[entry["concept"]] = hits
+
+    min_hits = int(spec.get("min_concept_hits", spec.get("min_node_hits", 1)))
+    rediscovered = (
+        (len(leak_errors) == 0)
+        and (not extracted["round_rejected"])
+        and (len(matched_concepts) >= min_hits)
+    )
 
     return {
         "case_id": spec["case_id"],
         "cutoff_date": cutoff,
+        "scoring_source": extracted["scoring_source"],
+        "final_decision": extracted["final_decision"],
+        "round_rejected": extracted["round_rejected"],
+        "surviving_models": extracted["surviving_models"],
         "zero_t0_leaks": len(leak_errors) == 0,
         "t0_leak_errors": leak_errors,
-        "matched_ground_truth_nodes": matched_nodes,
+        "matched_ground_truth_concepts": matched_concepts,
+        "matched_ground_truth_nodes": matched_concepts,
+        "matched_aliases": matched_aliases,
         "required_min_hits": min_hits,
         "rediscovered": rediscovered,
+        "memorization_risk_note": (
+            "Historical T0 cutoffs prior to the active LLM's training cutoff verify temporal leak-prevention "
+            "and workflow mechanics only; true Q1/Q2 zero-knowledge discovery recall requires post-training-cutoff "
+            "or prospective held-out cases."
+        ),
     }
 
 
@@ -136,7 +328,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--round-num", required=True, type=int, help="Target round number (e.g., 99).")
     grp = parser.add_mutually_exclusive_group(required=True)
     grp.add_argument("--prepare", action="store_true", help="Validate and stage cached T0 inputs into artifacts/round_<n>.")
-    grp.add_argument("--grade", action="store_true", help="Check T0 leak freedom and score ground-truth node recall.")
+    grp.add_argument("--grade", action="store_true", help="Check T0 leak freedom and score surviving-model concept recall.")
     args = parser.parse_args(argv)
 
     rep = prepare_case(args.spec, args.round_num) if args.prepare else grade_case(args.spec, args.round_num)

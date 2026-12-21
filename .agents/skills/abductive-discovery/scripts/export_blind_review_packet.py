@@ -40,12 +40,14 @@ STEP1_PROMPT_HEADER = """# EXTERNAL CROSS-MODEL BLINDED REVIEW — STEP 1 (STAGE
 
 STEP2_PROMPT_HEADER = """# EXTERNAL CROSS-MODEL ADVERSARIAL REVIEW — STEP 2 (STAGE 2B: HYPOTHESIS TOURNAMENT & REALITY AUDIT)
 
-> **Instructions for Independent Frontier Reviewer Model:**
+> **Instructions for Independent Frontier Reviewer Model (Non-Negotiable Epistemic Rules):**
 > Now unlock the candidate hypothesis dossier(s) below and compare them head-to-head against your Step 1 simplest non-novel explanation:
-> 1. Draw the concrete causal DAG (`Exposure X -> Mediator M -> Outcome Y`), naming cohort confounders (`C`) and selection colliders (`S`).
-> 2. Run a **6-Point Biological Reality Sanity Audit + 5R Human Genetic Triangulation** (compartment topology, human tissue expression, concentration/affinity scale with units, timescale match, human-vs-mouse orthology, prior-art/toxicity, and human genetic direction-of-effect).
-> 3. Classify every fragile assumption strictly as `Hard Violation` (falsified by physics/genetics/replicated negative data -> prune) vs. `Unmeasured White Space` (never tested yet -> preserve as discovery target).
-> 4. Propose a Minimal Viable Repair for any wounded candidate and issue your survival verdict.
+> 1. **Zero Fabrication & Honest-Gap Rule:** Never invent or recall from memory any PMID, DOI, NCT ID, fold change, p-value, or kinetic constant. Mark unknown items `UNVERIFIED` or `MISSING`.
+> 2. **Concrete Causal DAG:** Draw the concrete cohort DAG (`Exposure X -> Mediator M -> Outcome Y`), naming cohort confounders (`C`) and selection colliders (`S`).
+> 3. **6-Point Biological Reality Sanity Audit + 5R Human Genetic Triangulation:** Verify compartment topology, human tissue expression, concentration/affinity scale with physical units, timescale match, human-vs-mouse orthology, prior-art/toxicity, and human genetic direction-of-effect.
+> 4. **Wildcard White-Space Protection (`Hard Violation` vs. `Unmeasured White Space`):** Classify every fragile assumption strictly as `Hard Violation` (falsified by physics, human genetics, or replicated negative data -> prune) vs. `Unmeasured White Space` (zero prior publications or never tested in the relevant compartment -> **DO NOT PRUNE**; preserve as a high-novelty discovery target).
+> 5. **Absence of Evidence != Evidence of Absence (`PARK` vs. `REJECT`):** Never recommend `REJECT` merely because public datasets are underpowered, confounded, or missing the target compartment—recommend `PARK` (`NOT FALSIFIED — Untested with Available Data`) routed to a decisive wet-lab test instead. Reserve `REJECT` strictly for verified `Hard Violations` or valid falsifications.
+> 6. **Non-Averaged Two-Block Assessment & Minimal Viable Repair:** Evaluate rigor/feasibility separately from mechanistic novelty/upside (never average them into one composite score), propose a Minimal Viable Repair for any wounded candidate, and issue your survival verdict.
 
 ---
 

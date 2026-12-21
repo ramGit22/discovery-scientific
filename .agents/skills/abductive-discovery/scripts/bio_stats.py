@@ -28,12 +28,54 @@ except ImportError:  # pragma: no cover
     sm = None
     HAS_STATSMODELS = False
 
+try:
+    import pandas as pd
+    from pydeseq2.dds import DeseqDataSet
+    from pydeseq2.ds import DeseqStats
+    HAS_PYDESEQ2 = True
+except ImportError:  # pragma: no cover
+    pd = None
+    DeseqDataSet = None
+    DeseqStats = None
+    HAS_PYDESEQ2 = False
+
 
 DEFAULT_EXCLUSIVE_LINEAGES: dict[str, tuple[str, ...]] = {
     "epithelial": ("KRT5", "KRT14", "KRT15", "EPCAM"),
     "immune_lymphoid": ("PTPRC", "CD3D", "CD3E", "TRAC"),
     "stromal_fibroblast": ("COL1A1", "COL1A2", "DCN", "LUM"),
     "endothelial": ("PECAM1", "VWF", "CLDN5"),
+}
+
+TISSUE_LINEAGE_PROFILES: dict[str, dict[str, tuple[str, ...]]] = {
+    "skin_default": DEFAULT_EXCLUSIVE_LINEAGES,
+    "cns_brain": {
+        "neuron": ("SNAP25", "SYT1", "RBFOX3", "SLC17A7"),
+        "astrocyte": ("AQP4", "GFAP", "ALDH1L1", "SLC1A2"),
+        "oligodendrocyte": ("MBP", "MOG", "PLP1", "MOBP"),
+        "microglia": ("CX3CR1", "P2RY12", "C1QA", "CSF1R"),
+        "endothelial": ("PECAM1", "CLDN5", "FLT1"),
+    },
+    "liver_hepatic": {
+        "hepatocyte": ("ALB", "APOA1", "HP", "SERPINA1"),
+        "cholangiocyte": ("KRT19", "KRT7", "SOX9", "EPCAM"),
+        "immune": ("PTPRC", "CD3D", "CD68", "LYZ"),
+        "endothelial": ("PECAM1", "STAB2", "FCN2", "CLDN5"),
+        "stellate_mesenchymal": ("DCN", "COL1A1", "ACTA2", "PDGFRB"),
+    },
+    "pbmc_blood": {
+        "t_cell": ("CD3D", "CD3E", "TRAC", "IL7R"),
+        "b_cell": ("MS4A1", "CD79A", "CD79B", "CD19"),
+        "myeloid_monocyte": ("LYZ", "S100A8", "S100A9", "FCN1", "CD14"),
+        "erythroid": ("HBB", "HBA1", "HBA2"),
+        "platelet": ("PPBP", "PF4"),
+    },
+    "gut_mucosa": {
+        "epithelial": ("EPCAM", "KRT8", "KRT18", "VIL1"),
+        "immune_lymphoid": ("PTPRC", "CD3D", "CD79A", "MS4A1"),
+        "stromal_fibroblast": ("COL1A1", "DCN", "LUM", "PDGFRA"),
+        "endothelial": ("PECAM1", "VWF", "CLDN5"),
+    },
 }
 
 
@@ -70,6 +112,7 @@ def score_filtered_10x_qc(
     mad_threshold: float = 4.0,
     min_lineage_umis: int = 2,
     exclusive_lineages: dict[str, tuple[str, ...]] | None = None,
+    tissue_profile: str | None = None,
 ) -> dict[str, Any]:
     """
     Perform quality control on a filtered `[n_genes, n_cells]` 10x count matrix:
@@ -119,17 +162,27 @@ def score_filtered_10x_qc(
     # Upper-tail MAD outlier detection computed within basic-QC-passing barcodes
     doublet_mad = np.zeros(n_raw, dtype=bool)
     if int(basic_qc.sum()) >= 20 and mad_threshold > 0:
-        for vec in (np.log1p(n_umis[basic_qc]), np.log1p(n_genes[basic_qc])):
-            med = float(np.median(vec))
-            mad = float(np.median(np.abs(vec - med)))
+        log_umis = np.log1p(n_umis)
+        log_genes = np.log1p(n_genes)
+        for full_vec in (log_umis, log_genes):
+            sub_vec = full_vec[basic_qc]
+            med = float(np.median(sub_vec))
+            mad = float(np.median(np.abs(sub_vec - med)))
             sigma_rob = 1.4826 * mad
             if sigma_rob > 1e-6:
                 upper_cut = med + mad_threshold * sigma_rob
-                full_vec = np.log1p(n_umis) if vec is not None and np.allclose(vec, np.log1p(n_umis[basic_qc])) else np.log1p(n_genes)
                 doublet_mad |= basic_qc & (full_vec > upper_cut)
 
     # Cross-lineage mutually exclusive marker co-expression
-    lineages = exclusive_lineages or DEFAULT_EXCLUSIVE_LINEAGES
+    if exclusive_lineages is not None:
+        lineages = exclusive_lineages
+    elif tissue_profile is not None:
+        if tissue_profile not in TISSUE_LINEAGE_PROFILES:
+            valid_profiles = ", ".join(sorted(TISSUE_LINEAGE_PROFILES))
+            raise ValueError(f"Unknown tissue_profile `{tissue_profile}`. Valid profiles: {valid_profiles}.")
+        lineages = TISSUE_LINEAGE_PROFILES[tissue_profile]
+    else:
+        lineages = DEFAULT_EXCLUSIVE_LINEAGES
     active_lineage_count = np.zeros(n_raw, dtype=int)
     for markers in lineages.values():
         row_ids: list[int] = []
@@ -290,6 +343,48 @@ def _fallback_log2cpm_ols(
     }
 
 
+def compute_median_of_ratios_size_factors(
+    counts_donors_by_genes: np.ndarray,
+    min_positive_donors_frac: float = 1.0,
+) -> np.ndarray:
+    """
+    Compute DESeq2-style median-of-ratios size factors on a `[n_donors, n_genes]` raw count matrix
+    to prevent compositional bias from hyper-abundant lineage transcripts (e.g., keratins, albumin).
+    Falls back to total-sum relative library factors if no genes pass the geometric-mean filter.
+    """
+    mat = np.asarray(counts_donors_by_genes, dtype=float)
+    if mat.ndim != 2 or mat.shape[0] == 0:
+        return np.ones(mat.shape[0] if mat.ndim >= 1 else 0, dtype=float)
+
+    n_donors = mat.shape[0]
+    min_pos = max(1, int(math.ceil(min_positive_donors_frac * n_donors)))
+    pos_counts = np.sum(mat > 0, axis=0)
+    eligible = pos_counts >= min_pos
+
+    if not np.any(eligible):
+        eligible = pos_counts >= max(1, int(math.ceil(0.5 * n_donors)))
+
+    if np.any(eligible):
+        sub = mat[:, eligible]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            log_sub = np.where(sub > 0, np.log(sub), np.nan)
+        geo_means = np.exp(np.nanmean(log_sub, axis=0))
+        valid_g = np.isfinite(geo_means) & (geo_means > 0)
+        if np.any(valid_g):
+            ratios = sub[:, valid_g] / geo_means[valid_g]
+            sf = np.empty(n_donors, dtype=float)
+            for i in range(n_donors):
+                row_r = ratios[i]
+                row_r = row_r[np.isfinite(row_r) & (row_r > 0)]
+                sf[i] = float(np.median(row_r)) if len(row_r) > 0 else np.nan
+            if np.all(np.isfinite(sf)) and np.all(sf > 0):
+                sf = sf / float(np.exp(np.mean(np.log(sf))))
+                return sf
+
+    lib = np.maximum(mat.sum(axis=1), 1.0)
+    return lib / float(np.exp(np.mean(np.log(lib))))
+
+
 def fit_pseudobulk_nb_glm(
     y_counts: Sequence[int | float],
     group_binary: Sequence[int],
@@ -297,10 +392,11 @@ def fit_pseudobulk_nb_glm(
     covariates: np.ndarray | None = None,
     min_donors_per_group: int = 3,
     prior_count: float = 0.5,
+    size_factors: Sequence[float] | None = None,
 ) -> dict[str, Any]:
     """
-    Fit a donor-level Negative-Binomial GLM on raw pseudobulk integer counts with log-library-size
-    offset (`log(library_sizes)`):
+    Fit a donor-level Negative-Binomial GLM on raw pseudobulk integer counts with log-exposure
+    offset (`log(size_factors)` if supplied, otherwise `log(library_sizes)`):
       1. Estimates overdispersion `alpha` (`Var(Y) = mu + alpha * mu^2`) via method-of-moments
          from a preliminary Poisson offset GLM.
       2. Fits Negative-Binomial GLM (`statsmodels` when available) with residual-df t-distribution
@@ -311,11 +407,18 @@ def fit_pseudobulk_nb_glm(
     y = np.asarray(y_counts, dtype=float)
     g = np.asarray(group_binary, dtype=int)
     lib = np.maximum(np.asarray(library_sizes, dtype=float), 1.0)
+    if size_factors is not None:
+        sf_arr = np.maximum(np.asarray(size_factors, dtype=float), 1e-8)
+        eff_lib = sf_arr * float(np.median(lib))
+        method_tag = "nb_glm_mor_offset_t"
+    else:
+        eff_lib = lib
+        method_tag = "nb_glm_offset_t"
 
     n1 = int(np.sum(g == 1))
     n0 = int(np.sum(g == 0))
     if n1 < min_donors_per_group or n0 < min_donors_per_group or not HAS_STATSMODELS:
-        return _fallback_log2cpm_ols(y, g, lib, covariates=covariates)
+        return _fallback_log2cpm_ols(y, g, eff_lib, covariates=covariates)
 
     if np.sum(y > 0) < 2 or np.all(y == 0):
         return {
@@ -332,7 +435,7 @@ def fit_pseudobulk_nb_glm(
     # Add small library-proportional prior count only if one group is completely zero (prevents infinite log2FC)
     y_work = y.copy()
     if np.sum(y[g == 1]) == 0 or np.sum(y[g == 0]) == 0:
-        lib_scale = lib / float(np.median(lib))
+        lib_scale = eff_lib / float(np.median(eff_lib))
         y_work = y_work + prior_count * lib_scale
 
     cols = [np.ones(len(g), dtype=float), g.astype(float)]
@@ -347,9 +450,9 @@ def fit_pseudobulk_nb_glm(
     X = np.column_stack(cols)
     df_resid = len(y_work) - X.shape[1]
     if df_resid < 2:
-        return _fallback_log2cpm_ols(y, g, lib, covariates=covariates)
+        return _fallback_log2cpm_ols(y, g, eff_lib, covariates=covariates)
 
-    offset = np.log(lib)
+    offset = np.log(eff_lib)
     try:
         pois_res = sm.GLM(y_work, X, family=sm.families.Poisson(), offset=offset).fit(maxiter=100, disp=0)
         mu = np.maximum(pois_res.mu, 1e-8)
@@ -368,7 +471,7 @@ def fit_pseudobulk_nb_glm(
         beta_ln = float(nb_res.params[1])
         se_ln = float(nb_res.bse[1])
         if not (math.isfinite(beta_ln) and math.isfinite(se_ln) and se_ln > 0 and abs(beta_ln) < 25.0):
-            return _fallback_log2cpm_ols(y, g, lib, covariates=covariates)
+            return _fallback_log2cpm_ols(y, g, eff_lib, covariates=covariates)
 
         ln2 = math.log(2.0)
         log2_fc = beta_ln / ln2
@@ -377,7 +480,7 @@ def fit_pseudobulk_nb_glm(
         # Use residual-df Student-t reference rather than asymptotic normal z to protect small donor n
         pval = float(2.0 * stats.t.sf(abs(stat_val), df=df_resid))
         return {
-            "method": "nb_glm_offset_t",
+            "method": method_tag,
             "log2FC": round(log2_fc, 6),
             "se_log2FC": round(se_log2, 6),
             "stat": round(stat_val, 6),
@@ -388,7 +491,150 @@ def fit_pseudobulk_nb_glm(
             "n_ctrl": n0,
         }
     except Exception:
-        return _fallback_log2cpm_ols(y, g, lib, covariates=covariates)
+        return _fallback_log2cpm_ols(y, g, eff_lib, covariates=covariates)
+
+
+def fit_pseudobulk_matrix_de(
+    counts_donors_by_genes: np.ndarray,
+    gene_symbols: Sequence[str],
+    group_binary: Sequence[int],
+    backend: str = "nb_glm_mor",
+    covariates: np.ndarray | None = None,
+    min_donors_per_group: int = 3,
+    min_genes_for_pydeseq2: int = 100,
+    min_total_counts: int = 10,
+) -> dict[str, Any]:
+    """
+    Opt-in matrix-level donor pseudobulk differential expression supporting:
+      - `backend="nb_glm_mor"`: Median-of-ratios size factors + donor-level NB-GLM with residual-df t-calibration.
+      - `backend="nb_glm"`: Legacy total-library-size offset NB-GLM.
+      - `backend="pydeseq2"`: Empirical-Bayes dispersion shrinkage via `PyDESeq2` when installed and
+        the matrix is sufficiently genome-wide (`n_genes >= min_genes_for_pydeseq2`, `n_case/n_ctrl >= min_donors_per_group`),
+        automatically falling back to `nb_glm_mor` with an explicit provenance note if unavailable or underdetermined.
+    """
+    mat = np.asarray(counts_donors_by_genes, dtype=np.int64)
+    if mat.ndim != 2:
+        raise ValueError("`counts_donors_by_genes` must be a 2D [n_donors, n_genes] matrix.")
+    symbols = [str(s).strip() for s in gene_symbols]
+    if mat.shape[1] != len(symbols):
+        raise ValueError(f"Gene count ({mat.shape[1]}) does not match gene_symbols length ({len(symbols)}).")
+
+    g = np.asarray(group_binary, dtype=int)
+    if mat.shape[0] != len(g):
+        raise ValueError(f"Donor count ({mat.shape[0]}) does not match group_binary length ({len(g)}).")
+
+    n_case = int(np.sum(g == 1))
+    n_ctrl = int(np.sum(g == 0))
+    lib_sizes = np.maximum(mat.sum(axis=1), 1)
+    size_factors = compute_median_of_ratios_size_factors(mat)
+
+    req_backend = str(backend).strip().lower()
+    if req_backend not in ("nb_glm", "nb_glm_mor", "pydeseq2"):
+        raise ValueError(f"Unsupported backend `{backend}`. Use 'nb_glm', 'nb_glm_mor', or 'pydeseq2'.")
+
+    fallback_reason: str | None = None
+    if req_backend == "pydeseq2":
+        keep_cols = np.sum(mat, axis=0) >= min_total_counts
+        n_expressed = int(np.sum(keep_cols))
+        if not HAS_PYDESEQ2:
+            fallback_reason = "pydeseq2 not installed; fell back to nb_glm_mor"
+        elif n_case < min_donors_per_group or n_ctrl < min_donors_per_group:
+            fallback_reason = f"underpowered donor count (n_case={n_case}, n_ctrl={n_ctrl}); fell back to nb_glm_mor"
+        elif n_expressed < min_genes_for_pydeseq2:
+            fallback_reason = (
+                f"expressed gene count ({n_expressed}) < min_genes_for_pydeseq2 ({min_genes_for_pydeseq2}); "
+                "PyDESeq2 requires genome-wide counts for dispersion trend fitting; fell back to nb_glm_mor"
+            )
+        else:
+            try:
+                kept_syms = [symbols[j] for j in range(len(symbols)) if keep_cols[j]]
+                counts_df = pd.DataFrame(
+                    mat[:, keep_cols],
+                    index=[f"D{i}" for i in range(mat.shape[0])],
+                    columns=kept_syms,
+                )
+                meta_dict: dict[str, Any] = {"condition": ["case" if int(x) == 1 else "ctrl" for x in g]}
+                design_factors = ["condition"]
+                if covariates is not None and np.asarray(covariates).size > 0:
+                    cov = np.atleast_2d(np.asarray(covariates, dtype=float))
+                    if cov.shape[0] != len(g):
+                        cov = cov.T
+                    for j in range(cov.shape[1]):
+                        cname = f"cov_{j}"
+                        meta_dict[cname] = cov[:, j]
+                        design_factors.append(cname)
+                meta_df = pd.DataFrame(meta_dict, index=counts_df.index)
+                dds = DeseqDataSet(counts=counts_df, metadata=meta_df, design_factors=design_factors, quiet=True)
+                dds.deseq2()
+                stat_res = DeseqStats(dds, contrast=["condition", "case", "ctrl"], quiet=True)
+                stat_res.summary()
+                res_df = stat_res.results_df
+
+                rows: dict[str, dict[str, Any]] = {}
+                for sym in symbols:
+                    if sym in res_df.index:
+                        r = res_df.loc[sym]
+                        rows[sym] = {
+                            "method": "pydeseq2_eb_nb",
+                            "log2FC": float(r["log2FoldChange"]) if pd.notna(r["log2FoldChange"]) else float("nan"),
+                            "se_log2FC": float(r["lfcSE"]) if pd.notna(r["lfcSE"]) else float("nan"),
+                            "stat": float(r["stat"]) if pd.notna(r["stat"]) else float("nan"),
+                            "pvalue": float(r["pvalue"]) if pd.notna(r["pvalue"]) else float("nan"),
+                            "padj": float(r["padj"]) if pd.notna(r["padj"]) else float("nan"),
+                            "n_case": n_case,
+                            "n_ctrl": n_ctrl,
+                        }
+                    else:
+                        rows[sym] = {
+                            "method": "pydeseq2_low_count_filtered",
+                            "log2FC": 0.0,
+                            "se_log2FC": float("nan"),
+                            "stat": 0.0,
+                            "pvalue": float("nan"),
+                            "padj": float("nan"),
+                            "n_case": n_case,
+                            "n_ctrl": n_ctrl,
+                        }
+                return {
+                    "requested_backend": req_backend,
+                    "backend_used": "pydeseq2",
+                    "fallback_reason": None,
+                    "size_factors": [round(float(x), 6) for x in size_factors],
+                    "results": rows,
+                }
+            except Exception as exc:
+                fallback_reason = f"pydeseq2 fit error ({exc}); fell back to nb_glm_mor"
+
+    use_sf = size_factors if req_backend in ("nb_glm_mor", "pydeseq2") else None
+    backend_used = "nb_glm_mor" if use_sf is not None else "nb_glm"
+    raw_rows: list[tuple[str, dict[str, Any]]] = []
+    pvals: list[float] = []
+    for j, sym in enumerate(symbols):
+        fit = fit_pseudobulk_nb_glm(
+            mat[:, j],
+            g,
+            lib_sizes,
+            covariates=covariates,
+            min_donors_per_group=min_donors_per_group,
+            size_factors=use_sf,
+        )
+        raw_rows.append((sym, fit))
+        pvals.append(float(fit["pvalue"]))
+
+    padj = benjamini_hochberg(pvals)
+    results: dict[str, dict[str, Any]] = {}
+    for (sym, fit), adj_p in zip(raw_rows, padj):
+        rec = dict(fit)
+        rec["padj"] = adj_p
+        results[sym] = rec
+
+    return {
+        "requested_backend": req_backend,
+        "backend_used": backend_used,
+        "fallback_reason": fallback_reason,
+        "size_factors": [round(float(x), 6) for x in size_factors],
+        "results": results,
+    }
 
 
 def run_specificity_calibration(

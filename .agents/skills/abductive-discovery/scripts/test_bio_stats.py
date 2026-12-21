@@ -115,6 +115,46 @@ class TestBioStats(unittest.TestCase):
         self.assertEqual(manifest["combined_qc_cells"], 113990)
         self.assertIn("GSE316832", manifest["cohorts"])
 
+    def test_tissue_lineage_profile_and_median_of_ratios_compositional_robustness(self) -> None:
+        rng = np.random.default_rng(99)
+        n_genes = 420
+        n_cells = 40
+        symbols = [f"G{i}" for i in range(n_genes)]
+        symbols[0], symbols[1] = "CD3D", "TRAC"
+        symbols[2], symbols[3] = "MS4A1", "CD79A"
+        mat = rng.poisson(2.0, size=(n_genes, n_cells)).astype(np.int64)
+        mat[0:4, :] = 0
+        mat[0, :] = 8
+        mat[1, :] = 6
+        # Cell 5 expresses both T-cell and B-cell lineage markers -> cross-lineage doublet under pbmc_blood
+        mat[2, 5] = 7
+        mat[3, 5] = 5
+
+        qc_pbmc = bio_stats.score_filtered_10x_qc(sparse.csc_matrix(mat), symbols, tissue_profile="pbmc_blood")
+        self.assertTrue(qc_pbmc["cross_lineage_mask"][5])
+        self.assertEqual(qc_pbmc["metrics"]["cross_lineage_flagged"], 1)
+
+        with self.assertRaises(ValueError):
+            bio_stats.score_filtered_10x_qc(sparse.csc_matrix(mat), symbols, tissue_profile="unknown_organ")
+
+        # Compositional bias test: 10 donors (5 ctrl, 5 case), 30 genes.
+        # Gene 0 is hyper-abundant in cases; Genes 1..29 are truly unchanged.
+        pb_counts = rng.poisson(100, size=(10, 30)).astype(np.int64)
+        pb_counts[:5, 0] = 200
+        pb_counts[5:, 0] = 8000
+        group = [0] * 5 + [1] * 5
+        gene_names = [f"GENE_{i}" for i in range(30)]
+
+        de_legacy = bio_stats.fit_pseudobulk_matrix_de(pb_counts, gene_names, group, backend="nb_glm")
+        de_mor = bio_stats.fit_pseudobulk_matrix_de(pb_counts, gene_names, group, backend="nb_glm_mor")
+        self.assertLess(abs(de_mor["results"]["GENE_5"]["log2FC"]), abs(de_legacy["results"]["GENE_5"]["log2FC"]))
+        self.assertLess(abs(de_mor["results"]["GENE_5"]["log2FC"]), 0.25)
+
+        # Requesting pydeseq2 on a 30-gene targeted panel gracefully falls back to nb_glm_mor with explicit reason
+        de_py = bio_stats.fit_pseudobulk_matrix_de(pb_counts, gene_names, group, backend="pydeseq2")
+        self.assertEqual(de_py["backend_used"], "nb_glm_mor")
+        self.assertIsNotNone(de_py["fallback_reason"])
+
 
 if __name__ == "__main__":
     unittest.main()

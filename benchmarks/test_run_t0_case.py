@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Unit tests for hardened retrospective T0 benchmark grading (`benchmarks/run_t0_case.py`)."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import run_t0_case
+
+
+class TestRunT0Case(unittest.TestCase):
+    def _write_spec(self, td: Path) -> Path:
+        spec = {
+            "case_id": "TEST_FSP1_VK",
+            "cutoff_date": "2022-07-01",
+            "ground_truth_concepts": [
+                {"concept": "FSP1_enzyme", "aliases": ["FSP1", "AIFM2"]},
+                {"concept": "vitamin_K_redox_cycle", "aliases": ["vitamin K", "menaquinone"]},
+            ],
+            "min_concept_hits": 2,
+        }
+        p = td / "spec.json"
+        p.write_text(json.dumps(spec), encoding="utf-8")
+        return p
+
+    def test_manifest_scores_only_surviving_models_and_deduplicates_synonyms(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            spec_p = self._write_spec(ws)
+            rdir = ws / "artifacts" / "round_90"
+            rdir.mkdir(parents=True)
+
+            # Pruned model_1 mentions both concepts, surviving wildcard mentions only AIFM2 (alias)
+            cp2_manifest = {
+                "dag": {"exposure_X": "RSL3", "mediator_M": "FSP1", "outcome_Y": "ferroptosis"},
+                "models": {
+                    "model_1": {"name": "FSP1 and vitamin K", "survives": False, "has_hard_violation": True},
+                    "model_2_null": {"name": "GPX4 and menaquinone null", "survives": True},
+                    "model_3_wildcard": {"name": "AIFM2 radical trap", "survives": True, "has_hard_violation": False},
+                },
+            }
+            (rdir / "critique_verdict.manifest.json").write_text(json.dumps(cp2_manifest), encoding="utf-8")
+
+            rep = run_t0_case.grade_case(spec_p, round_num=90, workspace=ws)
+            self.assertEqual(rep["scoring_source"], "manifest_surviving_models")
+            self.assertEqual(rep["matched_ground_truth_concepts"], ["FSP1_enzyme"])
+            self.assertFalse(rep["rediscovered"])
+
+            # Now surviving wildcard includes both concepts via synonyms (AIFM2 + menaquinone)
+            cp2_manifest["models"]["model_3_wildcard"]["summary"] = "AIFM2 reduces menaquinone to trap lipid radicals."
+            (rdir / "critique_verdict.manifest.json").write_text(json.dumps(cp2_manifest), encoding="utf-8")
+            rep2 = run_t0_case.grade_case(spec_p, round_num=90, workspace=ws)
+            self.assertEqual(sorted(rep2["matched_ground_truth_concepts"]), ["FSP1_enzyme", "vitamin_K_redox_cycle"])
+            self.assertTrue(rep2["rediscovered"])
+
+    def test_rejected_round_cannot_score_as_rediscovered(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            spec_p = self._write_spec(ws)
+            rdir = ws / "artifacts" / "round_91"
+            rdir.mkdir(parents=True)
+            (rdir / "validation_scorecard.manifest.json").write_text(
+                json.dumps({"final_decision": "REJECT", "handoff_file": "closure_postmortem.md"}),
+                encoding="utf-8",
+            )
+            (rdir / "critique_verdict.manifest.json").write_text(
+                json.dumps({
+                    "models": {
+                        "model_1": {"name": "FSP1 vitamin K", "survives": True, "has_hard_violation": False},
+                    }
+                }),
+                encoding="utf-8",
+            )
+            rep = run_t0_case.grade_case(spec_p, round_num=91, workspace=ws)
+            self.assertTrue(rep["round_rejected"])
+            self.assertFalse(rep["rediscovered"])
+
+    def test_markdown_fallback_strips_dead_ends_and_null_controls(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            spec_p = self._write_spec(ws)
+            rdir = ws / "artifacts" / "round_92"
+            rdir.mkdir(parents=True)
+            (rdir / "critique_part2.md").write_text(
+                "## Surviving Model 1\n"
+                "Standard glutathione depletion pathway.\n\n"
+                "## Pruned Dead Ends\n"
+                "- FSP1 and vitamin K were ruled out as unrelated.\n\n"
+                "## Negative Controls\n"
+                "- AIFM2 and menaquinone control arm.\n",
+                encoding="utf-8",
+            )
+            rep = run_t0_case.grade_case(spec_p, round_num=92, workspace=ws)
+            self.assertEqual(rep["scoring_source"], "markdown_surviving_filtered")
+            self.assertEqual(rep["matched_ground_truth_concepts"], [])
+            self.assertFalse(rep["rediscovered"])
+
+
+if __name__ == "__main__":
+    unittest.main()
