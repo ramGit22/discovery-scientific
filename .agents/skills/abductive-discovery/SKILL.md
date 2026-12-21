@@ -31,19 +31,22 @@ Always default to `model="inherit"` (or omit `model`) in `invoke_subagent` and `
 
 ## End-to-End Execution Procedure
 
+> **Study Namespacing:** Every project lives under `studies/<study>/` (e.g., `studies/psoriasis_relapse/`), with its own `artifacts/round_<n>/`, `artifacts/discovery_ledger.md`, `data/papers/`, and `data/test_1/`. Always pass `"study": "<study>"` to `run_discovery_round.py` (omitting `study` falls back to legacy root `artifacts/`).
+
 ### Stage 0 — Bottleneck Scouting & Human Wait Gate #1
-1. Invoke `bottleneck-scout` with the user's broad bioscience topic (and optional `cutoff_date` `T0` if running a Retrospective Benchmark).
-2. `bottleneck-scout` mines terminated/null Phase 2–3 trials (`clinical-trials-database`), human-genetics-vs-drug-failure gaps (`opentargets-database`, `chembl-database`), and primary literature, optionally pre-downloading 2–3 OA full-text PDFs into `data/papers/`.
+1. Invoke `bottleneck-scout` with the target study slug (`studies/<study>/`), the user's broad bioscience topic (and optional `cutoff_date` `T0` if running a Retrospective Benchmark).
+2. `bottleneck-scout` mines terminated/null Phase 2–3 trials (`clinical-trials-database`), human-genetics-vs-drug-failure gaps (`opentargets-database`, `chembl-database`), and primary literature, optionally pre-downloading 2–3 OA full-text PDFs into `studies/<study>/data/papers/`.
 3. **HUMAN WAIT GATE #1**: Present Options 1–4 and the Starter Kit to the user. Wait for their chosen option (or custom mix).
-4. Resume the same `bottleneck-scout` subagent via `send_message` to write `artifacts/round_<n>/target_problem.md` (applying the Anti-Anchoring Custom-Mix Rule) and pass:
+4. Resume the same `bottleneck-scout` subagent via `send_message` to write `studies/<study>/artifacts/round_<n>/target_problem.md` (applying the Anti-Anchoring Custom-Mix Rule) and pass:
    ```powershell
-   python .agents/skills/abductive-discovery/scripts/check_artifact.py --stage target_problem --file artifacts/round_1/target_problem.md --round-dir artifacts/round_1
+   python .agents/skills/abductive-discovery/scripts/check_artifact.py --stage target_problem --file studies/<study>/artifacts/round_1/target_problem.md --round-dir studies/<study>/artifacts/round_1
    ```
 
 ### Stages 1–3A — Autonomous Blinded Core via `run_workflow` (`pre_audit`)
 Launch [run_discovery_round.py](./scripts/run_discovery_round.py) using `run_workflow` with `ScriptPath` pointing to its absolute path and `Args`:
 ```json
 {
+  "study": "<study>",
   "round_num": 1,
   "mode": "pre_audit",
   "dual_seed": true,
@@ -71,6 +74,7 @@ What `run_discovery_round.py` executes automatically (with **Checkpointed Resuma
 Run [run_discovery_round.py](./scripts/run_discovery_round.py) with:
 ```json
 {
+  "study": "<study>",
   "round_num": 1,
   "mode": "post_audit",
   "cutoff_date": null,
@@ -126,8 +130,8 @@ Whenever `check_artifact.py` fails (exit code `1`), pass its JSON error list and
 ## Optional Cross-Model Sanity Check (High-Stakes Wet-Lab Candidates)
 To eliminate single-model blind spots without paying for multiple external API keys:
 1. **Inside Antigravity (`run_discovery_round.py` `Args`)**: You can optionally pass `"generator_model"` and `"critic_model"` to route Engine 1 and Engine 2 to distinct models (recorded in `round_execution_manifest.json`), while defaulting to `"inherit"`.
-2. **Zero-API External Blind-Review Export**: Run [export_blind_review_packet.py](./scripts/export_blind_review_packet.py) to bundle two verified, leak-checked review files into `tmp/round_<n>/cross_model_review/`:
+2. **Zero-API External Blind-Review Export**: Run [export_blind_review_packet.py](./scripts/export_blind_review_packet.py) to bundle two verified, leak-checked review files into `tmp/<study>/round_<n>/cross_model_review/`:
    ```powershell
-   python .agents/skills/abductive-discovery/scripts/export_blind_review_packet.py --round-dir artifacts/round_2
+   python .agents/skills/abductive-discovery/scripts/export_blind_review_packet.py --round-dir studies/<study>/artifacts/round_<n>
    ```
    First paste `step1_blinded_evidence_only.md` (strictly blinded Stage 2A check) into an independent frontier model's web UI, then paste `step2_adversarial_tournament.md` and compare against `critique_part1.md` and `critique_part2.md`.

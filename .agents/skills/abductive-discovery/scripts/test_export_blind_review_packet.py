@@ -13,7 +13,7 @@ import export_blind_review_packet
 
 class TestCrossModelExportAndScratch(unittest.TestCase):
     def test_export_packets_on_round2_and_blocks_blinding_leak(self) -> None:
-        r2_dir = Path(__file__).resolve().parents[4] / "artifacts" / "round_2"
+        r2_dir = Path(__file__).resolve().parents[4] / "studies" / "alopecia_areata" / "artifacts" / "round_2"
         if r2_dir.exists():
             with tempfile.TemporaryDirectory() as td:
                 rep = export_blind_review_packet.export_packets(r2_dir, out_dir=Path(td))
@@ -43,6 +43,7 @@ class TestCrossModelExportAndScratch(unittest.TestCase):
             ws = Path(td)
             (ws / "artifacts").mkdir()
             (ws / "data").mkdir()
+            (ws / "studies").mkdir()
             (ws / "tmp_legacy1").mkdir()
             (ws / "tmp_legacy1" / "note.json").write_text("{}", encoding="utf-8")
 
@@ -55,6 +56,7 @@ class TestCrossModelExportAndScratch(unittest.TestCase):
             self.assertFalse((ws / "tmp_legacy1").exists())
             self.assertTrue((ws / "tmp" / "archive" / "tmp_legacy1" / "note.json").exists())
             self.assertTrue((ws / "artifacts").exists())
+            self.assertTrue((ws / "studies").exists())
 
 
 if __name__ == "__main__":

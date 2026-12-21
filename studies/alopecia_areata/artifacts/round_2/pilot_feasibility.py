@@ -10,7 +10,7 @@ Computes:
 3. Mutually exclusive, collectively exhaustive 3-state (GO / INDETERMINATE / KILL) partition check
    across all 3 Stage 1 readout branches with zero dead zones and zero logical contradictions.
 
-Outputs: artifacts/round_2/pilot_feasibility.json
+Outputs: <round_dir>/pilot_feasibility.json
 """
 
 from __future__ import annotations
@@ -199,7 +199,7 @@ def main() -> None:
         "tissue_budget": tissue_budget,
         "decision_partition": decision_partition,
     }
-    out_path = Path("artifacts/round_2/pilot_feasibility.json")
+    out_path = Path(__file__).resolve().parent / "pilot_feasibility.json"
     out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(f"Wrote {out_path} | feasible={tissue_budget['feasible']} | dead_zones={decision_partition['dead_zones']}")
     print("Stage 1 MDEs (80% power, alpha_nom / alpha_bonf_m3):")

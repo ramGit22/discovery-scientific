@@ -115,7 +115,7 @@ class TestRenderExternalDoc(unittest.TestCase):
         self.assertIn("[Abstract Only]</li>", out)
 
     def test_real_round2_data_compatibility(self) -> None:
-        r2 = Path(__file__).resolve().parents[4] / "artifacts" / "round_2"
+        r2 = Path(__file__).resolve().parents[4] / "studies" / "alopecia_areata" / "artifacts" / "round_2"
         if not (r2 / "citations.json").exists():
             self.skipTest("Round 2 fixtures not present")
         tpl = "{{QC:GSE316832.total_qc_cells}} / {{QC:GSE212447.total_qc_cells}} / {{QC:COMBINED.total_qc_cells}} | {{FEAS:power_mde.stage1_beard_LS_vs_HC_n12_per_group.mde_sd_alpha_bonf_m3}}"

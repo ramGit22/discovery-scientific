@@ -67,8 +67,12 @@ def export_packets(round_dir: Path, out_dir: Path | None = None) -> dict:
         raise ValueError(f"`artifact_1.md` failed blinding/integrity gate ({codes}); refusing to export tainted packet.")
 
     if out_dir is None:
-        workspace = round_dir.parents[1]
-        out_dir = workspace / "tmp" / round_dir.name / "cross_model_review"
+        study_or_ws = round_dir.parents[1]
+        if study_or_ws.parent.name == "studies":
+            repo_root = study_or_ws.parent.parent
+            out_dir = repo_root / "tmp" / study_or_ws.name / round_dir.name / "cross_model_review"
+        else:
+            out_dir = study_or_ws / "tmp" / round_dir.name / "cross_model_review"
     out_dir = out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -100,8 +104,8 @@ def export_packets(round_dir: Path, out_dir: Path | None = None) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Export blinded cross-model review packets for external sanity checks.")
-    parser.add_argument("--round-dir", required=True, type=Path, help="Path to round directory (e.g., artifacts/round_2).")
-    parser.add_argument("--out-dir", type=Path, default=None, help="Output directory (defaults to tmp/round_<n>/cross_model_review).")
+    parser.add_argument("--round-dir", required=True, type=Path, help="Path to round directory (e.g., studies/<study>/artifacts/round_2 or artifacts/round_2).")
+    parser.add_argument("--out-dir", type=Path, default=None, help="Output directory (defaults to tmp/<study>/round_<n>/cross_model_review or tmp/round_<n>/cross_model_review).")
     parser.add_argument("--json", action="store_true", help="Output JSON report.")
     args = parser.parse_args(argv)
 

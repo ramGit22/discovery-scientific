@@ -213,11 +213,17 @@ def _extract_surviving_corpus(round_dir: Path) -> dict[str, Any]:
     }
 
 
-def prepare_case(spec_path: Path, round_num: int, workspace: Path = WORKSPACE) -> dict[str, Any]:
+def _resolve_round_dir(workspace: Path, round_num: int, study: str | None = None) -> Path:
+    if study and study.strip():
+        return workspace / "studies" / study.strip() / "artifacts" / f"round_{round_num}"
+    return workspace / "artifacts" / f"round_{round_num}"
+
+
+def prepare_case(spec_path: Path, round_num: int, workspace: Path = WORKSPACE, study: str | None = None) -> dict[str, Any]:
     spec = load_spec(spec_path)
     cutoff = str(spec["cutoff_date"])
     base_dir = spec_path.resolve().parent
-    round_dir = workspace / "artifacts" / f"round_{round_num}"
+    round_dir = _resolve_round_dir(workspace, round_num, study=study)
     round_dir.mkdir(parents=True, exist_ok=True)
 
     staged = []
@@ -244,6 +250,7 @@ def prepare_case(spec_path: Path, round_num: int, workspace: Path = WORKSPACE) -
         "round_dir": str(round_dir),
         "staged_files": staged,
         "workflow_args_hint": {
+            "study": study,
             "round_num": round_num,
             "mode": "pre_audit",
             "dual_seed": True,
@@ -253,10 +260,10 @@ def prepare_case(spec_path: Path, round_num: int, workspace: Path = WORKSPACE) -
     }
 
 
-def grade_case(spec_path: Path, round_num: int, workspace: Path = WORKSPACE) -> dict[str, Any]:
+def grade_case(spec_path: Path, round_num: int, workspace: Path = WORKSPACE, study: str | None = None) -> dict[str, Any]:
     spec = load_spec(spec_path)
     cutoff = str(spec["cutoff_date"])
-    round_dir = workspace / "artifacts" / f"round_{round_num}"
+    round_dir = _resolve_round_dir(workspace, round_num, study=study)
     if not round_dir.exists():
         raise FileNotFoundError(f"Round directory `{round_dir}` does not exist.")
 
@@ -326,12 +333,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Prepare or grade a low-token retrospective T0 discovery case.")
     parser.add_argument("--spec", required=True, type=Path, help="Path to case_spec.json.")
     parser.add_argument("--round-num", required=True, type=int, help="Target round number (e.g., 99).")
+    parser.add_argument("--study", type=str, default=None, help="Optional study slug under studies/<study>/ (defaults to legacy artifacts/).")
     grp = parser.add_mutually_exclusive_group(required=True)
-    grp.add_argument("--prepare", action="store_true", help="Validate and stage cached T0 inputs into artifacts/round_<n>.")
+    grp.add_argument("--prepare", action="store_true", help="Validate and stage cached T0 inputs into round directory.")
     grp.add_argument("--grade", action="store_true", help="Check T0 leak freedom and score surviving-model concept recall.")
     args = parser.parse_args(argv)
 
-    rep = prepare_case(args.spec, args.round_num) if args.prepare else grade_case(args.spec, args.round_num)
+    rep = prepare_case(args.spec, args.round_num, study=args.study) if args.prepare else grade_case(args.spec, args.round_num, study=args.study)
     print(json.dumps(rep, indent=2))
     return 0
 

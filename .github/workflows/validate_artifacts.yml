@@ -43,6 +43,8 @@ jobs:
 
           validator = Path(".agents/skills/abductive-discovery/scripts/check_artifact.py")
           failed = False
+          checked_props = 0
+          checked_audits = 0
 
           def find_round_dir(path: Path) -> Path:
               for parent in path.parents:
@@ -50,30 +52,39 @@ jobs:
                       return parent
               return path.parent
 
-          for prop in sorted(Path("artifacts").rglob("*proposal*.md")):
-              if prop.name.endswith("_sdvas_audit.md"):
-                  continue
-              res = subprocess.run([
-                  sys.executable, str(validator),
-                  "--stage", "external_proposal",
-                  "--file", str(prop),
-                  "--round-dir", str(find_round_dir(prop)),
-                  "--skip-local-file-check",
-              ])
-              if res.returncode != 0:
-                  failed = True
+          artifact_roots = []
+          if Path("artifacts").exists():
+              artifact_roots.append(Path("artifacts"))
+          if Path("studies").exists():
+              artifact_roots.extend(sorted(Path("studies").glob("*/artifacts")))
 
-          for audit in sorted(Path("artifacts").rglob("*_sdvas_audit.md")):
-              res = subprocess.run([
-                  sys.executable, str(validator),
-                  "--stage", "sdvas_audit",
-                  "--file", str(audit),
-                  "--round-dir", str(find_round_dir(audit)),
-              ])
-              if res.returncode != 0:
-                  failed = True
+          for root in artifact_roots:
+              for prop in sorted(root.rglob("*proposal*.md")):
+                  if prop.name.endswith("_sdvas_audit.md"):
+                      continue
+                  checked_props += 1
+                  res = subprocess.run([
+                      sys.executable, str(validator),
+                      "--stage", "external_proposal",
+                      "--file", str(prop),
+                      "--round-dir", str(find_round_dir(prop)),
+                      "--skip-local-file-check",
+                  ])
+                  if res.returncode != 0:
+                      failed = True
+
+              for audit in sorted(root.rglob("*_sdvas_audit.md")):
+                  checked_audits += 1
+                  res = subprocess.run([
+                      sys.executable, str(validator),
+                      "--stage", "sdvas_audit",
+                      "--file", str(audit),
+                      "--round-dir", str(find_round_dir(audit)),
+                  ])
+                  if res.returncode != 0:
+                      failed = True
 
           if failed:
               sys.exit(1)
-          print("[PASS] All external proposal and SDVAS audit gates passed.")
+          print(f"[PASS] All external proposal ({checked_props}) and SDVAS audit ({checked_audits}) gates passed.")
           EOF

@@ -3,7 +3,7 @@
 Safe Scratch Directory Manager for Abductive Discovery Critic.
 
 Consolidates legacy root `tmp_*` directories into `tmp/archive/` (or removes empty scratch folders)
-while strictly protecting `artifacts/`, `data/`, `.agents/`, `docs/`, `benchmarks/`, and `.git/`.
+while strictly protecting `studies/`, `artifacts/`, `data/`, `.agents/`, `docs/`, `benchmarks/`, and `.git/`.
 
 Dry-run by default; pass `--apply` to execute filesystem changes.
 
@@ -33,6 +33,7 @@ PROTECTED_TOP_LEVEL = frozenset(
         "benchmarks",
         "data",
         "docs",
+        "studies",
     }
 )
 

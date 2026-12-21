@@ -5,6 +5,7 @@ Abductive Discovery Critic v1.7 (SOTA Discovery Edition).
 Invoke via Antigravity's `run_workflow` tool:
   ScriptPath: <workspace>/.agents/skills/abductive-discovery/scripts/run_discovery_round.py
   Args: {
+    "study": "psoriasis_relapse", # Study slug under studies/<study>/ (null/empty falls back to legacy root artifacts/)
     "round_num": 1,
     "mode": "pre_audit",       # "pre_audit" (stops at Wait Gate #2) or "post_audit" (stops at Wait Gate #3)
     "dual_seed": true,         # True for Round 1 (Seed A + Seed B), False for Round 2 targeted mutation
@@ -19,12 +20,18 @@ Invoke via Antigravity's `run_workflow` tool:
 """
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 WORKSPACE = Path(WORKSPACES[0]) if WORKSPACES else Path.cwd()
 VALIDATOR = WORKSPACE / ".agents" / "skills" / "abductive-discovery" / "scripts" / "check_artifact.py"
+
+_RAW_STUDY = args.get("study")
+STUDY = str(_RAW_STUDY).strip() if _RAW_STUDY is not None and str(_RAW_STUDY).strip() else None
+if STUDY and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", STUDY):
+    raise ValueError(f"Invalid study slug `{STUDY}`. Use letters, digits, underscores, or hyphens only.")
 
 ROUND_NUM = int(args.get("round_num", 1))
 MODE = str(args.get("mode", "pre_audit")).strip().lower()
@@ -39,8 +46,18 @@ VALIDATOR_MODEL = str(args.get("validator_model") or DEEP_MODEL).strip() or DEEP
 CUTOFF_DATE = args.get("cutoff_date")
 MAX_RETRIES = int(args.get("max_retries", 2))
 
-ROUND_DIR = WORKSPACE / "artifacts" / f"round_{ROUND_NUM}"
+STUDY_ROOT = (WORKSPACE / "studies" / STUDY) if STUDY else WORKSPACE
+ARTIFACTS_DIR = STUDY_ROOT / "artifacts"
+LEDGER_PATH = ARTIFACTS_DIR / "discovery_ledger.md"
+PAPERS_DIR = STUDY_ROOT / "data" / "papers"
+TEST1_DIR = STUDY_ROOT / "data" / "test_1"
+ROUND_DIR = ARTIFACTS_DIR / f"round_{ROUND_NUM}"
 ROUND_DIR.mkdir(parents=True, exist_ok=True)
+PAPERS_DIR.mkdir(parents=True, exist_ok=True)
+TEST1_DIR.mkdir(parents=True, exist_ok=True)
+
+LEDGER_REL = LEDGER_PATH.relative_to(WORKSPACE).as_posix()
+PAPERS_REL = PAPERS_DIR.relative_to(WORKSPACE).as_posix()
 
 # Default to strict JSON sidecar manifests on newly initialized rounds while preserving
 # 100% backward compatibility with existing legacy Markdown-only rounds (e.g., round_1, round_2).
@@ -210,9 +227,9 @@ async def run_pre_audit():
         )
         t1_prompt = (
             f"Execute Turn 1 (Steps 1-3) ONLY for Round {ROUND_NUM}.{cutoff_note()}\n"
-            f"Read `{source_brief}` and `artifacts/discovery_ledger.md`.\n"
+            f"Read `{source_brief}` and `{LEDGER_REL}`.\n"
             f"Use your installed Science plugins (including `paper-finder`/`paper-processing` for OA full text "
-            f"into `data/papers/` and cross-database raw metrics) and write `{artifact_1}`.{manifest_a1_note}\n"
+            f"into `{PAPERS_REL}/` and cross-database raw metrics) and write `{artifact_1}`.{manifest_a1_note}\n"
             f"STRICTLY EXCLUDE all hypotheses, counterfactuals, and Novelty Expansion ideas."
         )
         await run_validated_turn(ra_t1, "artifact_1", artifact_1, t1_prompt)
@@ -323,6 +340,7 @@ async def run_pre_audit():
 
     if REQUIRE_MANIFEST or (ROUND_DIR / "round_execution_manifest.json").exists():
         exec_manifest = {
+            "study": STUDY,
             "round": ROUND_NUM,
             "mode_completed": "pre_audit",
             "dual_seed": DUAL_SEED,
@@ -340,6 +358,7 @@ async def run_pre_audit():
 
     summary = {
         "status": "PAUSED_AT_HUMAN_WAIT_GATE_2",
+        "study": STUDY,
         "round": ROUND_NUM,
         "dual_seed": DUAL_SEED,
         "models": {
@@ -348,7 +367,7 @@ async def run_pre_audit():
             "validator": VALIDATOR_MODEL,
         },
         "audit_file": str(audit_t1),
-        "next_step": "Review audit_turn1.md (rescue any paywalled PDFs into data/papers/ if desired), then run mode='post_audit'.",
+        "next_step": f"Review audit_turn1.md (rescue any paywalled PDFs into {PAPERS_REL}/ if desired), then run mode='post_audit'.",
     }
     print(json.dumps(summary, indent=2))
 
@@ -365,7 +384,7 @@ async def run_post_audit():
     t2a_prompt = (
         f"Human Wait Gate #2 approved. Execute Turn 2A (Steps 15-16) for Round {ROUND_NUM}.{cutoff_note()}\n"
         f"Read `{ROUND_DIR / 'artifact_1.md'}`, `{ROUND_DIR / 'critique_part1.md'}`, `{ROUND_DIR / 'critique_part2.md'}`, "
-        f"`{audit_t1}`, and any newly rescued PDFs in `data/papers/`.\n"
+        f"`{audit_t1}`, and any newly rescued PDFs in `{PAPERS_REL}/`.\n"
         f"Zero UNVERIFIED Turn 1 IDs may be used as primary support. Design Test #1A + Test #1B orthogonal triangulation "
         f"with locked Negative-Control / Background Specificity Calibration.\n"
         f"Write `{val_p1}`."
@@ -385,15 +404,16 @@ async def run_post_audit():
         f"- If ADVANCE: `{ROUND_DIR / 'advance_brief.md'}` AND `{ROUND_DIR / 'test1_protocol.lock.json'}`\n"
         f"- If REVISE/DEFER: `{ROUND_DIR / 'artifact_3_mutation.md'}` (Round {ROUND_NUM} of 2 MAX)\n"
         f"- If PARK (no Hard Violation / no valid falsification, but untestable with available data or 2-round cap reached): "
-        f"`{ROUND_DIR / 'parked_lead.md'}` (status `NOT FALSIFIED — Untested with Available Data`; log under Parked Unmeasured White Space Leads in `artifacts/discovery_ledger.md`)\n"
+        f"`{ROUND_DIR / 'parked_lead.md'}` (status `NOT FALSIFIED — Untested with Available Data`; log under Parked Unmeasured White Space Leads in `{LEDGER_REL}`)\n"
         f"- If REJECT (ONLY for a Hard Violation, valid Engine 4 FAIL, Turn 1 audit collapse, or unfalsifiability; NEVER for an INVALID/inconclusive test or data gap): "
-        f"`{ROUND_DIR / 'closure_postmortem.md'}` (and update `artifacts/discovery_ledger.md`)."
+        f"`{ROUND_DIR / 'closure_postmortem.md'}` (and update `{LEDGER_REL}`)."
     )
     await run_validated_turn(validator_agent, "validation_part2", val_p2, t2b_prompt)
     del validator_agent
 
     summary = {
         "status": "PAUSED_AT_HUMAN_WAIT_GATE_3",
+        "study": STUDY,
         "round": ROUND_NUM,
         "validation_part1": str(val_p1),
         "validation_part2": str(val_p2),

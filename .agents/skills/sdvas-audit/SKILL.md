@@ -31,7 +31,7 @@ This skill integrates **SDVAS v2.2.1** ([full specification](./references/sdvas_
 
 ## Quick Execution Procedure
 
-1. **Invoke `sdvas-auditor` (`Model: "inherit"`):** Pass the target document path, all linked supporting artifacts/data/code (e.g., `grade_test1_results.json`, `audit_turn1.md`, `biophysics_check.py`, `data/papers/`), requested operating mode(s) (`Mode 1` default, or `Mode 6` + `M9` for outgoing proposals/pitches), and output report path (e.g., `artifacts/round_<n>/<doc_stem>_sdvas_audit.md`).
+1. **Invoke `sdvas-auditor` (`Model: "inherit"`):** Pass the target document path, all linked supporting artifacts/data/code (e.g., `grade_test1_results.json`, `audit_turn1.md`, `biophysics_check.py`, `studies/<study>/data/papers/`), requested operating mode(s) (`Mode 1` default, or `Mode 6` + `M9` for outgoing proposals/pitches), and output report path (e.g., `studies/<study>/artifacts/round_<n>/<doc_stem>_sdvas_audit.md`).
 2. **Enforce Proportionate Assurance (`A0–A4`) & Separate `Q0–Q3` Qualification:**
    - Assign `A0–A4` **by component** (`Completed`, `Not applicable by design`, `Not required for this release scope`, `Required but blocked`, `Not performed`, `Completed with limitations`).
    - Never self-award `A3` without inspecting source data/code + running independent reconstruction; never claim `A4` without documented qualified independent human review or empirical corroboration.
@@ -42,7 +42,7 @@ This skill integrates **SDVAS v2.2.1** ([full specification](./references/sdvas_
    - **No False Certification:** Never write `"guaranteed accurate"`, `"scientifically certified"`, or `"fully proven"`.
 4. **Run Mandatory Deterministic Gate:**
    ```powershell
-   python .agents/skills/abductive-discovery/scripts/check_artifact.py --stage sdvas_audit --file <audit_report_path> --round-dir artifacts/round_<n>
+   python .agents/skills/abductive-discovery/scripts/check_artifact.py --stage sdvas_audit --file <audit_report_path> --round-dir studies/<study>/artifacts/round_<n>
    ```
    Fix any flagged defects (max 2 auto-retries) before returning the report to the user.
 5. **Stopping Rule & Stage 8 Freeze:**

@@ -39,9 +39,9 @@ A Git-backed, multi-agent bioscience discovery pipeline designed to surface **hi
 - `.agents/agents/` — The 6 custom subagents (`bottleneck-scout`, `researcher-a`, `researcher-b`, `researcher-c`, `researcher-d`, `sdvas-auditor`).
 - `.agents/skills/abductive-discovery/` — Orchestrator `SKILL.md`, `scripts/run_discovery_round.py`, deterministic validator `scripts/check_artifact.py`, sidecar schema validator `scripts/schema_models.py`, biostatistics toolkit `scripts/bio_stats.py`, external renderer `scripts/render_external_doc.py`, cross-model blind exporter `scripts/export_blind_review_packet.py`, and unit tests (`test_*.py`).
 - `.agents/skills/sdvas-audit/` — Stage 5 external release assurance skill (`SDVAS v2.2.1`).
-- `artifacts/round_<n>/` — All structured handoff artifacts and `test1_protocol.lock.json` for Round `<n>`.
-- `artifacts/discovery_ledger.md` — Permanent cross-run ledger of tested leads, blacklisted dead ends, and parked `Unmeasured White Space`.
-- `data/papers/` — Downloaded open-access full-text PDFs/XMLs (drop paywalled rescue PDFs here at Wait Gate #2).
-- `data/test_1/` — Raw datasets or portal exports (TSV/CSV/GZ/Excel/matrices) graded by Engine 4 (`researcher-d`).
+- `studies/<study>/artifacts/round_<n>/` — All structured handoff artifacts and `test1_protocol.lock.json` for Round `<n>` of `<study>` (e.g., `studies/alopecia_areata/`, `studies/psoriasis_relapse/`).
+- `studies/<study>/artifacts/discovery_ledger.md` — Permanent per-study ledger of tested leads, blacklisted dead ends, and parked `Unmeasured White Space`.
+- `studies/<study>/data/papers/` — Downloaded open-access full-text PDFs/XMLs (drop paywalled rescue PDFs here at Wait Gate #2).
+- `studies/<study>/data/test_1/` — Raw datasets or portal exports (TSV/CSV/GZ/Excel/matrices) graded by Engine 4 (`researcher-d`).
 - `docs/EXECUTION_GUIDE.md` — Full step-by-step operator manual with exact copy-paste prompts.
 - `docs/source_prompts/` — Your original unmodified v1.6 `.docx` prompts archived for provenance.

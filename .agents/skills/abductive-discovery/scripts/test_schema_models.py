@@ -142,7 +142,7 @@ class TestSchemaModels(unittest.TestCase):
             self.assertIn("VP2_MANIFEST_DECISION_DRIFT", codes)
 
     def test_check_artifact_require_manifest_flag_and_legacy_compat(self) -> None:
-        r2_a1 = Path(__file__).resolve().parents[4] / "artifacts" / "round_2" / "artifact_1.md"
+        r2_a1 = Path(__file__).resolve().parents[4] / "studies" / "alopecia_areata" / "artifacts" / "round_2" / "artifact_1.md"
         if r2_a1.exists():
             # Legacy round without sidecar still passes cleanly by default
             res_legacy = check_artifact.validate_artifact("artifact_1", r2_a1, round_dir=r2_a1.parent)

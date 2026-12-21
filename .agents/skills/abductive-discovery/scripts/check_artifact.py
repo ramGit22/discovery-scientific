@@ -1131,7 +1131,14 @@ def validate_external_proposal(
                     )
             if local_path and not skip_local_file_check:
                 lp = Path(str(local_path))
-                candidate = lp if lp.is_absolute() else (workspace_root / lp)
+                if lp.is_absolute():
+                    candidate = lp
+                else:
+                    candidate = workspace_root / lp
+                    if not candidate.exists() and workspace_root.parent.name == "studies":
+                        repo_candidate = workspace_root.parent.parent / lp
+                        if repo_candidate.exists():
+                            candidate = repo_candidate
                 if not candidate.exists():
                     issues.append(
                         Issue(
@@ -1528,7 +1535,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--stage", required=True, choices=STAGES, help="Pipeline stage key to validate.")
     parser.add_argument("--file", required=True, type=Path, help="Path to the artifact Markdown file.")
-    parser.add_argument("--round-dir", type=Path, default=None, help="Round directory for cross-file checks (e.g., artifacts/round_1).")
+    parser.add_argument("--round-dir", type=Path, default=None, help="Round directory for cross-file checks (e.g., studies/<study>/artifacts/round_1 or legacy artifacts/round_1).")
     parser.add_argument("--cutoff-date", type=str, default=None, help="Optional YYYY-MM-DD retrospective benchmark cutoff (T0).")
     parser.add_argument("--skip-local-file-check", action="store_true", help="Skip data/papers/ existence checks (for CI where gitignored PDFs are absent).")
     parser.add_argument("--require-manifest", action="store_true", help="Require JSON sidecar manifests (*.manifest.json) for supported stages.")

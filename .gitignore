@@ -32,6 +32,10 @@ data/papers/*
 !data/papers/.gitkeep
 data/test_1/*
 !data/test_1/.gitkeep
+studies/*/data/papers/*
+!studies/*/data/papers/.gitkeep
+studies/*/data/test_1/*
+!studies/*/data/test_1/.gitkeep
 
 # Temporary scratch outputs
 tmp/
