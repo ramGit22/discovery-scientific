@@ -715,6 +715,7 @@ def run_specificity_calibration(
 def build_summary_manifest(
     cohorts: dict[str, dict[str, int]],
     disqualifying_caveats: Sequence[str],
+    compartment_denominators: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """
     Construct canonical `summary_manifest` block for `grade_test1_results.json`,
@@ -730,8 +731,11 @@ def build_summary_manifest(
             "n_samples": samples,
         }
         combined_cells += cells
-    return {
+    out: dict[str, Any] = {
         "cohorts": norm_cohorts,
         "combined_qc_cells": int(combined_cells),
         "disqualifying_caveats": [str(c) for c in disqualifying_caveats],
     }
+    if compartment_denominators is not None:
+        out["compartment_denominators"] = dict(compartment_denominators)
+    return out

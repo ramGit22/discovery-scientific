@@ -111,9 +111,11 @@ class TestBioStats(unittest.TestCase):
         manifest = bio_stats.build_summary_manifest(
             {"gse316832": {"total_qc_cells": 51930, "n_samples": 30}, "gse212447": {"total_qc_cells": 62060, "n_samples": 10}},
             ["Validity Gate failed on CXCL9"],
+            compartment_denominators={"GSE316832": {"All_QC_Cells": 51930, "HF_Epi_Core": 12400}},
         )
         self.assertEqual(manifest["combined_qc_cells"], 113990)
         self.assertIn("GSE316832", manifest["cohorts"])
+        self.assertEqual(manifest["compartment_denominators"]["GSE316832"]["HF_Epi_Core"], 12400)
 
     def test_tissue_lineage_profile_and_median_of_ratios_compositional_robustness(self) -> None:
         rng = np.random.default_rng(99)

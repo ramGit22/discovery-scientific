@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic External Deliverable Renderer for Abductive Discovery Critic v1.6.
+Deterministic External Deliverable Renderer for Abductive Discovery Critic v1.7.
 
 Pure Python 3.12 standard library (zero external dependencies).
 Injects verified facts, verbatim citations, [abstract] tags, exact QC cell totals,
@@ -20,7 +20,7 @@ Supported placeholders:
   {{FEAS_DECISION_TABLE}}         Markdown 3-state GO / INDETERMINATE / KILL table from pilot_feasibility.json
 
 Usage:
-  python render_external_doc.py --template <in.md|in.html> --output <out.md|out.html> --round-dir artifacts/round_2 [--strict]
+  python render_external_doc.py --template <in.md|in.html> --output <out.md|out.html> --round-dir studies/<study>/artifacts/round_2 [--strict]
 """
 
 from __future__ import annotations

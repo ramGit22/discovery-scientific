@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic Artifact Gate Validator for Abductive Discovery Critic v1.6 (SOTA Edition).
+Deterministic Artifact Gate Validator for Abductive Discovery Critic v1.7 (SOTA Edition).
 
 Uses ONLY the Python 3.12 standard library (zero external dependencies).
 Enforces blinding, source quotas, <=25-word quotes, quantitative Bridge B units,
@@ -175,7 +175,7 @@ def check_cutoff_date(text: str, cutoff_date: str | None, issues: list[Issue]) -
 
     leaked_tokens: set[str] = set()
     for line in text.splitlines():
-        if re.search(r"cutoff\s*date|T0|Anti-Anchoring Note|stress-test against newer", line, re.IGNORECASE):
+        if re.search(r"cutoff\s*date|\bT0\b|Anti-Anchoring Note|stress-test against newer", line, re.IGNORECASE):
             continue
         for dm in re.finditer(r"\b(20\d{2})-(0[1-9]|1[0-2])(?:-([0-2]\d|3[01]))?\b", line):
             yr_d = int(dm.group(1))
@@ -1099,13 +1099,14 @@ def validate_external_proposal(
                 Issue(
                     code="EXT_INVALID_CITATIONS_JSON",
                     message=f"Could not parse citations.json: {exc}",
-                    remediation="Ensure artifacts/round_<n>/citations.json is valid UTF-8 JSON.",
+                    remediation="Ensure `<round_dir>/citations.json` is valid UTF-8 JSON.",
                 )
             )
             cit_data = {}
 
         norm_ref_blob = _normalize_title(ref_text)
-        workspace_root = round_dir.parent.parent if round_dir.parent.name == "artifacts" else round_dir
+        resolved_rd = round_dir.resolve()
+        workspace_root = resolved_rd.parent.parent if resolved_rd.parent.name == "artifacts" else resolved_rd
         entries = cit_data.get("citations", []) if isinstance(cit_data, dict) else []
         for entry in entries:
             if not isinstance(entry, dict):
@@ -1144,7 +1145,7 @@ def validate_external_proposal(
                         Issue(
                             code="EXT_MISSING_LOCAL_FILE",
                             message=f"`citations.json` lists local_path `{local_path}` for `{cid}`, but the file does not exist on disk.",
-                            remediation="Archive the OA full text into `data/papers/` or update `access_state` to `Retrieved Live OA (not archived locally)` and `local_path` to `null`.",
+                            remediation="Archive the OA full text into `<study_root>/data/papers/` or update `access_state` to `Retrieved Live OA (not archived locally)` and `local_path` to `null`.",
                         )
                     )
             # Flag prose claiming local archival in the same clause when citations.json says local_path is null
@@ -1152,14 +1153,14 @@ def validate_external_proposal(
                 flagged_unarchived = False
                 for line in text.splitlines():
                     for clause in re.split(r"[;]\s+|\.\s+", line):
-                        if re.search(id_pat, clause, re.IGNORECASE) and re.search(r"archived\s+locally|local\s+OA\s+full\s+text|retrieved\s+into\s+data/papers", clause, re.IGNORECASE):
+                        if re.search(id_pat, clause, re.IGNORECASE) and re.search(r"archived\s+locally|local\s+OA\s+full\s+text|retrieved\s+into\s+(?:studies/[A-Za-z0-9_-]+/)?data/papers", clause, re.IGNORECASE):
                             if re.search(r"\b(?:not|un)archived\s+locally\b|\bnot\s+archived\s+locally\b|\bnot\s+local\b", clause, re.IGNORECASE):
                                 continue
                             issues.append(
                                 Issue(
                                     code="EXT_UNARCHIVED_LOCAL_CLAIM",
                                     message=f"Proposal claims `{cid}` is archived locally, but `citations.json` has `local_path: null` (`{access_state}`).",
-                                    remediation=f"Archive `{cid}` in `data/papers/` or label it accurately as `{access_state}`.",
+                                    remediation=f"Archive `{cid}` in `<study_root>/data/papers/` or label it accurately as `{access_state}`.",
                                 )
                             )
                             flagged_unarchived = True
@@ -1472,6 +1473,8 @@ def validate_artifact(
     skip_local_file_check: bool = False,
     require_manifest: bool = False,
 ) -> dict:
+    if round_dir is not None:
+        round_dir = round_dir.resolve()
     issues: list[Issue] = []
     if stage not in STAGES:
         issues.append(Issue(code="INVALID_STAGE", message=f"Unknown stage `{stage}`. Valid stages: {', '.join(STAGES)}"))
@@ -1531,7 +1534,7 @@ def validate_artifact(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Deterministic Gate Validator for Abductive Discovery Critic v1.6 artifacts."
+        description="Deterministic Gate Validator for Abductive Discovery Critic v1.7 artifacts."
     )
     parser.add_argument("--stage", required=True, choices=STAGES, help="Pipeline stage key to validate.")
     parser.add_argument("--file", required=True, type=Path, help="Path to the artifact Markdown file.")

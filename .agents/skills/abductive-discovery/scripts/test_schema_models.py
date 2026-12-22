@@ -112,16 +112,16 @@ class TestSchemaModels(unittest.TestCase):
                 "total_score": 20,
                 "block_a": {
                     "dim1_evidence_quality": 2,
-                    "dim2_causal_identification": 2,
-                    "dim5_feasibility": 3,
-                    "dim8_falsifiability": 3,
+                    "dim2_reproducibility": 2,
+                    "dim5_formal_causal_support": 1,
+                    "dim8_safety_selectivity_margins": 2,
                 },
                 "block_b": {
-                    "dim3_mechanistic_novelty": 3,
-                    "dim4_explanatory_breadth": 2,
-                    "dim6_translational_upside": 2,
-                    "dim7_cross_domain_synthesis": 2,
-                    "dim9_paradigm_leverage": 2,
+                    "dim3_novelty_profile": 3,
+                    "dim4_explanatory_discriminating_power": 2,
+                    "dim6_feasibility_of_falsification": 3,
+                    "dim7_biophysical_translational_viability": 2,
+                    "dim9_expected_information_gain": 3,
                 },
                 "primary_support_ids": ["[S1]", "[S3]"],
                 "final_decision": "PARK",
@@ -140,6 +140,66 @@ class TestSchemaModels(unittest.TestCase):
             self.assertIn("VP2_MANIFEST_UNVERIFIED_LEAK", codes)
             self.assertIn("VP2_MANIFEST_HANDOFF_MISMATCH", codes)
             self.assertIn("VP2_MANIFEST_DECISION_DRIFT", codes)
+
+    def test_scorecard_manifest_canonical_keys_and_rejects_dual_key_conflict(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "validation_scorecard.manifest.json"
+            good = {
+                "block_a": {
+                    "dim1_evidence_quality": 2,
+                    "dim2_reproducibility": 1,
+                    "dim5_formal_causal_support": 1,
+                    "dim8_safety_selectivity_margins": 2,
+                },
+                "block_b": {
+                    "dim3_novelty_profile": 2,
+                    "dim4_explanatory_discriminating_power": 2,
+                    "dim6_feasibility_of_falsification": 3,
+                    "dim7_biophysical_translational_viability": 2,
+                    "dim9_expected_information_gain": 3,
+                },
+                "primary_support_ids": ["[S1]"],
+                "final_decision": "ADVANCE",
+                "handoff_file": "advance_brief.md",
+            }
+            p.write_text(json.dumps(good), encoding="utf-8")
+            self.assertEqual(
+                schema_models.validate_scorecard_manifest(p, md_text="Final Scientific Decision: Advance", has_fulltext=True),
+                [],
+            )
+
+            # Dual-key conflict (both canonical key and deprecated alias present) must fail
+            conflict = json.loads(json.dumps(good))
+            conflict["block_a"]["dim5_feasibility"] = 3
+            conflict["block_b"]["dim3_mechanistic_novelty"] = 1
+            p.write_text(json.dumps(conflict), encoding="utf-8")
+            conflict_issues = schema_models.validate_scorecard_manifest(p, has_fulltext=True)
+            codes = [i.code for i in conflict_issues]
+            self.assertEqual(codes.count("VP2_MANIFEST_CONFLICTING_DIM_KEY"), 2)
+
+    def test_run_discovery_round_legacy_vs_mid_phase1_resume_detection(self) -> None:
+        import ast
+        script_path = Path(__file__).resolve().parent / "run_discovery_round.py"
+        tree = ast.parse(script_path.read_text(encoding="utf-8"))
+        fn_node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "is_legacy_markdown_round")
+        ns: dict = {"Path": Path}
+        exec(compile(ast.Module(body=[fn_node], type_ignores=[]), str(script_path), "exec"), ns)
+        is_legacy = ns["is_legacy_markdown_round"]
+
+        with tempfile.TemporaryDirectory() as td:
+            rd = Path(td) / "round_1"
+            rd.mkdir()
+            # Fresh empty round -> not legacy (REQUIRE_MANIFEST=True)
+            self.assertFalse(is_legacy(rd))
+            # Legacy round: artifact_1.md present, no artifact_1.manifest.json, no round_execution_manifest.json -> legacy
+            (rd / "artifact_1.md").write_text("legacy", encoding="utf-8")
+            self.assertTrue(is_legacy(rd))
+            # Mid-Phase-1 interrupted v1.7 round: round_execution_manifest.json exists -> NOT legacy (stays strict!)
+            (rd / "round_execution_manifest.json").write_text("{\"mode_completed\": \"pre_audit_started\"}", encoding="utf-8")
+            self.assertFalse(is_legacy(rd))
+            # Completed v1.7 round with artifact_1.manifest.json -> NOT legacy
+            (rd / "artifact_1.manifest.json").write_text("{}", encoding="utf-8")
+            self.assertFalse(is_legacy(rd))
 
     def test_check_artifact_require_manifest_flag_and_legacy_compat(self) -> None:
         r2_a1 = Path(__file__).resolve().parents[4] / "studies" / "alopecia_areata" / "artifacts" / "round_2" / "artifact_1.md"

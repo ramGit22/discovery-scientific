@@ -52,18 +52,32 @@ MANDATORY_REALITY_KEYS = (
 
 BLOCK_A_KEYS = (
     "dim1_evidence_quality",
-    "dim2_causal_identification",
-    "dim5_feasibility",
-    "dim8_falsifiability",
+    "dim2_reproducibility",
+    "dim5_formal_causal_support",
+    "dim8_safety_selectivity_margins",
 )
 
 BLOCK_B_KEYS = (
-    "dim3_mechanistic_novelty",
-    "dim4_explanatory_breadth",
-    "dim6_translational_upside",
-    "dim7_cross_domain_synthesis",
-    "dim9_paradigm_leverage",
+    "dim3_novelty_profile",
+    "dim4_explanatory_discriminating_power",
+    "dim6_feasibility_of_falsification",
+    "dim7_biophysical_translational_viability",
+    "dim9_expected_information_gain",
 )
+
+DEPRECATED_BLOCK_A_ALIASES = {
+    "dim2_causal_identification": "dim2_reproducibility",
+    "dim5_feasibility": "dim5_formal_causal_support",
+    "dim8_falsifiability": "dim8_safety_selectivity_margins",
+}
+
+DEPRECATED_BLOCK_B_ALIASES = {
+    "dim3_mechanistic_novelty": "dim3_novelty_profile",
+    "dim4_explanatory_breadth": "dim4_explanatory_discriminating_power",
+    "dim6_translational_upside": "dim6_feasibility_of_falsification",
+    "dim7_cross_domain_synthesis": "dim7_biophysical_translational_viability",
+    "dim9_paradigm_leverage": "dim9_expected_information_gain",
+}
 
 FORBIDDEN_COMPOSITE_KEYS = frozenset(
     {
@@ -412,7 +426,10 @@ def validate_scorecard_manifest(
             )
         )
 
-    for block_name, expected_keys in (("block_a", BLOCK_A_KEYS), ("block_b", BLOCK_B_KEYS)):
+    for block_name, expected_keys, alias_map in (
+        ("block_a", BLOCK_A_KEYS, DEPRECATED_BLOCK_A_ALIASES),
+        ("block_b", BLOCK_B_KEYS, DEPRECATED_BLOCK_B_ALIASES),
+    ):
         blk = data.get(block_name)
         if not isinstance(blk, dict):
             issues.append(
@@ -430,8 +447,21 @@ def validate_scorecard_manifest(
                     message=f"Forbidden composite/averaged field inside `{block_name}`: {sorted(bad_blk_comp)}.",
                 )
             )
+        canonical_to_alias = {canon: old for old, canon in alias_map.items()}
         for dk in expected_keys:
-            val = blk.get(dk)
+            old_key = canonical_to_alias.get(dk)
+            has_canon = dk in blk
+            has_alias = bool(old_key and old_key in blk)
+            if has_canon and has_alias:
+                issues.append(
+                    ManifestIssue(
+                        code="VP2_MANIFEST_CONFLICTING_DIM_KEY",
+                        message=f"`{block_name}` specifies both canonical `{dk}` and deprecated alias `{old_key}`.",
+                        remediation=f"Keep only canonical key `{dk}` in `{block_name}`.",
+                    )
+                )
+                continue
+            val = blk.get(dk) if has_canon else (blk.get(old_key) if has_alias else None)
             if not isinstance(val, int) or isinstance(val, bool) or not (0 <= val <= 3):
                 issues.append(
                     ManifestIssue(

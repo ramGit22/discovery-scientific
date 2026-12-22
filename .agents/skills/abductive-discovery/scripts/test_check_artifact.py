@@ -510,6 +510,29 @@ class TestCheckArtifact(unittest.TestCase):
         codes = {e["code"] for e in res["errors"]}
         self.assertIn("CUTOFF_T0_LEAK", codes)
 
+    def test_retrospective_cutoff_date_not_bypassed_by_nct0_substring(self) -> None:
+        issues: list[ca.Issue] = []
+        ca.check_cutoff_date("Trial NCT05865041 (2025) reported results on 2026-01-15.", "2022-07-01", issues)
+        self.assertIn("CUTOFF_T0_LEAK", {i.code for i in issues})
+        # Genuine standalone T0 metadata line remains exempt
+        issues_meta: list[ca.Issue] = []
+        ca.check_cutoff_date("- **Retrospective Cutoff Date (T0):** 2022-07-01 (exclude 2024+)", "2022-07-01", issues_meta)
+        self.assertEqual(issues_meta, [])
+
+    def test_external_proposal_relative_round_dir_resolves_study_local_paths(self) -> None:
+        import os
+        r2_dir = Path(__file__).resolve().parents[4] / "studies" / "alopecia_areata" / "artifacts" / "round_2"
+        prop = r2_dir / "vtcn1_pilot_proposal.md"
+        if not prop.exists():
+            self.skipTest("Migrated alopecia_areata round_2 fixtures not present")
+        orig_cwd = os.getcwd()
+        try:
+            os.chdir(r2_dir)
+            res = ca.validate_artifact("external_proposal", Path("vtcn1_pilot_proposal.md"), round_dir=Path("."))
+            self.assertTrue(res["passed"], f"Expected relative round_dir '.' to resolve study local paths, got: {res['errors']}")
+        finally:
+            os.chdir(orig_cwd)
+
     def test_sdvas_audit_valid_pass_passes(self) -> None:
         valid_sdvas = """# SDVAS v2.2.1 SCIENTIFIC AUDIT REPORT
 

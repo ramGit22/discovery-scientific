@@ -2,7 +2,8 @@
 """
 Zero-API Cross-Model Blind Review Packet Exporter for Abductive Discovery Critic v1.7.
 
-Generates two strictly isolated Markdown review bundles in `tmp/round_<n>/cross_model_review/`:
+Generates two strictly isolated Markdown review bundles in `tmp/<study>/round_<n>/cross_model_review/`
+(or legacy `tmp/round_<n>/cross_model_review/`):
   1. `step1_blinded_evidence_only.md`: Contains ONLY verified `artifact_1.md` (+ `artifact_1_addendum.md`
      if present) and a blind Stage 2A adversarial prompt. Physically verified by `check_artifact.py`
      to contain zero hypothesis/novelty leakage before export.
@@ -12,7 +13,7 @@ Generates two strictly isolated Markdown review bundles in `tmp/round_<n>/cross_
      extra paid API subscriptions.
 
 Usage:
-  python export_blind_review_packet.py --round-dir artifacts/round_2 [--out-dir tmp/round_2/cross_model_review]
+  python export_blind_review_packet.py --round-dir studies/<study>/artifacts/round_2 [--out-dir tmp/<study>/round_2/cross_model_review]
 """
 
 from __future__ import annotations

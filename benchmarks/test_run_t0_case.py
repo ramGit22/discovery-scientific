@@ -98,6 +98,68 @@ class TestRunT0Case(unittest.TestCase):
             self.assertEqual(rep["matched_ground_truth_concepts"], [])
             self.assertFalse(rep["rediscovered"])
 
+    def test_grade_case_catches_t0_leaks_in_seed_audit_and_handoff_files(self) -> None:
+        for leak_file in ("artifact_2a_seed_a.md", "artifact_2b_seed_b.md", "audit_turn1.md", "advance_brief.md", "parked_lead.md"):
+            with tempfile.TemporaryDirectory() as td:
+                ws = Path(td)
+                spec_p = self._write_spec(ws)
+                rdir = ws / "studies" / "demo_study" / "artifacts" / "round_93"
+                rdir.mkdir(parents=True)
+                (rdir / "critique_verdict.manifest.json").write_text(
+                    json.dumps({
+                        "models": {
+                            "model_1": {"name": "FSP1 and menaquinone", "survives": True, "has_hard_violation": False},
+                        }
+                    }),
+                    encoding="utf-8",
+                )
+                (rdir / leak_file).write_text(
+                    "### Note\nNCT05865041 (2024) confirmed FSP1 and menaquinone on 2024-03-01.\n",
+                    encoding="utf-8",
+                )
+                rep = run_t0_case.grade_case(spec_p, round_num=93, workspace=ws, study="demo_study")
+                self.assertFalse(rep["zero_t0_leaks"], f"Expected T0 leak caught in {leak_file}")
+                self.assertFalse(rep["rediscovered"], f"Leaking {leak_file} must not score as rediscovered")
+                self.assertTrue(any(leak_file in e for e in rep["t0_leak_errors"]))
+
+    def test_study_slug_validation_and_prepare_manifest_hint(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            spec_p = self._write_spec(ws)
+            with self.assertRaises(ValueError):
+                run_t0_case.grade_case(spec_p, round_num=1, workspace=ws, study="../escape")
+
+            # Prepare with cached markdown-only artifact_1 -> require_manifest hint is False
+            a1_src = ws / "cached_a1.md"
+            a1_src.write_text(
+                "# ARTIFACT 1: BLINDED EVIDENCE PACKET\n"
+                "### Step 1\nBroad\n### Step 2\n"
+                "| ID | Source | Type | Pop | Quote | Qual | State |\n"
+                "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n"
+                "| [S1] | A (2021) | T | H | \"Short quote.\" | Q | Retrieved |\n"
+                "| [S2] | B (2021) | T | H | \"Short quote.\" | Q | Retrieved |\n"
+                "| [S3] | C (2020) | T | H | \"Short quote.\" | Q | Inspected |\n"
+                "| [S4] | D (2021) | T | H | \"Short quote.\" | Q | Retrieved |\n"
+                "| [S5] | E (2020) | T | H | \"Short quote.\" | Q | Inspected |\n"
+                "### Step 3\nDone.\n"
+                "### Turn 1 Self-Audit Footer\n"
+                "- Discordant Quota IDs: Failed/null ([S2], [S3]), Outlier/resilience ([S4]), Orthogonal-field ([S5]).\n"
+                "- Excluded? Yes\n- Skipped? None\n",
+                encoding="utf-8",
+            )
+            spec_cached = ws / "spec_cached.json"
+            spec_cached.write_text(
+                json.dumps({
+                    "case_id": "CACHED_MD",
+                    "cutoff_date": "2022-07-01",
+                    "cached_artifact_1": "cached_a1.md",
+                    "ground_truth_concepts": [{"concept": "FSP1", "aliases": ["FSP1"]}],
+                }),
+                encoding="utf-8",
+            )
+            prep = run_t0_case.prepare_case(spec_cached, round_num=94, workspace=ws, study="demo_study")
+            self.assertFalse(prep["workflow_args_hint"]["require_manifest"])
+
 
 if __name__ == "__main__":
     unittest.main()

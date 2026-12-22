@@ -37,7 +37,7 @@ jobs:
 
       - name: Validate external proposals and SDVAS audit reports
         run: |
-          python - <<'EOF'
+          uv run python - <<'EOF'
           import subprocess, sys
           from pathlib import Path
 

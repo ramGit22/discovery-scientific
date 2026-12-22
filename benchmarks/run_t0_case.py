@@ -4,8 +4,8 @@ Low-Token Retrospective Time-Travel (`T0`) Discovery Benchmark Helper.
 
 Designed for independent researchers on bounded chat quotas:
   1. `--prepare`: Stages a pre-cached historical `target_problem.md` (and optional pre-mined `artifact_1.md`)
-     into `artifacts/round_<n>/` after verifying strictly zero post-`T0` date leaks, saving ~60% of literature-mining
-     tokens so `run_discovery_round.py` starts directly at Phase 2 (Blinded Parallel Hypothesis & Critique).
+     into `studies/<study>/artifacts/round_<n>/` (or legacy `artifacts/round_<n>/`) after verifying strictly zero
+     post-`T0` date leaks, saving ~60% of literature-mining tokens so `run_discovery_round.py` starts directly at Phase 2.
   2. `--grade`: Evaluates a completed round strictly on **surviving hypotheses** (preferring
      `critique_verdict.manifest.json` + `validation_scorecard.manifest.json` when available, with
      dead-end/null-stripped Markdown fallback for legacy rounds), supports grouped biological
@@ -214,8 +214,11 @@ def _extract_surviving_corpus(round_dir: Path) -> dict[str, Any]:
 
 
 def _resolve_round_dir(workspace: Path, round_num: int, study: str | None = None) -> Path:
-    if study and study.strip():
-        return workspace / "studies" / study.strip() / "artifacts" / f"round_{round_num}"
+    if study is not None and study.strip():
+        slug = study.strip()
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", slug):
+            raise ValueError(f"Invalid study slug `{slug}`. Use letters, digits, underscores, or hyphens only.")
+        return workspace / "studies" / slug / "artifacts" / f"round_{round_num}"
     return workspace / "artifacts" / f"round_{round_num}"
 
 
@@ -227,6 +230,7 @@ def prepare_case(spec_path: Path, round_num: int, workspace: Path = WORKSPACE, s
     round_dir.mkdir(parents=True, exist_ok=True)
 
     staged = []
+    staged_a1_manifest = False
     for key, stage_name, out_name in [
         ("cached_target_problem", "target_problem", "target_problem.md"),
         ("cached_artifact_1", "artifact_1", "artifact_1.md"),
@@ -243,6 +247,14 @@ def prepare_case(spec_path: Path, round_num: int, workspace: Path = WORKSPACE, s
         dst = round_dir / out_name
         shutil.copyfile(src, dst)
         staged.append(out_name)
+        if stage_name == "artifact_1":
+            src_manifest = src.parent / "artifact_1.manifest.json"
+            if src_manifest.exists():
+                shutil.copyfile(src_manifest, round_dir / "artifact_1.manifest.json")
+                staged.append("artifact_1.manifest.json")
+                staged_a1_manifest = True
+
+    require_manifest_hint = True if ("artifact_1.md" not in staged or staged_a1_manifest) else False
 
     return {
         "case_id": spec["case_id"],
@@ -255,7 +267,7 @@ def prepare_case(spec_path: Path, round_num: int, workspace: Path = WORKSPACE, s
             "mode": "pre_audit",
             "dual_seed": True,
             "cutoff_date": cutoff,
-            "require_manifest": True,
+            "require_manifest": require_manifest_hint,
         },
     }
 
@@ -268,22 +280,40 @@ def grade_case(spec_path: Path, round_num: int, workspace: Path = WORKSPACE, stu
         raise FileNotFoundError(f"Round directory `{round_dir}` does not exist.")
 
     leak_errors = []
-    stage_map = {
-        "target_problem.md": "target_problem",
-        "artifact_1.md": "artifact_1",
-        "critique_2a.md": "critique_2a",
-        "critique_part1.md": "critique_part1",
-        "critique_part2.md": "critique_part2",
-        "validation_part1.md": "validation_part1",
-        "validation_part2.md": "validation_part2",
-    }
-    for fname, stg in stage_map.items():
+    stage_files: list[tuple[Path, str]] = []
+    for fname, stg in [
+        ("target_problem.md", "target_problem"),
+        ("artifact_1.md", "artifact_1"),
+        ("critique_2a.md", "critique_2a"),
+        ("critique_part1.md", "critique_part1"),
+        ("critique_part2.md", "critique_part2"),
+        ("audit_turn1.md", "audit_turn1"),
+        ("validation_part1.md", "validation_part1"),
+        ("validation_part2.md", "validation_part2"),
+    ]:
         fpath = round_dir / fname
         if fpath.exists():
-            res = ca.validate_artifact(stg, fpath, round_dir=round_dir, cutoff_date=cutoff)
-            for err in res["errors"]:
-                if err["code"] in ("CUTOFF_T0_LEAK", "A1_MANIFEST_CUTOFF_LEAK"):
-                    leak_errors.append(f"{fname}: {err['message']}")
+            stage_files.append((fpath, stg))
+    for p2a in sorted(round_dir.glob("artifact_2a*.md")):
+        stage_files.append((p2a, "artifact_2a"))
+    for p2b in sorted(round_dir.glob("artifact_2b*.md")):
+        stage_files.append((p2b, "artifact_2b"))
+
+    for fpath, stg in stage_files:
+        res = ca.validate_artifact(stg, fpath, round_dir=round_dir, cutoff_date=cutoff)
+        for err in res["errors"]:
+            if err["code"] in ("CUTOFF_T0_LEAK", "A1_MANIFEST_CUTOFF_LEAK"):
+                leak_errors.append(f"{fpath.name}: {err['message']}")
+
+    # Also scan scored handoff deliverables & any standalone artifact_1.manifest.json for post-T0 leaks
+    for extra_name in ("advance_brief.md", "parked_lead.md"):
+        epath = round_dir / extra_name
+        if epath.exists():
+            extra_issues: list[ca.Issue] = []
+            ca.check_cutoff_date(epath.read_text(encoding="utf-8", errors="replace"), cutoff, extra_issues)
+            for err in extra_issues:
+                if err.code == "CUTOFF_T0_LEAK":
+                    leak_errors.append(f"{extra_name}: {err.message}")
 
     extracted = _extract_surviving_corpus(round_dir)
     corpus = extracted["corpus"]

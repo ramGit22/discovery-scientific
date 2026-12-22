@@ -10,7 +10,7 @@ Dry-run by default; pass `--apply` to execute filesystem changes.
 Usage:
   python clean_scratch.py                      # Dry-run preview (archive mode)
   python clean_scratch.py --archive --apply    # Move root tmp_* folders into tmp/archive/
-  python clean_scratch.py --purge --apply      # Permanently delete root tmp_* folders (never touches tmp/archive unless --include-archive)
+  python clean_scratch.py --purge --apply      # Permanently delete root tmp_* folders (never touches tmp/archive)
 """
 
 from __future__ import annotations

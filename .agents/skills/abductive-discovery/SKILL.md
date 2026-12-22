@@ -61,13 +61,13 @@ What `run_discovery_round.py` executes automatically (with **Checkpointed Resuma
 2. **Phase 2 (Physically Blinded `parallel()`)**:
    - Stateful `researcher-b` (`model="inherit"`) executes Stage 2A reading **ONLY** `artifact_1.md` -> writes `critique_2a.md` (`[C#]` 2025–2026 disconfirmation searches + simplest non-novel explanation).
    - Concurrently, `researcher-a` (`model="inherit"`) runs Dual-Seeded **Seed A** (Biophysical/Mechanical/Energetic) and **Seed B** (Compartmental/Evolutionary/Dynamical) Turn 2A -> Turn 2B (or `Standard`) into isolated return payloads so `researcher-b` physically cannot see any hypotheses during Stage 2A.
-   - After `parallel()` completes, `artifact_2a*.md` and `artifact_2b*.md` are written to `artifacts/round_<n>/` and validated by `check_artifact.py`.
-3. **Phase 3 (Statefully Unlocked `researcher-b`, `model="inherit"`)**: Unlocks `artifact_2a*.md` + `artifact_2b*.md` in the same `researcher-b` conversation -> writes `critique_part1.md` (DAGs, Pairwise Tournament, Wildcard Seat, Functional-Synonym Prior-Art) -> writes `critique_part2.md` (6-Point Biological Reality Audit, 5R Genetic Triangulation, `biophysics_check.py`, Wildcard White-Space Protection, Step 13.5 Steelman, Step 14 Verdict) -> validates each with `check_artifact.py`.
-4. **Phase 4 (`researcher-c` Turn 1, `model="inherit"`)**: Executes Step 17 Live Citation, Quote, Prior-Art (`[P#]`), and Execution Log Audit -> writes `audit_turn1.md` -> validates URL presence for every `Verified Match` with `check_artifact.py` -> **HALTS for Human Wait Gate #2**.
+   - After `parallel()` completes, `artifact_2a*.md` and `artifact_2b*.md` are written to `studies/<study>/artifacts/round_<n>/` and validated by `check_artifact.py`.
+3. **Phase 3 (Statefully Unlocked `researcher-b`, `model="inherit"`)**: Unlocks `artifact_2a*.md` + `artifact_2b*.md` in the same `researcher-b` conversation -> writes `critique_part1.md` (DAGs, Pairwise Tournament, Wildcard Seat, Functional-Synonym Prior-Art) -> writes `critique_part2.md` (+ `critique_verdict.manifest.json`, 6-Point Biological Reality Audit, 5R Genetic Triangulation, `biophysics_check.py`, Wildcard White-Space Protection, Step 13.5 Steelman, Step 14 Verdict) -> validates each with `check_artifact.py`.
+4. **Phase 4 (`researcher-c` Turn 1, `model="inherit"`)**: Executes Step 17 Live Citation, Quote, Prior-Art (`[P#]`), and Execution Log Audit -> writes `audit_turn1.md` (+ `citations.json`) -> validates URL presence for every `Verified Match` with `check_artifact.py` -> **HALTS for Human Wait Gate #2**.
 
 ### Human Wait Gate #2 — Live Audit Inspection & Optional PDF Rescue
-1. Present `artifacts/round_<n>/audit_turn1.md` (and open `citation-check-viewer` with its `sidecar://` link if generated).
-2. Let the user review `UNVERIFIED — Paywall or Snippet Truncated` rows and optionally drop missing full-text PDFs into `data/papers/` (or paste verbatim quotes) to rescue key claims.
+1. Present `studies/<study>/artifacts/round_<n>/audit_turn1.md` (and open `citation-check-viewer` with its `sidecar://` link if generated).
+2. Let the user review `UNVERIFIED — Paywall or Snippet Truncated` rows and optionally drop missing full-text PDFs into `studies/<study>/data/papers/` (or paste verbatim quotes) to rescue key claims.
 3. Wait for explicit user approval to proceed to Turn 2A/2B.
 
 ### Stage 3B — Experimental Design, Scorecard & Final Ruling (`post_audit`)
@@ -81,27 +81,27 @@ Run [run_discovery_round.py](./scripts/run_discovery_round.py) with:
   "max_retries": 2
 }
 ```
-This runs `researcher-c` (`model="inherit"`) Turn 2A (`validation_part1.md`: EIG matrix, Test #1A + Test #1B orthogonal triangulation, Negative-Control Specificity Calibration, cross-checked against `audit_turn1.md` for zero UNVERIFIED leaks) and Turn 2B (`validation_part2.md`: non-averaged Two-Block 0–3 Scorecard, Dimension 1 full-text cap check, Step 19 rulings, and standalone handoff file `advance_brief.md` + `test1_protocol.lock.json`, `artifact_3_mutation.md`, or `closure_postmortem.md`).
+This runs `researcher-c` (`model="inherit"`) Turn 2A (`validation_part1.md`: EIG matrix, Test #1A + Test #1B orthogonal triangulation, Negative-Control Specificity Calibration, cross-checked against `audit_turn1.md` for zero UNVERIFIED leaks) and Turn 2B (`validation_part2.md` + `validation_scorecard.manifest.json`: non-averaged Two-Block 0–3 Scorecard, Dimension 1 full-text cap check, Step 19 rulings, and standalone handoff file `advance_brief.md` + `test1_protocol.lock.json`, `artifact_3_mutation.md`, `parked_lead.md`, or `closure_postmortem.md`).
 
 ### Human Wait Gate #3 — Execute Final Ruling
 - **If `ADVANCE`**:
-  1. Review `artifacts/round_<n>/advance_brief.md` and `artifacts/round_<n>/test1_protocol.lock.json`.
-  2. Download/stage Test #1A (and Test #1B) datasets or portal exports into `data/test_1/` (or let `researcher-d` fetch public APIs/matrices directly via Code-First Python).
+  1. Review `studies/<study>/artifacts/round_<n>/advance_brief.md` and `studies/<study>/artifacts/round_<n>/test1_protocol.lock.json`.
+  2. Download/stage Test #1A (and Test #1B) datasets or portal exports into `studies/<study>/data/test_1/` (or let `researcher-d` fetch public APIs/matrices directly via Code-First Python).
   3. Invoke `researcher-d` (`model="inherit"`) to execute programmatic grading (`grade_test1.py`), Negative-Control Specificity Calibration, and `artifact_4_grade.md` validated against `test1_protocol.lock.json`.
-  4. On verified `PASS`, `researcher-d` updates `artifacts/discovery_ledger.md` and emits `artifacts/round_<n>/collaborator_pitch.md`.
+  4. On verified `PASS`, `researcher-d` updates `studies/<study>/artifacts/discovery_ledger.md` and emits `studies/<study>/artifacts/round_<n>/collaborator_pitch.md`.
 - **If `REVISE` or `DEFER`**:
-  1. Review `artifacts/round_<n>/artifact_3_mutation.md` (strictly capped at **Round 2 of 2 MAX**).
-  2. After user approval, copy `artifact_3_mutation.md` as the Round 2 seed into `artifacts/round_2/` and run `run_discovery_round.py` with `"round_num": 2, "dual_seed": false`.
+  1. Review `studies/<study>/artifacts/round_<n>/artifact_3_mutation.md` (strictly capped at **Round 2 of 2 MAX**).
+  2. After user approval, copy `artifact_3_mutation.md` as the Round 2 seed into `studies/<study>/artifacts/round_2/` and run `run_discovery_round.py` with `"study": "<study>", "round_num": 2, "dual_seed": false`.
 - **If `PARK`** (no `Hard Violation` and no valid falsification, but no available public data can discriminate the hypothesis, an Engine 4 grade was `INVALID / QC FAILED` or `INCONCLUSIVE`, or the 2-round cap was reached):
-  1. Review `artifacts/round_<n>/parked_lead.md` (`NOT FALSIFIED — Untested with Available Data`).
-  2. Confirm the lead is logged under **Parked Unmeasured White Space Leads** in `artifacts/discovery_ledger.md` (never under Refuted Dead Ends).
+  1. Review `studies/<study>/artifacts/round_<n>/parked_lead.md` (`NOT FALSIFIED — Untested with Available Data`).
+  2. Confirm the lead is logged under **Parked Unmeasured White Space Leads** in `studies/<study>/artifacts/discovery_ledger.md` (never under Refuted Dead Ends).
   3. Route the lead to its pre-registered wet-lab Test #2/#3 or its Re-Entry Trigger; do not start another in-silico round.
 - **If `REJECT`** (only for a verified `Hard Violation`, a **valid** Engine 4 `FAIL` with `VALIDITY GATE = PASS`, Turn 1 audit collapse, or unfalsifiability; **never** for an `INVALID`/inconclusive test or data gap):
-  1. Archive `artifacts/round_<n>/closure_postmortem.md`, ensure `artifacts/discovery_ledger.md` is updated, and choose a new Option from Prompt 0.
+  1. Archive `studies/<study>/artifacts/round_<n>/closure_postmortem.md`, ensure `studies/<study>/artifacts/discovery_ledger.md` is updated, and choose a new Option from Prompt 0.
 
 ### Stage 4.5 (External Deliverable Drafting Protocol — Pre-SDVAS Gate)
-Run **ONLY** when drafting **any** external-facing deliverable — `collaborator_pitch.md`, wet-lab pilot proposals (`*_proposal*.md`), executive concept notes (`*_concept_note*`), outreach emails, biobank/registry queries (`artifacts/round_<n>/outreach/*`), grant briefs, or preprints — **NEVER** inside routine internal Engines 1–2 discovery rounds (keeping creative abductive exploration and Wildcard White-Space Protection 100% untouched):
-1. **Canonical Citations (`citations.json`)**: Populate or verify `artifacts/round_<n>/citations.json` directly from live PubMed/Europe PMC/ClinicalTrials APIs. Copy titles, journals, and access labels (`Retrieved Local Full Text` vs `Retrieved Live OA` vs `Abstract Only`) **verbatim** into the References section (zero paraphrasing, zero `...` truncation, zero orphan in-text IDs). Only claim a paper is *"archived locally"* if its file physically exists in `data/papers/`. Verify any domain/billing/ontology codes (e.g., `ICD-10`) against live registries before outreach.
+Run **ONLY** when drafting **any** external-facing deliverable — `collaborator_pitch.md`, wet-lab pilot proposals (`*_proposal*.md`), executive concept notes (`*_concept_note*`), outreach emails, biobank/registry queries (`studies/<study>/artifacts/round_<n>/outreach/*`), grant briefs, or preprints — **NEVER** inside routine internal Engines 1–2 discovery rounds (keeping creative abductive exploration and Wildcard White-Space Protection 100% untouched):
+1. **Canonical Citations (`citations.json`)**: Populate or verify `studies/<study>/artifacts/round_<n>/citations.json` directly from live PubMed/Europe PMC/ClinicalTrials APIs. Copy titles, journals, and access labels (`Retrieved Local Full Text` vs `Retrieved Live OA` vs `Abstract Only`) **verbatim** into the References section (zero paraphrasing, zero `...` truncation, zero orphan in-text IDs). Only claim a paper is *"archived locally"* if its file physically exists in `studies/<study>/data/papers/`. Verify any domain/billing/ontology codes (e.g., `ICD-10`) against live registries before outreach.
 2. **Deterministic Rendering (`render_external_doc.py`) — Prefer JSON Injection Over Re-Typing**: Whenever drafting a new external proposal, concept note, or outreach template from canonical JSONs (`citations.json`, `grade_test1_results.json`, `pilot_feasibility.json`), use [render_external_doc.py](./scripts/render_external_doc.py) to inject verbatim references, `[Abstract Only]` tags, exact cell counts, QC caveats, MDEs, and decision tables via `{{...}}` slots instead of manually re-typing verified numbers or titles.
 3. **Balanced-Exploratory & Exact-Integer Sync**: Pull cohort/combined cell & sample counts directly from `grade_test1_results.json` (`summary_manifest`). Whenever citing exploratory metrics from an `INVALID / QC FAILED` run, report the disqualifying caveats in the same block (failed Validity Gate/Spearman `|r|`, primary null contrast, exact `n_case/n_ctrl`, and explicit `%` denominators).
 4. **Wet-Lab Pre-Draft Feasibility Script (`pilot_feasibility.py` -> `pilot_feasibility.json`)**: Before writing prose for a wet-lab pilot, run a lightweight Python script computing:
@@ -110,15 +110,15 @@ Run **ONLY** when drafting **any** external-facing deliverable — `collaborator
    - **Mutually exclusive 3-state decision partition** (`GO`, `INDETERMINATE / EXPAND`, `KILL`) covering every readout branch in `GO` with zero dead zones, plus operational clinical washout/inclusion and IRB/biosafety checks.
 5. **Deterministic Pre-Flight Gate (`external_proposal`)**: Validate proposals before calling `sdvas-auditor`:
    ```powershell
-   python .agents/skills/abductive-discovery/scripts/check_artifact.py --stage external_proposal --file artifacts/round_<n>/<proposal>.md --round-dir artifacts/round_<n>
+   python .agents/skills/abductive-discovery/scripts/check_artifact.py --stage external_proposal --file studies/<study>/artifacts/round_<n>/<proposal>.md --round-dir studies/<study>/artifacts/round_<n>
    ```
 
 ### Stage 5 (External Release Gate — Never Bypass for Send-Ready Files) — SDVAS v2.2.1 Assurance (`sdvas-audit`)
-Run **only** when preparing an external-facing deliverable (proposals, pitches, concept notes, outreach emails, biobank queries under `artifacts/round_<n>/outreach/*`, grant applications, preprints, or manuscript drafts) — **never** label an external file *"send-ready"* until it passes Stage 5, and do **not** run full SDVAS inside routine Engine 1–4 rounds. GitHub Actions CI (`.github/workflows/validate_artifacts.yml`) automatically runs `test_check_artifact.py` and `check_artifact.py` on every push/PR to `main`.
-1. Invoke `sdvas-auditor` (`model="inherit"`) using the [sdvas-audit](../sdvas-audit/SKILL.md) skill (`Mode 6` + `M9` for proposals/pitches/outreach, or `Mode 1` for full manuscripts), linking the draft and all underlying evidence files (`grade_test1_results.json`, `audit_turn1.md`, `citations.json`, `pilot_feasibility.json`, `data/papers/`).
+Run **only** when preparing an external-facing deliverable (proposals, pitches, concept notes, outreach emails, biobank queries under `studies/<study>/artifacts/round_<n>/outreach/*`, grant applications, preprints, or manuscript drafts) — **never** label an external file *"send-ready"* until it passes Stage 5, and do **not** run full SDVAS inside routine Engine 1–4 rounds. GitHub Actions CI (`.github/workflows/validate_artifacts.yml`) automatically runs unit tests, the Q2 qualification suite, and `check_artifact.py` on every push/PR to `main`.
+1. Invoke `sdvas-auditor` (`model="inherit"`) using the [sdvas-audit](../sdvas-audit/SKILL.md) skill (`Mode 6` + `M9` for proposals/pitches/outreach, or `Mode 1` for full manuscripts), linking the draft and all underlying evidence files (`grade_test1_results.json`, `audit_turn1.md`, `citations.json`, `pilot_feasibility.json`, `studies/<study>/data/papers/`).
 2. Validate the generated audit report deterministically:
    ```powershell
-   python .agents/skills/abductive-discovery/scripts/check_artifact.py --stage sdvas_audit --file artifacts/round_<n>/<doc_stem>_sdvas_audit.md --round-dir artifacts/round_<n>
+   python .agents/skills/abductive-discovery/scripts/check_artifact.py --stage sdvas_audit --file studies/<study>/artifacts/round_<n>/<doc_stem>_sdvas_audit.md --round-dir studies/<study>/artifacts/round_<n>
    ```
 3. Resolve any `Critical` or `Major` `ISS-###` items (if authorized via `Stage 8`), freeze the accepted version with the Stopping Declaration, and stop.
 

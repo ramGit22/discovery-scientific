@@ -58,12 +58,47 @@ TEST1_DIR.mkdir(parents=True, exist_ok=True)
 
 LEDGER_REL = LEDGER_PATH.relative_to(WORKSPACE).as_posix()
 PAPERS_REL = PAPERS_DIR.relative_to(WORKSPACE).as_posix()
+TMP_ROUND_DIR = (WORKSPACE / "tmp" / STUDY / f"round_{ROUND_NUM}") if STUDY else (WORKSPACE / "tmp" / f"round_{ROUND_NUM}")
+EXEC_MANIFEST_PATH = ROUND_DIR / "round_execution_manifest.json"
+
+
+def is_legacy_markdown_round(round_dir: Path) -> bool:
+    """
+    Return True only for pre-v1.7 Markdown-only rounds (`artifact_1.md` present without
+    `artifact_1.manifest.json` AND without `round_execution_manifest.json`), so mid-Phase-1
+    resumes of newly initialized rounds remain strict.
+    """
+    return (
+        (round_dir / "artifact_1.md").exists()
+        and not (round_dir / "artifact_1.manifest.json").exists()
+        and not (round_dir / "round_execution_manifest.json").exists()
+    )
+
+
+def write_execution_manifest(mode_completed: str) -> None:
+    if not (REQUIRE_MANIFEST or EXEC_MANIFEST_PATH.exists()):
+        return
+    exec_manifest = {
+        "study": STUDY,
+        "round": ROUND_NUM,
+        "mode_completed": mode_completed,
+        "dual_seed": DUAL_SEED,
+        "require_manifest": REQUIRE_MANIFEST,
+        "cutoff_date": CUTOFF_DATE,
+        "models": {
+            "evidence_model": EVIDENCE_MODEL,
+            "generator_model": GENERATOR_MODEL,
+            "critic_model": CRITIC_MODEL,
+            "validator_model": VALIDATOR_MODEL,
+            "heterogeneous_generator_vs_critic": GENERATOR_MODEL != CRITIC_MODEL,
+        },
+    }
+    EXEC_MANIFEST_PATH.write_text(json.dumps(exec_manifest, indent=2), encoding="utf-8")
+
 
 # Default to strict JSON sidecar manifests on newly initialized rounds while preserving
 # 100% backward compatibility with existing legacy Markdown-only rounds (e.g., round_1, round_2).
-_IS_LEGACY_MARKDOWN_ROUND = (
-    (ROUND_DIR / "artifact_1.md").exists() and not (ROUND_DIR / "artifact_1.manifest.json").exists()
-)
+_IS_LEGACY_MARKDOWN_ROUND = is_legacy_markdown_round(ROUND_DIR)
 REQUIRE_MANIFEST = (
     bool(args["require_manifest"])
     if args.get("require_manifest") is not None
@@ -186,12 +221,13 @@ async def run_seed_discover(seed_label: str, suffix: str) -> dict:
     )
     r2a = await disc(prompt_2a, a2a_schema)
 
+    seed_scratch = TMP_ROUND_DIR / f"blind_seed{suffix or '_std'}"
     prompt_2b = (
         f"Proceed to Turn 2B (Steps 7-9) for Round {ROUND_NUM}.\n"
         f"ACTIVE LENS: {seed_label}\n"
         f"{non_collapse}{cutoff_note()}"
-        f"You may run a quick Python dimensional sanity check (`biophysics_check.py`) if Bridge B uses quantitative parameters.\n"
-        f"IMPORTANT PHYSICAL BLINDING RULE: Do NOT write `artifact_2b*.md` into `{ROUND_DIR}` yet! "
+        f"If Bridge B uses quantitative parameters, run your Python dimensional sanity check strictly inside `{seed_scratch}/biophysics_check.py` (NEVER inside `{ROUND_DIR}` during parallel execution).\n"
+        f"IMPORTANT PHYSICAL BLINDING RULE: Do NOT write `artifact_2b*.md`, `biophysics_check.py`, or any hypothesis files into `{ROUND_DIR}` yet! "
         f"Return the COMPLETE raw Markdown contents of Artifact 2B in the `markdown` field of your finish JSON."
     )
     r2b = await disc(prompt_2b, a2b_schema)
@@ -207,8 +243,17 @@ async def run_seed_discover(seed_label: str, suffix: str) -> dict:
 
 async def run_pre_audit():
     target_file = ROUND_DIR / "target_problem.md"
+    mutation_file = ROUND_DIR / "artifact_3_mutation.md"
     if ROUND_NUM == 1 and not target_file.exists():
         raise RuntimeError(f"Missing `{target_file}`. Complete Prompt 0 (Human Wait Gate #1) first.")
+    if ROUND_NUM >= 2 and not (mutation_file.exists() or target_file.exists()):
+        raise RuntimeError(
+            f"Missing both `{mutation_file}` and `{target_file}` for Round {ROUND_NUM}. "
+            f"Copy Round {ROUND_NUM - 1}'s `artifact_3_mutation.md` into `{ROUND_DIR}` first."
+        )
+
+    # Lock round execution manifest BEFORE Phase 1 so mid-Phase-1 resumes retain REQUIRE_MANIFEST
+    write_execution_manifest("pre_audit_started")
 
     # Phase 1: Neutral Blinded Evidence Packet
     phase("Phase 1: Engine 1 Turn 1 — Neutral Evidence Packet")
@@ -338,23 +383,7 @@ async def run_pre_audit():
     await run_validated_turn(auditor, "audit_turn1", audit_t1, t1_audit_prompt)
     del auditor
 
-    if REQUIRE_MANIFEST or (ROUND_DIR / "round_execution_manifest.json").exists():
-        exec_manifest = {
-            "study": STUDY,
-            "round": ROUND_NUM,
-            "mode_completed": "pre_audit",
-            "dual_seed": DUAL_SEED,
-            "require_manifest": REQUIRE_MANIFEST,
-            "cutoff_date": CUTOFF_DATE,
-            "models": {
-                "evidence_model": EVIDENCE_MODEL,
-                "generator_model": GENERATOR_MODEL,
-                "critic_model": CRITIC_MODEL,
-                "validator_model": VALIDATOR_MODEL,
-                "heterogeneous_generator_vs_critic": GENERATOR_MODEL != CRITIC_MODEL,
-            },
-        }
-        (ROUND_DIR / "round_execution_manifest.json").write_text(json.dumps(exec_manifest, indent=2), encoding="utf-8")
+    write_execution_manifest("pre_audit")
 
     summary = {
         "status": "PAUSED_AT_HUMAN_WAIT_GATE_2",
@@ -410,6 +439,8 @@ async def run_post_audit():
     )
     await run_validated_turn(validator_agent, "validation_part2", val_p2, t2b_prompt)
     del validator_agent
+
+    write_execution_manifest("post_audit")
 
     summary = {
         "status": "PAUSED_AT_HUMAN_WAIT_GATE_3",

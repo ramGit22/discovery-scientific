@@ -319,8 +319,19 @@ def _build_positive_runners() -> dict[str, Callable[[Path], set[str]]]:
             sm_path.write_text(
                 json.dumps(
                     {
-                        "block_a": {"dim1_evidence_quality": 2, "dim2_causal_identification": 2, "dim5_feasibility": 3, "dim8_falsifiability": 3},
-                        "block_b": {"dim3_mechanistic_novelty": 3, "dim4_explanatory_breadth": 2, "dim6_translational_upside": 2, "dim7_cross_domain_synthesis": 2, "dim9_paradigm_leverage": 2},
+                        "block_a": {
+                            "dim1_evidence_quality": 2,
+                            "dim2_reproducibility": 2,
+                            "dim5_formal_causal_support": 1,
+                            "dim8_safety_selectivity_margins": 2,
+                        },
+                        "block_b": {
+                            "dim3_novelty_profile": 3,
+                            "dim4_explanatory_discriminating_power": 2,
+                            "dim6_feasibility_of_falsification": 3,
+                            "dim7_biophysical_translational_viability": 2,
+                            "dim9_expected_information_gain": 3,
+                        },
                         "primary_support_ids": ["[S1]"],
                         "final_decision": "PARK",
                         "handoff_file": "parked_lead.md",

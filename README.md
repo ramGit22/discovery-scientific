@@ -12,7 +12,7 @@ A Git-backed, multi-agent bioscience discovery pipeline designed to surface **hi
 1. **One-time check:** In Antigravity chat, type `/agents` and verify all 6 subagents appear (`bottleneck-scout`, `researcher-a`, `researcher-b`, `researcher-c`, `researcher-d`, `sdvas-auditor`).
 2. **Start a discovery run:** Open a fresh Antigravity chat in this workspace and paste:
    ```text
-   Using the abductive-discovery skill, run Step 0 (bottleneck-scout) for Round 1 on this broad bioscience topic:
+   Using the abductive-discovery skill for study "psoriasis_relapse" (under studies/psoriasis_relapse/), run Step 0 (bottleneck-scout) for Round 1 on this broad bioscience topic:
    [REPLACE WITH YOUR BROAD TOPIC, e.g., "Non-responder relapse after IL-23 withdrawal in psoriasis"]
    Stop at Human Wait Gate #1 and present Options 1-4.
    ```
@@ -24,12 +24,12 @@ A Git-backed, multi-agent bioscience discovery pipeline designed to surface **hi
 
 | Stage | Who Acts | Output File(s) |
 | :--- | :--- | :--- |
-| **Step 0 — Bottleneck Scout** | **You** provide a broad topic -> **Agent** mines failed trials & genetics gaps | Options 1–4 + Starter Kit |
-| **Human Wait Gate #1** | **You** pick Option 1–4 (or custom mix) | `artifacts/round_1/target_problem.md` |
-| **Engines 1 -> 2 -> 3A (`pre_audit`)** | **Fully Autonomous** (`run_discovery_round.py`): blinded `artifact_1.md` -> parallel blinded `critique_2a.md` + Dual-Seed `artifact_2a/2b` -> 6-Point Reality Audit & 5R Genetics -> Engine 3 Turn 1 live URL/citation audit | `artifact_1.md`, `artifact_2a/2b*.md`, `critique_2a.md`, `critique_part1/2.md`, `audit_turn1.md` |
-| **Human Wait Gate #2** | **You** review `audit_turn1.md` (and `citation-check-viewer` sidecar), optionally drop paywalled PDFs into `data/papers/`, and approve Turn 2 | Approved Turn 1 Audit |
-| **Engine 3B (`post_audit`)** | **Fully Autonomous**: EIG Test #1A + #1B design with Negative-Control Calibration -> Two-Block 0–3 Scorecard -> Final Ruling + Lockfile | `validation_part1/2.md`, plus `advance_brief.md` + `test1_protocol.lock.json` (or `artifact_3_mutation.md` / `closure_postmortem.md`) |
-| **Human Wait Gate #3** | **You** review the ruling: run **Test #1 + Engine 4 (`researcher-d`)** if `ADVANCE`, approve **Round 2** if `REVISE/DEFER`, review the **parked lead** (`parked_lead.md`, routed to wet-lab Test #2/#3) if `PARK`, or pick a new Option if `REJECT` (reserved for Hard Violations / valid FAILs — never for invalid or underpowered tests) | `artifact_4_grade.md`, `collaborator_pitch.md` (on PASS), `artifacts/discovery_ledger.md` |
+| **Step 0 — Bottleneck Scout** | **You** provide a study slug + broad topic -> **Agent** mines failed trials & genetics gaps | Options 1–4 + Starter Kit |
+| **Human Wait Gate #1** | **You** pick Option 1–4 (or custom mix) | `studies/<study>/artifacts/round_1/target_problem.md` |
+| **Engines 1 -> 2 -> 3A (`pre_audit`)** | **Fully Autonomous** (`run_discovery_round.py`): blinded `artifact_1.md` (+ sidecar manifest) -> parallel blinded `critique_2a.md` + Dual-Seed `artifact_2a/2b` -> 6-Point Reality Audit & 5R Genetics -> Engine 3 Turn 1 live URL/citation audit | `artifact_1.md`, `artifact_2a/2b*.md`, `critique_2a.md`, `critique_part1/2.md`, `audit_turn1.md` |
+| **Human Wait Gate #2** | **You** review `audit_turn1.md` (and `citation-check-viewer` sidecar), optionally drop paywalled PDFs into `studies/<study>/data/papers/`, and approve Turn 2 | Approved Turn 1 Audit |
+| **Engine 3B (`post_audit`)** | **Fully Autonomous**: EIG Test #1A + #1B design with Negative-Control Calibration -> Two-Block 0–3 Scorecard -> Final Ruling + Lockfile | `validation_part1/2.md`, plus `advance_brief.md` + `test1_protocol.lock.json` (or `artifact_3_mutation.md` / `parked_lead.md` / `closure_postmortem.md`) |
+| **Human Wait Gate #3** | **You** review the ruling: run **Test #1 + Engine 4 (`researcher-d`)** if `ADVANCE`, approve **Round 2** if `REVISE/DEFER`, review the **parked lead** (`parked_lead.md`, routed to wet-lab Test #2/#3) if `PARK`, or pick a new Option if `REJECT` (reserved for Hard Violations / valid FAILs — never for invalid or underpowered tests) | `artifact_4_grade.md`, `collaborator_pitch.md` (on PASS), `studies/<study>/artifacts/discovery_ledger.md` |
 
 ---
 
