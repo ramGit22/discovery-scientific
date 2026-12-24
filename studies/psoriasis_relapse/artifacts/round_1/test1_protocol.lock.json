@@ -1,0 +1,134 @@
+{
+  "round": 1,
+  "study": "psoriasis_relapse",
+  "hypothesis_id": "Model 1 (Repaired Perivascular CCR7+ IL23A+IL12B+ DC / Mast-Cell / Fibroblast Sanctuary) + Model 3 Wildcard (Repaired Q-A4 Pericellular ECM Drug Shadow) vs Model 2 (Null PK + ZFP36/ZFP36L2 ZIST + KLRB1/IL12RB1)",
+  "test_1a_source": "GSE252029 (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE252029; GPL13158; VOYAGE 1 Phase 3 Guselkumab vs Adalimumab W48 paired skin biopsies; n=13 continuous GUS, n=22 pooled GUS, n=10 ADA)",
+  "test_1b_triangulation": "GSE197056 (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE197056; GPL24676; ARROW Phase 2a Guselkumab n=17 vs Secukinumab n=17 W16 paired bulk RNA-seq) + GSE102725 (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE102725; GPL17586; PSORITUS 16w secukinumab + 16w randomized double-blind placebo withdrawal n=5 vs continued n=5)",
+  "contrast_direction": "Primary persistence contrast = within-subject paired log2(LS_post / NL_baseline) (WK_48 LS minus WK_0 NL in GSE252029; W16 LS minus BL NL in GSE197056; V9 W16 LS minus V2 NL in GSE102725); Validity Gate contrast = within-subject paired log2(LS_post / LS_baseline); Post-withdrawal rebound contrast in GSE102725 = mean(V14_Placebo - V9_W16_Cleared) [n=5] minus mean(V14_Verum - V9_W16_Cleared) [n=5]. Positive values indicate residual elevation above paired non-lesional skin (or rebound upon withdrawal); negative values indicate persistent suppression below non-lesional skin.",
+  "validity_gate": {
+    "applicable": true,
+    "marker": "Epidermal IL-17/IL-23 clearance 5-gene panel: KRT16, S100A7, PI3, DEFB4A, CXCL1",
+    "criterion": "GSE252029 Guselkumab continuous (n=13) & pooled (n=21): mean paired log2FC(WK_48 LS / WK_0 LS) <= -1.50 with paired p < 0.001 and >=4/5 genes <= -1.0; GSE197056 Guselkumab (n=15) & Secukinumab (n=16): mean paired log2FC(W16 LS / BL LS) <= -1.00 with paired p < 0.01; GSE102725 (n=10): mean paired log2FC(V9 / V2_LS) <= -1.50 (p < 0.001) AND withdrawal rebound Delta_rebound > +0.50."
+  },
+  "negative_control_calibration": {
+    "method": "null_panel + matched_background_permutation",
+    "markers_or_n_perm": [
+      "RPL13A",
+      "PPIA",
+      "HPRT1",
+      "TBP",
+      "POLR2A",
+      "RPLP0"
+    ],
+    "n_perm": 1000,
+    "seed": 42,
+    "criterion": "Dual Lock (Lipsitch Standard): (A) Null Panel |mean paired log2FC(LS_post / NL_BL)| < 0.25 with zero individual null genes having |log2FC| > 0.50 and p < 0.05; AND (B) Matched-Background Permutation Rank Test (n_perm=1000, seed=42, matched to NL_baseline expression deciles) requires empirical one-sided p_perm < 0.05 AND |candidate panel mean log2FC| >= 2.0 * |Null panel mean log2FC|."
+  },
+  "locked_panels": {
+    "validity_gate": [
+      "KRT16",
+      "S100A7",
+      "PI3",
+      "DEFB4A",
+      "CXCL1"
+    ],
+    "model_1": [
+      "CCL19",
+      "CCR7",
+      "IL4I1",
+      "CD200",
+      "LAMP3",
+      "IL23A",
+      "IL12B",
+      "TPSAB1",
+      "CPA3",
+      "KIT"
+    ],
+    "model_1a_myeloid_stromal": [
+      "CCL19",
+      "CCR7",
+      "IL4I1",
+      "CD200",
+      "LAMP3",
+      "IL23A",
+      "IL12B"
+    ],
+    "model_1b_mast_cell": [
+      "TPSAB1",
+      "CPA3",
+      "KIT"
+    ],
+    "model_2_null": [
+      "ZFP36",
+      "ZFP36L2",
+      "KLRB1",
+      "IL12RB1",
+      "IL23R"
+    ],
+    "model_2_zist_suppressed": [
+      "ZFP36",
+      "ZFP36L2"
+    ],
+    "model_2_t17_readiness": [
+      "KLRB1",
+      "IL12RB1",
+      "IL23R"
+    ],
+    "model_3_covariates": [
+      "COMP",
+      "COL1A1",
+      "COL6A5",
+      "DCN",
+      "VCAN",
+      "HAS2",
+      "LOXL2",
+      "TNC"
+    ],
+    "negative_control_null": [
+      "RPL13A",
+      "PPIA",
+      "HPRT1",
+      "TBP",
+      "POLR2A",
+      "RPLP0"
+    ]
+  },
+  "ensembl_id_map": {
+    "KRT16": "ENSG00000186832",
+    "S100A7": "ENSG00000143556",
+    "PI3": "ENSG00000124102",
+    "DEFB4A": "ENSG00000171711",
+    "CXCL1": "ENSG00000163739",
+    "CCL19": "ENSG00000172724",
+    "CCR7": "ENSG00000126353",
+    "IL4I1": "ENSG00000104951",
+    "CD200": "ENSG00000091972",
+    "LAMP3": "ENSG00000078081",
+    "IL23A": "ENSG00000110944",
+    "IL12B": "ENSG00000113302",
+    "TPSAB1": "ENSG00000172236",
+    "CPA3": "ENSG00000163751",
+    "KIT": "ENSG00000157404",
+    "ZFP36": "ENSG00000128016",
+    "ZFP36L2": "ENSG00000152518",
+    "KLRB1": "ENSG00000111796",
+    "IL12RB1": "ENSG00000096996",
+    "IL23R": "ENSG00000162594",
+    "COMP": "ENSG00000105664",
+    "COL1A1": "ENSG00000108821",
+    "COL6A5": "ENSG00000172752",
+    "DCN": "ENSG00000011465",
+    "VCAN": "ENSG00000038427",
+    "HAS2": "ENSG00000170961",
+    "LOXL2": "ENSG00000134013",
+    "TNC": "ENSG00000041982",
+    "RPL13A": "ENSG00000142541",
+    "PPIA": "ENSG00000196262",
+    "HPRT1": "ENSG00000165704",
+    "TBP": "ENSG00000112592",
+    "POLR2A": "ENSG00000181222",
+    "RPLP0": "ENSG00000089157"
+  },
+  "pass_cutoff": "Model 1 PASS: Validity Gate = PASS AND Negative-Control Calibration = PASS, AND in GSE252029 W48 Guselkumab (both full paired arm and molecular-responder subgroup with mean log2FC_VG <= -2.0) Model 1 full panel OR Sub-module 1a OR Sub-module 1b achieves mean paired log2FC(WK_48 LS / WK_0 NL) >= +0.35, paired one-sided p < 0.05, and p_perm < 0.05, AND replicates directionally in GSE197056 W16 Guselkumab (mean log2FC >= +0.35, p_perm < 0.05) OR shows selective post-withdrawal rebound in GSE102725 (Delta_rebound >= +0.35, p_perm < 0.05). Model 3 Wildcard parallel transcriptional PASS: 8-gene ECM panel achieves mean paired log2FC(WK_48 LS / WK_0 NL) >= +0.35, p < 0.05, p_perm < 0.05 in GSE252029 replicated in GSE197056 (>= +0.35).",
+  "fail_cutoff": "Model 1 FAIL: Validity Gate = PASS AND Negative-Control Calibration = PASS, YET in both GSE252029 (W48 Guselkumab) and GSE197056 (W16 Guselkumab) neither Model 1 sub-module shows residual elevation (mean paired log2FC < +0.15 or p_perm >= 0.10), AND in GSE102725 Model 1 shows no preferential withdrawal rebound (Delta_rebound < +0.25 or p_perm >= 0.10), while Model 2 (ZFP36/ZFP36L2 mean log2FC <= -0.35, p_perm < 0.05, or KLRB1/IL12RB1 >= +0.35) or Model 3 (ECM panel >= +0.35, p_perm < 0.05) passes specificity. Model 3 Wildcard active-transcription FAIL: 8-gene ECM panel normalizes to W0_NL (mean log2FC < +0.15, p_perm >= 0.10) at W48 (narrowing Model 3 strictly to passive protein turnover testable via wet-lab dOFM Test #2B). BORDERLINE / INCONCLUSIVE (+0.15 <= mean log2FC < +0.35, 0.05 <= p_perm < 0.10, cross-cohort sign discordance, or bulk dilution) invokes Park Rule rather than Reject."
+}

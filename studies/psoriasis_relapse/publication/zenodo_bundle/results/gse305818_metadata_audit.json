@@ -1,0 +1,11 @@
+{
+  "accession": "GSE305818",
+  "source_file": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE305nnn/GSE305818/matrix/GSE305818_series_matrix.txt.gz",
+  "audited_date": "2026-12-24",
+  "total_gsm_entries": 42,
+  "entries_with_treatment_field": 1,
+  "entries_missing_treatment_field": 41,
+  "entry_with_treatment_field": "GSM9574324 (8693-JF-6, treatment: baseline)",
+  "entries_with_week100_relapse_outcome": 0,
+  "conclusion": "Public GSM metadata in GSE305818_series_matrix.txt.gz omits Week 0 vs Week 52 treatment labels on 41/42 rows and omits Week 100 relapse/remission labels on 42/42 rows."
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.7",
+  "contains_hypotheses": false,
+  "sources": [
+    {
+      "id": "[S1]",
+      "identifier": "PMID:34279540 / PMC8292131 / DOI:10.1084/jem.20202345",
+      "year": 2021,
+      "category": "standard",
+      "evidence_state": "Retrieved",
+      "verbatim_quote": "we found that CD14+ DC3s increased in PSO lesional skin and co-produced IL1B and IL23A, which are pathological in PSO."
+    },
+    {
+      "id": "[S2]",
+      "identifier": "PMID:36917196 / PMC10145935 / DOI:10.1172/JCI160451",
+      "year": 2023,
+      "category": "standard",
+      "evidence_state": "Retrieved",
+      "verbatim_quote": "a total of 1,424 healthy skin ECs and 2,121 psoriatic skin ECs were used for further analysis"
+    },
+    {
+      "id": "[S3]",
+      "identifier": "PMID:43123486 / PMC13830431 / DOI:10.1186/s43556-026-00688-x",
+      "year": 2026,
+      "category": "standard",
+      "evidence_state": "Retrieved",
+      "verbatim_quote": "FOLR2 expression, the abundance of which was significantly reduced in psoriatic lesions compared with healthy skin."
+    },
+    {
+      "id": "[S4]",
+      "identifier": "PMID:40926620 / PMC12590347 / DOI:10.1111/all.70052",
+      "year": 2025,
+      "category": "standard",
+      "evidence_state": "Retrieved",
+      "verbatim_quote": "In the Liu et al. skin dataset comprising 4097 MCs across 15 clusters, four main MC pseudotime trajectories were found"
+    },
+    {
+      "id": "[S5]",
+      "identifier": "PMID:41904387 / PMC13151102 / DOI:10.1186/s10020-026-01462-z",
+      "year": 2026,
+      "category": "failed_null",
+      "evidence_state": "Retrieved",
+      "verbatim_quote": "cells coexpressing both IL23A and FCGR1A (CD64) transcripts were detected at low frequencies (0.4%, 0.3%, and 0.1%)"
+    },
+    {
+      "id": "[S6]",
+      "identifier": "PMID:42201600 / PMC13280268 / DOI:10.1007/s13555-026-01785-z",
+      "year": 2026,
+      "category": "failed_null",
+      "evidence_state": "Retrieved",
+      "verbatim_quote": "Long-term therapy was associated with longer DFR (median 211 vs. 111 days, log-rank p < 0.001)."
+    },
+    {
+      "id": "[S7]",
+      "identifier": "PMID:42191094 / NCT03020199 / DOI:10.1016/j.jaci.2026.04.028",
+      "year": 2026,
+      "category": "outlier_resilience",
+      "evidence_state": "Inspected",
+      "verbatim_quote": "disease-associated CpG methylation detected at baseline persisted despite treatment, but only in long-standing psoriasis."
+    },
+    {
+      "id": "[S8]",
+      "identifier": "PMID:35573685 / PMC9096112 / DOI:10.3389/fcell.2022.872688",
+      "year": 2022,
+      "category": "orthogonal",
+      "evidence_state": "Retrieved",
+      "verbatim_quote": "Mast cells were not identified by the unsupervised clustering method but were apparent when inspecting marker genes"
+    }
+  ]
+}

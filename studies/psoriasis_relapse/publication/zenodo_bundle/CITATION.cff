@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this reproducibility package, pre-registered protocols, or manuscript, please cite it as below."
+type: dataset
+title: "Multi-Trial Bulk and Single-Cell Re-Analysis of Post-IL-23p19 Blockade Psoriasis Skin: Code, Pre-Registered Protocols, and Verification Outputs"
+doi: "10.5281/zenodo.25612751"
+authors:
+  - family-names: "Karki"
+    given-names: "Ramesh"
+    orcid: "https://orcid.org/0009-0008-2340-5269"
+    affiliation: "Independent Researcher, Turku, Finland"
+    email: "karki_ram@hotmail.com"
+date-released: "2026-12-24"
+version: "1.0.0"
+license: "MIT AND CC-BY-4.0"
+keywords:
+  - psoriasis
+  - IL-23p19 blockade
+  - tissue memory
+  - post-withdrawal relapse
+  - single-cell RNA-seq
+  - negative-control calibration
+  - FOLR2 macrophages
+  - reproducibility

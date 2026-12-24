@@ -1,0 +1,2 @@
+NCBI dbSNP Database License Notification recorded on 2026-12-23.
+Users should review NCBI dbSNP terms and usage policies at https://www.ncbi.nlm.nih.gov/snp/ and https://www.ncbi.nlm.nih.gov/home/about/policies/.

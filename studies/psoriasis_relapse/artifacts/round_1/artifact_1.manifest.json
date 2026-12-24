@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.7",
+  "contains_hypotheses": false,
+  "sources": [
+    {
+      "id": "[S1]",
+      "identifier": "PMID:41381642; PMCID:PMC12819383; DOI:10.1038/s41467-025-67475-0; NCT05283135; GSE305818",
+      "year": 2025,
+      "category": "outlier_resilience",
+      "evidence_state": "Retrieved",
+      "verbatim_quote": "Remarkably, two patients (11.1%) demonstrated completely clear skin at week 100, 84 weeks following their last drug dose."
+    },
+    {
+      "id": "[S2]",
+      "identifier": "NCT02672852",
+      "year": 2020,
+      "category": "failed_null",
+      "evidence_state": "Analysed",
+      "verbatim_quote": "Week 104 sPGA 0/1: 7.1% (n=225) in Risankizumab/Placebo withdrawal arm vs 81.1% (n=111) continuous; Week 52 PASI 100: 30.2% vs 64.0%."
+    },
+    {
+      "id": "[S3]",
+      "identifier": "NCT03818035; PMID:39083288; DOI:10.1001/jamadermatol.2024.2463",
+      "year": 2024,
+      "category": "failed_null",
+      "evidence_state": "Analysed",
+      "verbatim_quote": "Part 3 withdrawal (W68-W220, N=273): PASI <3 retained in 7.5%/2.8% (<=2y) and 0.0%/1.5% (>2y); median time to PASI >5: 245/189 days."
+    },
+    {
+      "id": "[S4]",
+      "identifier": "PMID:38291032; PMCID:PMC10828502; DOI:10.1038/s41467-024-44994-w; GSE228421",
+      "year": 2024,
+      "category": "standard",
+      "evidence_state": "Retrieved",
+      "verbatim_quote": "IL-23 blockade causes marked gene expression shifts, with fibroblast and myeloid populations displaying the most extensive changes at day 3."
+    },
+    {
+      "id": "[S5]",
+      "identifier": "PMID:38892277; PMCID:PMC11172747; DOI:10.3390/ijms25116086; GSE137218",
+      "year": 2024,
+      "category": "failed_null",
+      "evidence_state": "Retrieved",
+      "verbatim_quote": "Interestingly, the IL-17A pathway in fibroblasts was still significantly upregulated in the resolved skin."
+    },
+    {
+      "id": "[S6]",
+      "identifier": "PMID:42191094; DOI:10.1016/j.jaci.2026.04.028; NCT03020199",
+      "year": 2026,
+      "category": "standard",
+      "evidence_state": "Inspected",
+      "verbatim_quote": "In contrast, disease-associated CpG methylation detected at baseline persisted despite treatment, but only in long-standing psoriasis."
+    },
+    {
+      "id": "[S7]",
+      "identifier": "PMID:40021644; DOI:10.1038/s41467-025-56719-8",
+      "year": 2025,
+      "category": "standard",
+      "evidence_state": "Retrieved",
+      "verbatim_quote": "We found 32.4% of heritability to be mediated by the cis-genetic component of gene expression levels across tissues."
+    },
+    {
+      "id": "[S8]",
+      "identifier": "PMID:41886579; DOI:10.1126/science.adz6830",
+      "year": 2026,
+      "category": "orthogonal",
+      "evidence_state": "Inspected",
+      "verbatim_quote": "We show that in mice, epidermal stem cells store lifelong, functional epigenetic records of psoriasis-like skin flares."
+    }
+  ]
+}

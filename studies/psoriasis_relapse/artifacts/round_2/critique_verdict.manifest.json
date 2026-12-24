@@ -1,0 +1,44 @@
+{
+  "dag": {
+    "exposure_X": "Biologic withdrawal (IL-23p19i / IL-17i pharmacokinetic washout below tissue IC50) plus sub-threshold basal cutaneous stimulus",
+    "mediator_M": "Cell-intrinsic dermal FOLR2+ resident macrophage brake deficit and rare poised KLRB1+/IL23R+/CXCR6+ T17 disinhibition (Model 1, narrowed) OR active ongoing IGFBP7hi C1/C2 capillary endothelial glycocalyx thinning below h_g <= 50 nm exposing luminal ICAM1 (Model 3 Wildcard)",
+    "outcome_Y": "Exact-site chronic plaque psoriasis relapse (PASI 90 / PASI 100 loss at Months 4-24 off drug)",
+    "confounders_C": [
+      "Baseline patient age, disease duration, number of prior biologics, and drug class allocation ([S6])",
+      "Epidermal acanthosis/thickness fraction and high dermal fibroblast background expression of ITGA1/ITGAE/IGFBP7/FOSL1 (Artifact 1 Step 3.2; [R1-E4])",
+      "Tissue dissociation protocol, cryopreservation status (GSE147424 0% mast cells), 2:1 dermis:epidermis recombination, and donor ethnicity/vitamin D3 exposure ([S1], [S2], [S4], [S8])",
+      "Baseline PASI, PASI 90 clearance depth, Week-4 early response, BMI, and exogenous relapse triggers ([C6], [C7])",
+      "Un-deconvolved whole-biopsy epidermal/dermal cell composition in STEPIn methylation ([S7])"
+    ],
+    "colliders_S": [
+      "Clinical-trial continuation (4-6 yr) vs. reimbursed-practice (<=2.5 yr) cohort retention ([S6])",
+      "Week 16-52 PASI 90 / PASI 100 clinical-responder withdrawal eligibility gate ([R1-S1]-[R1-S3], [S7], [C3])",
+      "Single-cell viability through enzymatic dissociation/cryopreservation or 48 h crawl-out plus unsupervised cluster detection gate ([S1], [S4], [S8])"
+    ]
+  },
+  "reality_audit": {
+    "subcellular_topology": "Demonstrated",
+    "tissue_expression": "Demonstrated",
+    "concentration_affinity": "Unmeasured White Space",
+    "timescale_match": "Unresolved",
+    "human_orthology": "Supported Extrapolation",
+    "prior_art_safety": "Unresolved",
+    "human_genetics_5r": "Unmeasured White Space"
+  },
+  "models": {
+    "model_1": {
+      "name": "Cell-Intrinsic Dermal FOLR2+ Macrophage Brake Deficit & Rare Poised KLRB1+/IL23R+/CXCR6+ T17 Disinhibition (Repaired/Narrowed)",
+      "survives": true,
+      "has_hard_violation": false
+    },
+    "model_2_null": {
+      "name": "PK Washout + Persistent CLA-CD49a+ / Low-Copy TRM + Clinical Confounders & Exogenous Triggers"
+    },
+    "model_3_wildcard": {
+      "name": "Q-STD-1: Active IGFBP7hi C1/C2 Capillary Endothelial Glycocalyx Polymer-Brush Adhesion Cliff (Repaired/Skin-Localized)",
+      "survives": true,
+      "has_hard_violation": false,
+      "is_white_space": true
+    }
+  }
+}

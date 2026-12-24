@@ -1,0 +1,15 @@
+{
+  "study": "psoriasis_relapse",
+  "round": 1,
+  "mode_completed": "post_audit",
+  "dual_seed": true,
+  "require_manifest": true,
+  "cutoff_date": null,
+  "models": {
+    "evidence_model": "inherit",
+    "generator_model": "inherit",
+    "critic_model": "inherit",
+    "validator_model": "inherit",
+    "heterogeneous_generator_vs_critic": false
+  }
+}

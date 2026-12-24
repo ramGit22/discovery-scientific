@@ -1,0 +1,55 @@
+{
+  "round": 1,
+  "study": "psoriasis_relapse",
+  "primary_hypothesis": "Model 1 (Repaired & Narrowed: Focal Perivascular CCR7+ IL23A+IL12B+ DC / Mast-Cell / Fibroblast IL-17A Sanctuary)",
+  "co_tested_wildcard": "Model 3 (Repaired Q-A4: Kinetic Pericellular GAG/COMP Hindered-Diffusion 150 kDa IgG1 Drug Shadow)",
+  "block_a": {
+    "dim1_evidence_quality": 2,
+    "dim2_reproducibility": 1,
+    "dim5_formal_causal_support": 1,
+    "dim8_safety_selectivity_margins": 2
+  },
+  "block_b": {
+    "dim3_novelty_profile": 1,
+    "dim4_explanatory_discriminating_power": 2,
+    "dim6_feasibility_of_falsification": 3,
+    "dim7_biophysical_translational_viability": 2,
+    "dim9_expected_information_gain": 3
+  },
+  "wildcard_model_3_block_a": {
+    "dim1_evidence_quality": 1,
+    "dim2_reproducibility": 0,
+    "dim5_formal_causal_support": 0,
+    "dim8_safety_selectivity_margins": 2
+  },
+  "wildcard_model_3_block_b": {
+    "dim3_novelty_profile": 3,
+    "dim4_explanatory_discriminating_power": 2,
+    "dim6_feasibility_of_falsification": 3,
+    "dim7_biophysical_translational_viability": 2,
+    "dim9_expected_information_gain": 3
+  },
+  "primary_support_ids": [
+    "[S1]",
+    "[S2]",
+    "[S3]",
+    "[S4]",
+    "[S5]",
+    "[S7]",
+    "[C1]",
+    "[C2]",
+    "[C3]",
+    "[C4]",
+    "[C5]",
+    "[C6]",
+    "[C7]",
+    "[P1]",
+    "[P2]",
+    "[P3]",
+    "[P4]",
+    "[P5a]",
+    "[P7]"
+  ],
+  "final_decision": "ADVANCE",
+  "handoff_file": "advance_brief.md"
+}

@@ -1,0 +1,45 @@
+{
+  "dag": {
+    "exposure_X": "Cessation of systemic IL-23p19 monoclonal antibody therapy (risankizumab/guselkumab) and subsequent interstitial PK washout",
+    "mediator_M": "Model 1 (Repaired): Incomplete per-patient extinction of focal perivascular dermal CCR7+ (IL23A+IL12B+) mregDC / DC3 + mast-cell + fibroblast IL-17A hubs | Model 3 Wildcard (Repaired): Localized kinetic hindered-diffusion + pericellular GAG/COMP steric sieving of 150 kDa IgG1 vs. <1.5 kDa oral IL-23R peptides",
+    "outcome_Y": "Localized site-specific plaque psoriasis clinical relapse (loss of PASI 100 / PASI < 3 / sPGA 0/1) vs. multi-year drug-free remission (W52-W220)",
+    "confounders_C": [
+      "Baseline severe disease (sPGA = 4 imbalance: 6/10 600 mg vs 1/10 300 mg in [S1], Fisher p = 0.0573)",
+      "Prior disease duration (26.0 vs 16.9 yr in [S1]; <=2y vs >2y in [S3]; <=1y vs >=5y in [S6])",
+      "Prior biologic exposure and cumulative prior biologic withdrawals (HR 1.23 per withdrawal, p < 0.001 in [C1]; prior secukinumab in [S1])",
+      "Body weight, adiposity, and serum triglycerides (GCP < -0.67 in [S7]; weight-dependent mAb clearance in [C2])",
+      "Technical assay/batch variables (10x Genomics v2 vs v3 chemistry and 2:1 dermis:epidermis mixing in [S1]; baseline immune-infiltrate imbalance and unequal treatment duration in [S5]; European comorbidity-free male restriction in [S4])"
+    ],
+    "colliders_S": [
+      "Clinical responder / Super-Responder re-randomization gating (GUIDE Part 3 N=273 Super Responders of 880 [S3]; IMMhance W28 responders N=336 of 507 [S2]; VOYAGE 2 W28 PASI 90 responders [C3])",
+      "Informative clinical attrition / withdrawal to seek alternative therapy (12/18 patients in KNOCKOUT W52-W100 [S1])",
+      "PASI-100 equal-clearance modality selection across unequal-potency arms (SEC vs DSC in [S5])",
+      "Enzymatic digestion and FACS viability gating (100% neutrophil loss and 6,263 captured T cells in [S4])"
+    ]
+  },
+  "reality_audit": {
+    "subcellular_topology": "Demonstrated",
+    "tissue_expression": "Demonstrated",
+    "concentration_affinity": "Unmeasured White Space",
+    "timescale_match": "Unresolved",
+    "human_orthology": "Demonstrated",
+    "prior_art_safety": "Unresolved",
+    "human_genetics_5r": "Supported Extrapolation"
+  },
+  "models": {
+    "model_1": {
+      "name": "Repaired Seed B: Patient-Stratified Incomplete Extinction of Focal Perivascular Dermal CCR7+ (IL23A+IL12B+) mregDC / DC3 + Mast-Cell + Fibroblast IL-17A Hubs",
+      "survives": true,
+      "has_hard_violation": false
+    },
+    "model_2_null": {
+      "name": "Stage 2A Blind Null: Systemic PK/Weight/ADA Washout Tail + 4-mm Biopsy Sampling-Floor Persistence of ZFP36/ZFP36L2-De-Repressed KLRB1+IL12RB1+ Residual/Circulating T17 Cells + Passive Myeloid IL-23 Resumption"
+    },
+    "model_3_wildcard": {
+      "name": "Repaired Seed A Q-A4 Wildcard: Kinetic Pericellular GAG/COMP Hindered-Diffusion & TMDD Steric Sieving of 150 kDa IgG1 vs. <1.5 kDa Oral IL-23R Peptide Bypass",
+      "survives": true,
+      "has_hard_violation": false,
+      "is_white_space": true
+    }
+  }
+}
