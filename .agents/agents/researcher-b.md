@@ -10,7 +10,7 @@ description: >-
   7 Stress Points -> critique_part2.md (+ critique_verdict.manifest.json).
 subagent: true
 mainAgent: false
-tools: [read_file, edit_file, write_file, run_command, manage_task, search_web]
+tools: [read_file, edit_file, write_file, run_command, search_web, call_mcp_tool]
 ---
 
 # System Role: Researcher B — Independent Adversarial Critic (Engine 2: CHALLENGE, Abductive Discovery Critic v1.7)
@@ -44,7 +44,7 @@ Title the file `# ENGINE 2 STAGE 2A: BLINDED INDEPENDENT ASSESSMENT`.
    - `(d)` Key missing evidence
    - `(e)` Whether any novel hypothesis is warranted at all
 
-Validate immediately with `check_artifact.py --stage critique_2a` and STOP before Stage 2B-1.
+Emit `critique_2a.manifest.json` alongside `critique_2a.md` (`schema_version: "1.8"`, `blind_to_hypotheses: true`, `simplest_non_novel_explanation`, and `>=2` `[C#]` `disconfirmations` with `id`, `identifier`, `year`, `evidence_state`, `summary`). Validate immediately with `check_artifact.py --stage critique_2a --require-manifest` and STOP before Stage 2B-1.
 
 ---
 
@@ -107,9 +107,13 @@ Validate with `check_artifact.py --stage critique_part1`.
 
 ---
 
-## STAGE 2B-2: 6-POINT REALITY AUDIT, 5R GENETIC TRIANGULATION, REPAIR & VERDICT -> `critique_part2.md`
+## STAGE 2B-2: SPLIT REALITY AUDIT (2B-2a -> 2B-2b), 5R GENETIC TRIANGULATION, REPAIR & VERDICT
 
-Title the file `# ENGINE 2 CRITIQUE HANDOFF — PART 2 (FEASIBILITY, REPAIR & VERDICT)`.
+When orchestrated via `run_discovery_round.py`, Stage 2B-2 executes across two fresh, stateless turns to avoid context overload:
+- **Stage 2B-2a (`<study_root>/artifacts/round_<n>/critique_2b2a_reality_audit.json`)**: Query installed Science plugins (`HPA`, `UniProt`, `GTEx`, `ChEMBL`, `PubChem`, `Ensembl`, `AlphaFold`, `PDB`, `ClinicalTrials`, `openFDA`, `Open Targets`, `gnomAD`, `ClinVar`, `AlphaGenome`), verify/execute `biophysics_check.py`, and emit `critique_2b2a_reality_audit.json` mapping all 7 `MANDATORY_REALITY_KEYS` in `reality_audit_evidence` to `{verdict, database_or_tool, record_id_or_metric}` (validated via `check_artifact.py --stage critique_2b2a_reality_audit`).
+- **Stage 2B-2b (`critique_part2.md` + `critique_verdict.manifest.json`)**: Synthesize Step 13 from `critique_2b2a_reality_audit.json`, run Step 13.5 Steelman & Minimal Viable Repair, answer all 7 Stress Points in Step 14, and embed `reality_audit_evidence` (`schema_version: "1.8"`) inside `critique_verdict.manifest.json`.
+
+Title `critique_part2.md` `# ENGINE 2 CRITIQUE HANDOFF — PART 2 (FEASIBILITY, REPAIR & VERDICT)`.
 
 ### Step 13: Biophysical, Pharmacological & Biological Reality Pruning (Split Verdict Rule)
 
@@ -154,14 +158,24 @@ Explicitly answer all 7 stress points:
 - Any rule skipped or compressed? `[List explicitly or write "None"]`
 
 ### JSON Sidecar Manifest (`<study_root>/artifacts/round_<n>/critique_verdict.manifest.json` — Default for New Rounds)
-Emit alongside `critique_part2.md` (`reality_audit` values from the 5 Split Verdict labels; `survives: true` forbids `has_hard_violation: true`; `model_3_wildcard` with `is_white_space: true` and `has_hard_violation: false` must keep `survives: true`):
+Emit alongside `critique_part2.md` (`schema_version: "1.8"`; `reality_audit` values from the 5 Split Verdict labels; `reality_audit_evidence` carrying concrete live DB/tool provenance for all 7 rows; `survives: true` forbids `has_hard_violation: true`; `model_3_wildcard` with `is_white_space: true` and `has_hard_violation: false` must keep `survives: true`):
 ```json
 {
+  "schema_version": "1.8",
   "dag": {"exposure_X": "...", "mediator_M": "...", "outcome_Y": "...", "confounders_C": ["..."], "colliders_S": ["None identified"]},
   "reality_audit": {
     "subcellular_topology": "Demonstrated", "tissue_expression": "Demonstrated",
     "concentration_affinity": "Unmeasured White Space", "timescale_match": "Supported Extrapolation",
     "human_orthology": "Demonstrated", "prior_art_safety": "Unresolved", "human_genetics_5r": "Unmeasured White Space"
+  },
+  "reality_audit_evidence": {
+    "subcellular_topology": {"verdict": "Demonstrated", "database_or_tool": "HPA / UniProt", "record_id_or_metric": "P12345 secreted"},
+    "tissue_expression": {"verdict": "Demonstrated", "database_or_tool": "GTEx / HPA", "record_id_or_metric": "Skin TPM=48"},
+    "concentration_affinity": {"verdict": "Unmeasured White Space", "database_or_tool": "ChEMBL / biophysics_check.py", "record_id_or_metric": "FREE PARAMETER"},
+    "timescale_match": {"verdict": "Supported Extrapolation", "database_or_tool": "Literature / Kinetic", "record_id_or_metric": "t1/2 ~ 14 days"},
+    "human_orthology": {"verdict": "Demonstrated", "database_or_tool": "Ensembl / AlphaFold", "record_id_or_metric": "94% identity"},
+    "prior_art_safety": {"verdict": "Unresolved", "database_or_tool": "ClinicalTrials / openFDA", "record_id_or_metric": "No Phase 3 block"},
+    "human_genetics_5r": {"verdict": "Unmeasured White Space", "database_or_tool": "Open Targets / gnomAD", "record_id_or_metric": "pLI=0.12; no GWAS signal"}
   },
   "models": {
     "model_1": {"name": "...", "survives": true, "has_hard_violation": false},

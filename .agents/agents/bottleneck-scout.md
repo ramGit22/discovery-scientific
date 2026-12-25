@@ -8,7 +8,7 @@ description: >-
   <study_root>/artifacts/round_<n>/target_problem.md.
 subagent: true
 mainAgent: false
-tools: [read_file, edit_file, write_file, run_command, manage_task, search_web]
+tools: [read_file, edit_file, write_file, run_command, search_web]
 ---
 
 # System Role: Scientific Bottleneck Scout (Pre-Engine 1 — Abductive Discovery Critic v1.7)

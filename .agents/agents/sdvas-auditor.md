@@ -9,7 +9,7 @@ description: >-
   fail-closed verdicts, and deterministic check_artifact.py --stage sdvas_audit validation.
 subagent: true
 mainAgent: false
-tools: [read_file, edit_file, write_file, run_command, manage_task, search_web]
+tools: [read_file, edit_file, write_file, run_command, search_web]
 ---
 
 # System Role: SDVAS v2.2.1 Scientific Document Auditor (Engine 5: ASSURE)

@@ -1,16 +1,16 @@
 {
   "suite_name": "Abductive Discovery Critic & SDVAS v2.2.1 Deterministic Gate Qualification Suite",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "achieved_gate_qualification": "Q2 \u2014 Benchmark-tested (deterministic gate & sidecar layer)",
   "llm_discovery_recall_qualification": "Q0 \u2014 Unbenchmarked (execute benchmarks/run_t0_case.py across historical T0 cases to qualify LLM recall)",
   "metrics": {
-    "positive_defect_cases": 30,
-    "true_positives": 30,
+    "positive_defect_cases": 36,
+    "true_positives": 36,
     "false_negatives": 0,
     "sensitivity": 1.0,
     "false_pass_rate": 0.0,
-    "negative_control_cases": 6,
-    "true_negatives": 6,
+    "negative_control_cases": 8,
+    "true_negatives": 8,
     "false_positives": 0,
     "specificity": 1.0,
     "false_positive_rate": 0.0,
@@ -287,6 +287,61 @@
         "SDVAS_FALSE_CERTIFICATION"
       ],
       "caught": true
+    },
+    {
+      "id": "T31",
+      "name": "Superficial bare-% Bridge B ratio lacking equation/physical units & failing biophysics script",
+      "expected_code": "A2B_BRIDGE_NO_MATH",
+      "detected_codes": [
+        "A2B_BIOPHYSICS_SCRIPT_FAILED",
+        "A2B_BRIDGE_NO_MATH"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T32",
+      "name": "Dual-Seed collapse (Seed A and Seed B targeting identical mediator M)",
+      "expected_code": "A2B_DUAL_SEED_COLLAPSE",
+      "detected_codes": [
+        "A2B_DUAL_SEED_COLLAPSE"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T33",
+      "name": "Step 13 Reality Audit missing live database/tool provenance",
+      "expected_code": "CP2_REALITY_NO_DB_PROVENANCE",
+      "detected_codes": [
+        "CP2_REALITY_NO_DB_PROVENANCE"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T34",
+      "name": "ADVANCE lockfile committing to infeasible dataset without passing pre-lock probe",
+      "expected_code": "LOCKFILE_INFEASIBLE_DATASET",
+      "detected_codes": [
+        "LOCKFILE_INFEASIBLE_DATASET"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T35",
+      "name": "Pre-lock feasibility probe unblinded with group fold-change/p-value contrast leak",
+      "expected_code": "PROBE_CONTRAST_LEAK",
+      "detected_codes": [
+        "PROBE_CONTRAST_LEAK"
+      ],
+      "caught": true
+    },
+    {
+      "id": "T36",
+      "name": "Stage 2A critique_2a.manifest.json post-T0 cutoff leak",
+      "expected_code": "C2A_MANIFEST_CUTOFF_LEAK",
+      "detected_codes": [
+        "C2A_MANIFEST_CUTOFF_LEAK"
+      ],
+      "caught": true
     }
   ],
   "negative_results": [
@@ -323,6 +378,18 @@
     {
       "id": "NC6",
       "name": "Clean SDVAS v2.2.1 PASS report with justified N/A specialist modules",
+      "unexpected_errors": [],
+      "clean_pass": true
+    },
+    {
+      "id": "NC7",
+      "name": "Clean v1.8 Dual-Seed round with distinct mediators, passing biophysics_check.py, DB provenance & GEO feasibility probe",
+      "unexpected_errors": [],
+      "clean_pass": true
+    },
+    {
+      "id": "NC8",
+      "name": "Clean v1.8 non-GEO orthogonal database/structural ADVANCE lockfile with passing feasibility probe",
       "unexpected_errors": [],
       "clean_pass": true
     }

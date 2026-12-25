@@ -1,21 +1,24 @@
 ---
 name: abductive-discovery
 description: >-
-  Orchestrates the Abductive Discovery Critic v1.7 bioscience discovery pipeline in Google Antigravity
-  using 6 custom subagents (bottleneck-scout, researcher-a, researcher-b, researcher-c, researcher-d,
-  sdvas-auditor), user-selected model inheritance (`inherit`), physically blinded run_workflow parallelism,
-  deterministic check_artifact.py & JSON sidecar manifest gates, installed Science plugins, and 3 strategic
-  Human Wait Gates. Use when running a bioscience discovery round, bottleneck scouting, hypothesis
-  stress-testing, live citation auditing, or pre-registered Test #1 grading.
+  Orchestrates the Abductive Discovery Critic v1.8 bioscience discovery pipeline in Google Antigravity
+  using 7 custom subagents (bottleneck-scout, researcher-a, researcher-b, researcher-c, researcher-d,
+  sdvas-auditor, peer-reviewer), user-selected model inheritance (`inherit`) with optional `neon_first`
+  and `hybrid` routing + confidence-based escalation, nonce-isolated physically blinded `run_workflow`
+  parallelism, blinded pre-lock dataset feasibility probing (`probe_dataset_feasibility.py`), compact
+  `context_digest.py` + `assay_gotchas.json` compression, deterministic `check_artifact.py` & JSON
+  sidecar manifest gates (`T01-T36`), installed Science plugins, and 3 strategic Human Wait Gates. Use
+  when running a bioscience discovery round, bottleneck scouting, hypothesis stress-testing, live
+  citation auditing, or pre-registered Test #1 grading.
 ---
 
 # Abductive Discovery Critic v1.7 — Orchestrator Skill
 
 This skill replaces the manual browser Order of Operations with a Git-backed, file-driven Antigravity pipeline engineered for **maximum true biological novelty** and **minimum wasted effort on faulty LLM hypotheses**.
 
-## Model Selection (User-Selected Model by Default)
+## Model Selection & Routing Profiles (User-Selected Model by Default)
 
-Always default to `model="inherit"` (or omit `model`) in `invoke_subagent` and `run_workflow` so every subagent runs on **the user's currently selected chat model**. Only pass a different model (or `model` / `fast_model` / `deep_model` in `run_discovery_round.py` `Args`) if the user explicitly asks to override it.
+Always default to `profile="inherit"` / `model="inherit"` in `invoke_subagent` and `run_workflow` so every subagent runs on **the user's currently selected chat model**. When the user explicitly requests fast-model optimization, pass `"profile": "neon_first"` (runs all stages on `fast_model`, defaulting to `"Gemini Neon (High)"`, with automatic confidence-based escalation to `escalation_model`, defaulting to `"Gemini Carbon (High)"`, on exhausted retries, Dual-Seed collapse, or `>=3` unresolved Stage 2B-2a reality-audit rows) or `"profile": "hybrid"` (routes mechanical/evidence/DB-lookup/design turns to `fast_model` and high-judgment tournament/verdict/scorecard turns to `deep_model`). All model strings remain overridable via `Args`.
 
 | Stage / Subagent | Default Model | Notes |
 | :--- | :--- | :--- |
@@ -51,23 +54,28 @@ Launch [run_discovery_round.py](./scripts/run_discovery_round.py) using `run_wor
   "round_num": 1,
   "mode": "pre_audit",
   "dual_seed": true,
+  "profile": "inherit",
   "cutoff_date": null,
   "max_retries": 2
 }
 ```
-*(Set `"dual_seed": false` for targeted Round 2 mutations to save quota.)*
+*(Set `"dual_seed": false` for targeted Round 2 mutations; optionally set `"profile": "neon_first"` or `"hybrid"` when explicitly requested.)*
 
-What `run_discovery_round.py` executes automatically (with **Checkpointed Resumability** — any stage whose artifact already passes `check_artifact.py` is skipped automatically on resume):
-1. **Phase 1 (`researcher-a`, `model="inherit"`)**: Builds blinded `artifact_1.md` (5–8 `[S#]` sources meeting the Mandatory Composition Quota, OA full-text/supplement mining, cross-DB raw metrics, zero hypotheses) -> validates with `check_artifact.py`.
+What `run_discovery_round.py` executes automatically (with **Checkpointed Resumability** and lazy `agent()` creation so skipped checkpoints never fail `run_workflow`):
+1. **Phase 1 (`researcher-a`)**: Builds blinded `artifact_1.md` + `artifact_1.manifest.json` (5–8 `[S#]` sources meeting the Mandatory Composition Quota, OA full-text/supplement mining, cross-DB raw metrics, zero hypotheses) -> validates with `check_artifact.py`.
 2. **Phase 2 (Physically Blinded `parallel()`)**:
-   - Stateful `researcher-b` (`model="inherit"`) executes Stage 2A reading **ONLY** `artifact_1.md` -> writes `critique_2a.md` (`[C#]` 2025–2026 disconfirmation searches + simplest non-novel explanation).
-   - Concurrently, `researcher-a` (`model="inherit"`) runs Dual-Seeded **Seed A** (Biophysical/Mechanical/Energetic) and **Seed B** (Compartmental/Evolutionary/Dynamical) Turn 2A -> Turn 2B (or `Standard`) into isolated return payloads so `researcher-b` physically cannot see any hypotheses during Stage 2A.
-   - After `parallel()` completes, `artifact_2a*.md` and `artifact_2b*.md` are written to `studies/<study>/artifacts/round_<n>/` and validated by `check_artifact.py`.
-3. **Phase 3 (Statefully Unlocked `researcher-b`, `model="inherit"`)**: Unlocks `artifact_2a*.md` + `artifact_2b*.md` in the same `researcher-b` conversation -> writes `critique_part1.md` (DAGs, Pairwise Tournament, Wildcard Seat, Functional-Synonym Prior-Art) -> writes `critique_part2.md` (+ `critique_verdict.manifest.json`, 6-Point Biological Reality Audit, 5R Genetic Triangulation, `biophysics_check.py`, Wildcard White-Space Protection, Step 13.5 Steelman, Step 14 Verdict) -> validates each with `check_artifact.py`.
-4. **Phase 4 (`researcher-c` Turn 1, `model="inherit"`)**: Executes Step 17 Live Citation, Quote, Prior-Art (`[P#]`), and Execution Log Audit -> writes `audit_turn1.md` (+ `citations.json`) -> validates URL presence for every `Verified Match` with `check_artifact.py` -> **HALTS for Human Wait Gate #2**.
+   - Fresh stateless `researcher-b` executes Stage 2A reading **ONLY** `artifact_1.md` -> writes `critique_2a.md` + `critique_2a.manifest.json` (`[C#]` 2025–2026 disconfirmation searches + simplest non-novel explanation).
+   - Concurrently, `researcher-a` runs Dual-Seeded **Seed A** and **Seed B** (or `Standard`) Turn 2A -> Turn 2B writing clean UTF-8 files (`artifact_2a*.md`, `artifact_2b*.md`, `artifact_2b*.manifest.json`, `biophysics_check*.py`) into per-run nonce-isolated `tmp/<study>/round_<n>/blind_<nonce>_seed_*/` folders so `ROUND_DIR` remains physically devoid of hypotheses during Stage 2A without 40 KB JSON-string escaping.
+   - In Phase 2B, `biophysics_check*.py` is promoted and verified (`exit code 0`), files move to `ROUND_DIR`, `check_artifact.py` validates every artifact, and **Dual-Seed Non-Collapse** (`A2B_DUAL_SEED_COLLAPSE`) automatically escalates Seed B if it converged on Seed A's mediator `M`.
+3. **Phase 3 (Stateless Context-Engineered `researcher-b` Split: `2B-1` -> `2B-2a` -> `2B-2b`)**:
+   - `context_digest.py` generates a compact `<8 KB` Phase 3 digest plus matched tissue/assay pitfalls from `references/assay_gotchas.json`.
+   - Fresh stateless Stage `2B-1` writes `critique_part1.md` (DAGs, Pairwise Tournament, Wildcard Seat, Functional-Synonym Prior-Art).
+   - Fresh stateless Stage `2B-2a` executes live database queries (`HPA`, `GTEx`, `Open Targets`, `gnomAD`, `ClinVar`, `ChEMBL`, `UniProt`, `AlphaFold`) + `biophysics_check.py` -> writes `critique_2b2a_reality_audit.json`.
+   - Fresh stateless Stage `2B-2b` consumes `critique_part1.md` + `critique_2b2a_reality_audit.json` (auto-escalating on `>=3` `Unresolved` rows) -> writes `critique_part2.md` + `critique_verdict.manifest.json` (`schema_version: "1.8"` with DB provenance).
+4. **Phase 4 (`researcher-c` Turn 1)**: Executes Step 17 Live Citation, Quote, Prior-Art (`[P#]`), and Execution Log Audit -> writes `audit_turn1.md` + `citations.json` -> validates URL presence for every `Verified Match` -> **HALTS for Human Wait Gate #2**.
 
-### Human Wait Gate #2 — Live Audit Inspection & Optional PDF Rescue
-1. Present `studies/<study>/artifacts/round_<n>/audit_turn1.md` (and open `citation-check-viewer` with its `sidecar://` link if generated).
+### Human Wait Gate #2 — Live Audit Inspection, Triage Card & Optional PDF Rescue
+1. Present `studies/<study>/artifacts/round_<n>/wait_gate_triage.md` (auto-generated zero-LLM-token 1-page advisory card covering `0.1x–10x` biophysics sensitivity, PubMed MeSH species/in-vitro alerts, HPA single-cell `nTPM` checks, and PubMed `(Disease AND Target)` co-citation counts) alongside `studies/<study>/artifacts/round_<n>/audit_turn1.md` (and open `citation-check-viewer` with its `sidecar://` link if generated).
 2. Let the user review `UNVERIFIED — Paywall or Snippet Truncated` rows and optionally drop missing full-text PDFs into `studies/<study>/data/papers/` (or paste verbatim quotes) to rescue key claims.
 3. Wait for explicit user approval to proceed to Turn 2A/2B.
 
@@ -82,7 +90,7 @@ Run [run_discovery_round.py](./scripts/run_discovery_round.py) with:
   "max_retries": 2
 }
 ```
-This runs `researcher-c` (`model="inherit"`) Turn 2A (`validation_part1.md`: EIG matrix, Test #1A + Test #1B orthogonal triangulation, Negative-Control Specificity Calibration, cross-checked against `audit_turn1.md` for zero UNVERIFIED leaks) and Turn 2B (`validation_part2.md` + `validation_scorecard.manifest.json`: non-averaged Two-Block 0–3 Scorecard, Dimension 1 full-text cap check, Step 19 rulings, and standalone handoff file `advance_brief.md` + `test1_protocol.lock.json`, `artifact_3_mutation.md`, `parked_lead.md`, or `closure_postmortem.md`).
+This runs stateless `researcher-c` Turn 2A (seeded with a verified-only `context_digest.py` briefing + matched `assay_gotchas.json` warnings, running the mandatory blinded `probe_dataset_feasibility.py` -> `test1_feasibility_probe.json` BEFORE locking any dataset, designing `validation_part1.md`) and fresh stateless Turn 2B (`validation_part2.md` + `validation_scorecard.manifest.json`: non-averaged Two-Block 0–3 Scorecard, Dimension 1 full-text cap, pre-lock feasibility compliance, Step 19 rulings routing infeasible public datasets cleanly to `PARK`, and matching standalone handoff file).
 
 ### Human Wait Gate #3 — Execute Final Ruling
 - **If `ADVANCE`**:

@@ -1,4 +1,4 @@
-# Step-by-Step Operator Execution Guide (Abductive Discovery Critic v1.7)
+# Step-by-Step Operator Execution Guide (Abductive Discovery Critic v1.8)
 
 This guide tells you **exactly what to type into Google Antigravity chat**, what happens automatically behind the scenes, what files to inspect at each of the **3 Human Wait Gates**, and how to handle Test #1 grading, Round 2 mutations, quota resets, and calibration benchmarks.
 
@@ -13,13 +13,14 @@ This guide tells you **exactly what to type into Google Antigravity chat**, what
    ```text
    /agents
    ```
-   Confirm you see all **6 custom subagents**:
+   Confirm you see all **7 custom subagents**:
    - `bottleneck-scout`
    - `researcher-a`
    - `researcher-b`
    - `researcher-c`
    - `researcher-d`
    - `sdvas-auditor` (Stage 5 external release assurance gate)
+   - `peer-reviewer` (Stage 5.5 blinded adversarial journal peer reviewer)
 3. Confirm your **4 installed Science plugins** are enabled (`Scientific Literature`, `Genomics`, `Structural Biology`, `Chemistry`).
 4. *(Optional, recommended)* Save a clean baseline Git commit in PowerShell so every future discovery round is tracked cleanly:
    ```powershell
@@ -67,6 +68,7 @@ Using the abductive-discovery skill, launch run_discovery_round.py via run_workf
 - round_num: 1
 - mode: "pre_audit"
 - dual_seed: true
+- profile: "inherit"   # optional: "neon_first" or "hybrid"
 - max_retries: 2
 
 Run automatically until Human Wait Gate #2 (after audit_turn1.md passes check_artifact.py) and summarize the Turn 1 live citation audit for my review.
@@ -76,10 +78,10 @@ Run automatically until Human Wait Gate #2 (after audit_turn1.md passes check_ar
 You can step away while Antigravity runs all four phases using your currently selected chat model (`model: "inherit"`) and deterministic `check_artifact.py` + JSON sidecar manifest gates after every file:
 1. **Phase 1 — Blinded Evidence Packet (`artifact_1.md` + `artifact_1.manifest.json`):** `researcher-a` gathers 5–8 `[S#]` sources meeting the Mandatory Composition Quota (`>=2` failed/null/contradictory, `>=1` outlier/resilience, `>=1` orthogonal), downloads OA full texts into `studies/<study>/data/papers/` for Methods/Supplement mining, pulls raw orthogonal cross-DB metrics (Open Targets, GTEx, gnomAD, HPA, AlphaFold, ChEMBL), and writes strictly neutral evidence (**zero hypotheses**).
 2. **Phase 2 — Physically Blinded Parallel Split:**
-   - `researcher-b` (Stage 2A) reads **ONLY** `artifact_1.md`, runs 2–3 fresh disconfirmation searches (`[C#]`), and writes `critique_2a.md`.
-   - At the exact same time, two `researcher-a` workers run **Seed A** (Biophysical/Mechanical/Energetic) and **Seed B** (Compartmental/Evolutionary/Dynamical) in isolated payloads—enforcing all 9 anomaly categories, Quantitative Bridge B equations with units (`tmp/<study>/round_<n>/blind_seed_*/biophysics_check.py`), Dual-Seed Non-Collapse, and the **Wildcard Seat**—without writing to `ROUND_DIR` until Stage 2A locks!
-3. **Phase 3 — Unlocked Adversarial Critique & Reality Audit:** The same `researcher-b` session unlocks `artifact_2a*.md` + `artifact_2b*.md`, writes `critique_part1.md` (concrete cohort DAGs, Pairwise Tournament, Wildcard Seat, functional-synonym prior-art sweep) and `critique_part2.md` (+ `critique_verdict.manifest.json`: **6-Point Biological Reality Sanity Audit** + **5R Human Genetic Triangulation** + Wildcard White-Space Protection + Step 13.5 Steelman & Minimal Viable Repair + Step 14 7 Stress Points).
-4. **Phase 4 — Live Citation & Prior-Art Audit:** `researcher-c` Turn 1 verifies every `[S#]`/`[C#]` citation live (`citation-checker`, PubMed, OpenAlex, Europe PMC, ClinicalTrials.gov), executes Engine 2's Mandatory Prior-Art Handoff (`[P#]`), requires a real clickable URL on every `Verified Match`, writes `audit_turn1.md` (+ `citations.json`), and **STOPS at Human Wait Gate #2**.
+   - Fresh stateless `researcher-b` (Stage 2A) reads **ONLY** `artifact_1.md`, runs 2–3 fresh disconfirmation searches (`[C#]`), and writes `critique_2a.md` + `critique_2a.manifest.json`.
+   - At the exact same time, two `researcher-a` workers run **Seed A** (Biophysical/Mechanical/Energetic) and **Seed B** (Compartmental/Evolutionary/Dynamical) writing clean UTF-8 files (`artifact_2a*.md`, `artifact_2b*.md`, `artifact_2b*.manifest.json`, `biophysics_check*.py`) into nonce-isolated `tmp/<study>/round_<n>/blind_<nonce>_seed_*/` folders—without writing to `ROUND_DIR` until Stage 2A locks! Phase 2B verifies `biophysics_check*.py` exits `0` and enforces Dual-Seed Non-Collapse before promoting files to `ROUND_DIR`.
+3. **Phase 3 — Stateless Context-Engineered Critique & Split Reality Audit:** `context_digest.py` compiles a compact `<8 KB` briefing + matched `assay_gotchas.json` warnings for fresh stateless turns: Stage `2B-1` (`critique_part1.md`), Stage `2B-2a` (`critique_2b2a_reality_audit.json` — live HPA/GTEx/Open Targets/gnomAD/ChEMBL queries + Python check), and Stage `2B-2b` (`critique_part2.md` + `critique_verdict.manifest.json` — Steelman, Minimal Viable Repair, and Step 14 Verdict).
+4. **Phase 4 — Live Citation & Prior-Art Audit:** `researcher-c` Turn 1 verifies every `[S#]`/`[C#]` citation live (`citation-checker`, PubMed, OpenAlex, Europe PMC, ClinicalTrials.gov), executes Engine 2's Mandatory Prior-Art Handoff (`[P#]`), requires a real clickable URL on every `Verified Match`, writes `audit_turn1.md` + `citations.json`, and **STOPS at Human Wait Gate #2**. (During `post_audit`, Turn 2A runs the blinded `probe_dataset_feasibility.py` health check -> `test1_feasibility_probe.json` before locking `ADVANCE` so doomed cohorts route cleanly to `PARK`.)
 
 ---
 

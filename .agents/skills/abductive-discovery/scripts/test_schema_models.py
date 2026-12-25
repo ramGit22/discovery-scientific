@@ -214,6 +214,120 @@ class TestSchemaModels(unittest.TestCase):
             self.assertFalse(res_strict["passed"])
             self.assertTrue(any(e["code"] == "MANIFEST_MISSING" for e in res_strict["errors"]))
 
+    def test_v18_artifact2b_dual_seed_non_collapse_and_critique2a_manifest(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            rd = Path(td)
+            seed_a = {
+                "schema_version": "1.8",
+                "active_lens": "Seed A",
+                "leading_hypothesis": {
+                    "name": "ECM Steric Shadow",
+                    "exposure_X": "IL-23 withdrawal",
+                    "mediator_M": "Pericellular ECM steric exclusion",
+                    "outcome_Y": "Exact-site relapse",
+                    "target_genes_or_nodes": ["COMP", "LOXL2", "COL6A5"],
+                },
+                "bridge_b": {
+                    "equation": "tau = L^2 / D >= 14 days",
+                    "variables_with_units": ["L = 2 mm", "D = 10 um^2/s"],
+                    "biophysics_script": "biophysics_check_seed_a.py",
+                },
+                "wildcard_proposal": {
+                    "name": "Drug Shadow",
+                    "mediator_M": "ECM Steric Exclusion",
+                    "is_quarantined": True,
+                    "falsifiable_prediction": "Lower free dermal IgG",
+                },
+                "cited_source_ids": ["[S1]", "[S2]"],
+            }
+            seed_b_distinct = {
+                "schema_version": "1.8",
+                "active_lens": "Seed B",
+                "leading_hypothesis": {
+                    "name": "FOLR2 Macrophage Brake Deficit",
+                    "exposure_X": "IL-23 withdrawal",
+                    "mediator_M": "Sessile dermal FOLR2+ macrophage loss",
+                    "outcome_Y": "Exact-site relapse",
+                    "target_genes_or_nodes": ["FOLR2", "MRC1", "CD163"],
+                },
+                "bridge_b": {
+                    "equation": "k_clear = 0.05 h^-1",
+                    "variables_with_units": ["k_clear = 0.05 h^-1"],
+                    "biophysics_script": "biophysics_check_seed_b.py",
+                },
+                "wildcard_proposal": {
+                    "name": "Glycocalyx Erosion",
+                    "mediator_M": "Capillary glycocalyx h_g",
+                    "is_quarantined": True,
+                    "falsifiable_prediction": "Reduced h_g on TEM",
+                },
+                "cited_source_ids": ["[S1]"],
+            }
+            pa = rd / "artifact_2b_seed_a.manifest.json"
+            pb = rd / "artifact_2b_seed_b.manifest.json"
+            pa.write_text(json.dumps(seed_a), encoding="utf-8")
+            pb.write_text(json.dumps(seed_b_distinct), encoding="utf-8")
+
+            self.assertEqual(schema_models.validate_artifact2b_manifest(pa), [])
+            self.assertEqual(schema_models.validate_dual_seed_non_collapse(pa, pb), [])
+
+            # Collapsed Seed B sharing target nodes -> A2B_DUAL_SEED_COLLAPSE
+            seed_b_collapsed = json.loads(json.dumps(seed_a))
+            seed_b_collapsed["active_lens"] = "Seed B"
+            pb.write_text(json.dumps(seed_b_collapsed), encoding="utf-8")
+            collapse_codes = {i.code for i in schema_models.validate_dual_seed_non_collapse(pa, pb)}
+            self.assertIn("A2B_DUAL_SEED_COLLAPSE", collapse_codes)
+
+            # Critique 2A manifest T0 leak check
+            c2a = rd / "critique_2a.manifest.json"
+            c2a.write_text(
+                json.dumps(
+                    {
+                        "schema_version": "1.8",
+                        "blind_to_hypotheses": True,
+                        "simplest_non_novel_explanation": "PK washout",
+                        "disconfirmations": [
+                            {"id": "[C1]", "identifier": "PMID:1", "year": 2025, "evidence_state": "Inspected", "summary": "S1"},
+                            {"id": "[C2]", "identifier": "PMID:2", "year": 2023, "evidence_state": "Discovered", "summary": "S2"},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            self.assertEqual(schema_models.validate_critique2a_manifest(c2a, cutoff_date="2025-12-31"), [])
+            t0_codes = {i.code for i in schema_models.validate_critique2a_manifest(c2a, cutoff_date="2024-12-31")}
+            self.assertIn("C2A_MANIFEST_CUTOFF_LEAK", t0_codes)
+
+    def test_v18_reality_audit_provenance_and_feasibility_probe_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            rd = Path(td)
+            ra_path = rd / "critique_2b2a_reality_audit.json"
+            ev = {
+                k: {"verdict": "Demonstrated", "database_or_tool": "HPA / GTEx", "record_id_or_metric": "TPM=42"}
+                for k in schema_models.MANDATORY_REALITY_KEYS
+            }
+            ra_path.write_text(json.dumps({"reality_audit_evidence": ev, "biophysics_check_ran": True, "biophysics_check_exit_code": 0}), encoding="utf-8")
+            self.assertEqual(schema_models.validate_reality_audit_manifest(ra_path), [])
+
+            # Missing DB provenance fails
+            ev_bad = json.loads(json.dumps(ev))
+            ev_bad["human_genetics_5r"] = {"verdict": "Unresolved", "database_or_tool": "memory", "record_id_or_metric": ""}
+            ra_path.write_text(json.dumps({"reality_audit_evidence": ev_bad}), encoding="utf-8")
+            self.assertIn("CP2_REALITY_NO_DB_PROVENANCE", {i.code for i in schema_models.validate_reality_audit_manifest(ra_path)})
+
+            # Feasibility probe contrast leak fails
+            probe_p = rd / "test1_feasibility_probe.json"
+            probe_p.write_text(
+                json.dumps(
+                    {
+                        "blinded_no_contrast_computed": True,
+                        "candidates": [{"accession": "GSE252029", "verdict": "FEASIBLE", "feasible_for_lock": True, "log2fc": 1.2}],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            self.assertIn("PROBE_CONTRAST_LEAK", {i.code for i in schema_models.validate_feasibility_probe_manifest(probe_p)})
+
 
 if __name__ == "__main__":
     unittest.main()

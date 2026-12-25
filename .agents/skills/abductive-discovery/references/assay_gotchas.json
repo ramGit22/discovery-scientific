@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.8",
+  "description": "Retrievable domain- and assay-specific failure mode registry for Abductive Discovery Critic. Dynamically matched by tissue, assay modality, or gene keywords during Engine 2/3 digests and pre-lock feasibility probing.",
+  "gotchas": [
+    {
+      "id": "skin_crawlout_scrna",
+      "title": "Non-enzymatic skin crawl-out scRNA-seq is assay-blind to sessile dermal macrophages and mast cells",
+      "severity": "BLOCKING",
+      "modalities": ["scrna_seq", "crawl_out", "skin_emigration"],
+      "tissues": ["skin", "dermis", "psoriasis", "eczema", "atopic_dermatitis"],
+      "trigger_keywords": [
+        "crawl-out",
+        "crawl out",
+        "emigration",
+        "migrated cells",
+        "explant emigration",
+        "non-enzymatic skin",
+        "FOLR2",
+        "MRC1",
+        "CD163"
+      ],
+      "protocol_hazard_regex": "(?:crawl[- ]?out|skin\\s+emigration|explant\\s+emigration|non[- ]?enzymatic\\s+(?:emigration|isolation)|migrated\\s+leukocytes?)",
+      "warning": "Non-enzymatic skin crawl-out scRNA-seq (e.g., GSE278330, GSE183047) recovers migratory T cells but severely under-captures sessile dermal FOLR2+/MRC1+/CD163+ macrophages and mast cells while inducing FOS/JUN/HSPA1A emigration stress.",
+      "mitigation": "Require full-thickness enzymatic digestion scRNA-seq or spatial IF/transcriptomics for sessile dermal myeloid/mast-cell/stromal hypotheses; include FOS/JUN/HSPA1A stress covariate calibration if crawl-out T cells are analysed."
+    },
+    {
+      "id": "skin_bulk_hyperplasia_dilution",
+      "title": "Active-lesion epidermal hyperplasia dilutes dermal, mast-cell, and hair-follicle bulb transcripts in bulk skin RNA",
+      "severity": "WARNING",
+      "modalities": ["bulk_rnaseq", "microarray", "bulk_transcriptomics"],
+      "tissues": ["skin", "scalp", "psoriasis", "alopecia", "dermis", "hair_follicle"],
+      "trigger_keywords": [
+        "bulk skin",
+        "full-thickness skin",
+        "microarray",
+        "psoriasis",
+        "alopecia",
+        "scalp biopsy",
+        "TPSAB1",
+        "CPA3",
+        "IL23R",
+        "KRT35",
+        "hair follicle"
+      ],
+      "protocol_hazard_regex": "(?:full[- ]?thickness\\s+(?:skin|scalp)\\s+(?:biops|bulk)|whole[- ]?skin\\s+(?:bulk|microarray|rna))",
+      "warning": "3-5x epidermal acanthosis in active plaques artificially inverts baseline dermal mast-cell/fibroblast transcripts (e.g., TPSAB1/CPA3) and pushes rare receptors (IL23R <1% detection) or hair-follicle bulb transcripts (<5% tissue mass) below bulk detection floors.",
+      "mitigation": "Verify pooled non-zero gene detection rates before locking bulk Test #1 panels; route rare-compartment or dermal-density hypotheses to cell-type-resolved scRNA-seq, spatial transcriptomics, or microdissected organ culture."
+    },
+    {
+      "id": "facs_lineage_sorted_scrna",
+      "title": "FACS lineage-sorted scRNA-seq is structurally blind to excluded cell compartments",
+      "severity": "BLOCKING",
+      "modalities": ["scrna_seq", "facs_sorted"],
+      "tissues": ["skin", "scalp", "blood", "tumor", "gut", "brain", "liver"],
+      "trigger_keywords": [
+        "FACS",
+        "MACS",
+        "sorted",
+        "keratinocyte-enriched",
+        "CD45-depleted",
+        "CD45+",
+        "EpCAM+",
+        "mast cell",
+        "TPSAB1",
+        "PTPRC"
+      ],
+      "protocol_hazard_regex": "(?:keratinocyte[- ]?enriched|CD45[- ]?(?:depleted|negative)|CD45\\+\\s*(?:sorted|enriched)|FACS[- ]?sorted\\s+(?:epithelial|keratinocyte|T\\s*cell|CD3\\+|CD45\\+)|MACS\\s+(?:selected|enriched))",
+      "warning": "Lineage-sorted scRNA-seq (e.g., keratinocyte-enriched GSE316832 at 2.75% PTPRC+ with 0 gated Mast_Cells) physically removes untargeted compartments, guaranteeing compartment capture failure.",
+      "mitigation": "Check !Sample_extract_protocol_ch1 and pooled compartment cell counts before locking; never lock immune/mast-cell panels on epithelial-sorted cohorts or stromal/epithelial panels on CD45+-sorted cohorts."
+    },
+    {
+      "id": "inflamed_tissue_housekeeping_bias",
+      "title": "IFN-inducible B2M and glycolytic GAPDH fail negative-control invariance in inflamed tissues",
+      "severity": "WARNING",
+      "modalities": ["bulk_rnaseq", "microarray", "scrna_seq", "qpcr"],
+      "tissues": ["skin", "scalp", "gut", "synovium", "lung", "tumor", "autoimmune"],
+      "trigger_keywords": [
+        "B2M",
+        "GAPDH",
+        "housekeeping",
+        "negative control",
+        "Lipsitch",
+        "IFNG",
+        "STAT1",
+        "inflammation"
+      ],
+      "protocol_hazard_regex": null,
+      "warning": "B2M is strongly IFN-gamma/STAT1-inducible and GAPDH shifts with epidermal/glycolytic hyperplasia, causing false specificity-calibration failures or masking true signal.",
+      "mitigation": "Use constitutive ribosomal/polymerase/spliceosomal housekeeping genes (RPL13A, RPLP0, PPIA, HPRT1, TBP, POLR2A, EEF1A1) and pair with expression-matched background gene-set permutation (citing Lipsitch et al. 2010, PMID:20335814)."
+    },
+    {
+      "id": "cross_species_dermal_diffusion_scaling",
+      "title": "Murine dermis thickness creates 25-100x reaction-diffusion L^2/D distortion vs human skin",
+      "severity": "WARNING",
+      "modalities": ["in_vivo_mouse", "biophysics", "drug_delivery", "spatial"],
+      "tissues": ["skin", "dermis", "psoriasis", "alopecia", "scalp"],
+      "trigger_keywords": [
+        "imiquimod",
+        "IMQ",
+        "murine",
+        "mouse",
+        "dermis",
+        "diffusion",
+        "IgG",
+        "150 kDa",
+        "L^2/D",
+        "steric",
+        "topical"
+      ],
+      "protocol_hazard_regex": "(?:Mus\\s+musculus|imiquimod|IMQ[- ]?induced|C57BL/6|BALB/c)",
+      "warning": "Murine dermis (~200-300 um) is 5-10x thinner than human dermis (~1.5-3.0 mm), distorting diffusive transit times (tau ~ L^2/D) by 25-100x and failing to model chronic 28-52 week human relapse dynamics in 6-day IMQ models.",
+      "mitigation": "Apply the Cross-Species Dimensional Scaling Gate in Step 15B and route spatial/PK drug-shadow hypotheses to human ex vivo skin, dOFM, or paired human biopsies."
+    },
+    {
+      "id": "early_pd_vs_durable_remission_timepoint",
+      "title": "Early on-drug pharmacodynamic timepoints (Day 3-14) cannot test durable remission or post-withdrawal relapse",
+      "severity": "BLOCKING",
+      "modalities": ["bulk_rnaseq", "scrna_seq", "clinical_trial"],
+      "tissues": ["skin", "scalp", "gut", "synovium", "blood", "tumor"],
+      "trigger_keywords": [
+        "relapse",
+        "withdrawal",
+        "remission",
+        "washout",
+        "durable",
+        "Week 28",
+        "Week 48",
+        "Week 52",
+        "Day 14",
+        "Day 3"
+      ],
+      "protocol_hazard_regex": "(?:Day\\s*(?:1|2|3|7|14)\\b(?!.*(?:Week\\s*(?:16|24|28|48|52)|Month\\s*[4-9])))",
+      "warning": "Early on-drug biopsy timepoints (e.g., GSE228421 Day-14) capture acute cytokine suppression while most donors remain pharmacodynamically active, rather than Week 28-52 clinically cleared remission or post-withdrawal rebound.",
+      "mitigation": "Match biopsy timepoint strictly to the hypothesized causal phase (durable clearance or post-withdrawal); use early-PD cohorts only as secondary baseline/early-kinetics benchmarks, never as primary remission tests."
+    },
+    {
+      "id": "unpaired_small_n_microarray_fdr",
+      "title": "Unpaired small-N (n < 8/group) genome-wide BH-FDR collapses power on heterogeneous clinical cohorts",
+      "severity": "WARNING",
+      "modalities": ["microarray", "bulk_rnaseq", "geo2r"],
+      "tissues": ["skin", "scalp", "blood", "tumor", "brain", "liver", "gut"],
+      "trigger_keywords": [
+        "GEO2R",
+        "limma",
+        "microarray",
+        "adj.P.Val",
+        "FDR",
+        "responder",
+        "non-responder",
+        "paired"
+      ],
+      "protocol_hazard_regex": null,
+      "warning": "Unpaired GEO2R across 20,000+ probes at n < 8/group or pooled responder/non-responder samples produces 0 genome-wide adj.P.Val < 0.05 hits or DESeq2 Cook's-distance NA failures.",
+      "mitigation": "Inspect GSM metadata for donor-pairing IDs and clinical responder labels first; execute Code-First donor-paired, responder-stratified Python reanalysis on pre-registered locked panels rather than unpaired browser GEO2R."
+    },
+    {
+      "id": "single_cell_pseudoreplication_and_ambient_soup",
+      "title": "Cell-level testing causes pseudoreplication and ambient RNA contaminates cross-lineage gates",
+      "severity": "WARNING",
+      "modalities": ["scrna_seq"],
+      "tissues": ["skin", "scalp", "blood", "tumor", "brain", "liver", "gut"],
+      "trigger_keywords": [
+        "scRNA",
+        "single-cell",
+        "10x",
+        "pseudobulk",
+        "Wilcoxon",
+        "ambient",
+        "LYZ",
+        "KRT14",
+        "doublet"
+      ],
+      "protocol_hazard_regex": null,
+      "warning": "Treating individual cells as independent replicates inflates false positives exponentially, while ambient LYZ/S100A8/KRT14 RNA leaks across droplets.",
+      "mitigation": "Always use bio_stats.py donor-level raw UMI pseudobulk aggregation (aggregate_donor_pseudobulk) and cross-lineage ambient/multiplet gating (score_filtered_10x_qc), reporting exact donor N alongside compartment denominators."
+    }
+  ]
+}

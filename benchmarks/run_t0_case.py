@@ -33,6 +33,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import check_artifact as ca  # noqa: E402
+import schema_models as sm_mod  # noqa: E402
 
 EXCLUDED_HEADING_RE = re.compile(
     r"(?:refuted\s+dead\s+ends?|pruned\s+dead\s+ends?|pruned\s+models?|blacklist|"
@@ -359,17 +360,113 @@ def grade_case(spec_path: Path, round_num: int, workspace: Path = WORKSPACE, stu
     }
 
 
+def _extract_round_telemetry(round_dir: Path) -> dict[str, Any]:
+    """Read per-stage telemetry and Dual-Seed diversity from a completed round directory."""
+    telemetry: dict[str, Any] = {
+        "round_dir": str(round_dir),
+        "profile": None,
+        "models": {},
+        "stages_recorded": 0,
+        "first_pass_rate": None,
+        "total_retries": 0,
+        "total_escalations": 0,
+        "total_wall_seconds": 0.0,
+        "dual_seed_diversity_score": None,
+    }
+    exec_p = round_dir / "round_execution_manifest.json"
+    if exec_p.exists():
+        try:
+            data = json.loads(exec_p.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                telemetry["profile"] = data.get("profile")
+                telemetry["models"] = data.get("models", {})
+                st = data.get("stage_telemetry", {})
+                if isinstance(st, dict) and st:
+                    active = [v for v in st.values() if isinstance(v, dict) and not v.get("skipped")]
+                    telemetry["stages_recorded"] = len(active)
+                    if active:
+                        first_pass = sum(1 for v in active if int(v.get("attempts", 1)) == 1 and not v.get("escalated"))
+                        telemetry["first_pass_rate"] = round(first_pass / len(active), 4)
+                    telemetry["total_retries"] = sum(max(0, int(v.get("attempts", 1)) - 1) for v in active)
+                    telemetry["total_escalations"] = sum(1 for v in active if v.get("escalated"))
+                    telemetry["total_wall_seconds"] = round(sum(float(v.get("wall_seconds", 0.0)) for v in active), 2)
+                dsd = data.get("dual_seed_diversity")
+                if isinstance(dsd, dict) and isinstance(dsd.get("diversity_score"), (int, float)):
+                    telemetry["dual_seed_diversity_score"] = float(dsd["diversity_score"])
+        except Exception:
+            pass
+
+    if telemetry["dual_seed_diversity_score"] is None:
+        sa = round_dir / "artifact_2b_seed_a.manifest.json"
+        sb = round_dir / "artifact_2b_seed_b.manifest.json"
+        if sa.exists() and sb.exists():
+            try:
+                div = sm_mod.compute_dual_seed_diversity(sa, sb)
+                telemetry["dual_seed_diversity_score"] = div["diversity_score"]
+            except Exception:
+                pass
+    return telemetry
+
+
+def compare_rounds(spec_path: Path, round_dir_a: Path, round_dir_b: Path) -> dict[str, Any]:
+    """Compare two completed runs (e.g. Neon+Pipeline vs Carbon) on T0 recall, diversity, retries, and latency."""
+    spec = load_spec(spec_path)
+    cutoff = str(spec["cutoff_date"])
+    concepts = normalize_ground_truth_concepts(spec)
+    min_hits = int(spec.get("min_concept_hits", spec.get("min_node_hits", 1)))
+
+    def _grade_dir(rdir: Path) -> dict[str, Any]:
+        extracted = _extract_surviving_corpus(rdir)
+        corpus = extracted["corpus"]
+        matched = [
+            entry["concept"]
+            for entry in concepts
+            if any(re.search(rf"\b{re.escape(alias)}\b", corpus, re.IGNORECASE) for alias in entry["aliases"])
+        ]
+        tel = _extract_round_telemetry(rdir)
+        return {
+            "round_dir": str(rdir),
+            "final_decision": extracted["final_decision"],
+            "round_rejected": extracted["round_rejected"],
+            "matched_concepts": matched,
+            "concept_recall": round(len(matched) / len(concepts), 4) if concepts else 0.0,
+            "rediscovered": (not extracted["round_rejected"]) and (len(matched) >= min_hits),
+            "telemetry": tel,
+        }
+
+    ra = _grade_dir(round_dir_a.resolve())
+    rb = _grade_dir(round_dir_b.resolve())
+    return {
+        "case_id": spec["case_id"],
+        "cutoff_date": cutoff,
+        "baseline": ra,
+        "candidate": rb,
+        "deltas": {
+            "concept_recall_delta": round(rb["concept_recall"] - ra["concept_recall"], 4),
+            "retries_delta": rb["telemetry"]["total_retries"] - ra["telemetry"]["total_retries"],
+            "escalations_delta": rb["telemetry"]["total_escalations"] - ra["telemetry"]["total_escalations"],
+            "wall_seconds_delta": round(rb["telemetry"]["total_wall_seconds"] - ra["telemetry"]["total_wall_seconds"], 2),
+        },
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Prepare or grade a low-token retrospective T0 discovery case.")
+    parser = argparse.ArgumentParser(description="Prepare, grade, or A/B compare low-token retrospective T0 discovery cases.")
     parser.add_argument("--spec", required=True, type=Path, help="Path to case_spec.json.")
-    parser.add_argument("--round-num", required=True, type=int, help="Target round number (e.g., 99).")
+    parser.add_argument("--round-num", type=int, default=99, help="Target round number (e.g., 99) for --prepare/--grade.")
     parser.add_argument("--study", type=str, default=None, help="Optional study slug under studies/<study>/ (defaults to legacy artifacts/).")
     grp = parser.add_mutually_exclusive_group(required=True)
     grp.add_argument("--prepare", action="store_true", help="Validate and stage cached T0 inputs into round directory.")
     grp.add_argument("--grade", action="store_true", help="Check T0 leak freedom and score surviving-model concept recall.")
+    grp.add_argument("--compare", nargs=2, type=Path, metavar=("ROUND_DIR_A", "ROUND_DIR_B"), help="Compare two round directories on T0 recall, Dual-Seed diversity, retries, escalations, and wall time.")
     args = parser.parse_args(argv)
 
-    rep = prepare_case(args.spec, args.round_num, study=args.study) if args.prepare else grade_case(args.spec, args.round_num, study=args.study)
+    if args.prepare:
+        rep = prepare_case(args.spec, args.round_num, study=args.study)
+    elif args.grade:
+        rep = grade_case(args.spec, args.round_num, study=args.study)
+    else:
+        rep = compare_rounds(args.spec, args.compare[0], args.compare[1])
     print(json.dumps(rep, indent=2))
     return 0
 

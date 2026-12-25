@@ -401,6 +401,112 @@ def _build_positive_runners() -> dict[str, Callable[[Path], set[str]]]:
             "sdvas.md",
             VALID_SDVAS_REPORT + "\nThis document is scientifically certified and guaranteed accurate.\n",
         ),
+        "T31": lambda rd: (
+            (rd / "biophysics_check.py").write_text("import sys\nsys.exit(1)\n", encoding="utf-8"),
+            run_ca(
+                rd,
+                "artifact_2b",
+                "artifact_2b.md",
+                tca.VALID_ARTIFACT_2B.replace(
+                    "Reaction-diffusion retention length L = sqrt(D * tau) >= 120 um when ECM stiffness E > 15 kPa and ligand concentration C_free = 25 nM (FREE PARAMETER verified via biophysics_check.py).",
+                    "Observed a 50% drop in A/B ratio during tissue stress.",
+                ),
+            ),
+        )[-1],
+        "T32": lambda rd: (
+            _sa := {
+                "schema_version": "1.8",
+                "active_lens": "Seed A",
+                "leading_hypothesis": {
+                    "name": "ECM Trap",
+                    "exposure_X": "Withdrawal",
+                    "mediator_M": "Dermal LOXL2 matrix stiffening",
+                    "outcome_Y": "Relapse",
+                    "target_genes_or_nodes": ["LOXL2", "COMP", "COL1A1"],
+                },
+                "bridge_b": {"equation": "L = sqrt(D * tau) >= 120 um", "variables_with_units": ["L=120 um"]},
+                "wildcard_proposal": {"name": "W1", "mediator_M": "Percolation", "is_quarantined": True, "falsifiable_prediction": "P"},
+                "cited_source_ids": ["[S1]"],
+            },
+            (rd / "artifact_2b_seed_a.manifest.json").write_text(json.dumps(_sa), encoding="utf-8"),
+            (rd / "artifact_2b_seed_b.manifest.json").write_text(json.dumps({**_sa, "active_lens": "Seed B"}), encoding="utf-8"),
+            run_ca(rd, "artifact_2b", "artifact_2b_seed_b.md", tca.VALID_ARTIFACT_2B),
+        )[-1],
+        "T33": lambda rd: (
+            (rd / "critique_verdict.manifest.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": "1.8",
+                        "dag": {"exposure_X": "X", "mediator_M": "M", "outcome_Y": "Y", "confounders_C": ["Age"], "colliders_S": ["None identified"]},
+                        "reality_audit": {k: "Demonstrated" for k in sm_mod.MANDATORY_REALITY_KEYS},
+                        "models": {
+                            "model_1": {"name": "M1", "survives": True, "has_hard_violation": False},
+                            "model_2_null": {"name": "M2"},
+                            "model_3_wildcard": {"name": "M3", "survives": True, "has_hard_violation": False, "is_white_space": True},
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            ),
+            run_ca(rd, "critique_part2", "critique_part2.md", tca.VALID_CRITIQUE_PART2),
+        )[-1],
+        "T34": lambda rd: (
+            (rd / "test1_protocol.lock.json").write_text(json.dumps(tca.VALID_LOCKFILE), encoding="utf-8"),
+            (rd / "test1_feasibility_probe.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": "1.8",
+                        "blinded_no_contrast_computed": True,
+                        "overall_status": "INFEASIBLE_RECOMMEND_PARK",
+                        "candidates": [
+                            {"accession": "GSE200100", "modality": "geo_transcriptomics", "verdict": "COMPARTMENT_BLIND", "feasible_for_lock": False},
+                            {"accession": "GSE200200", "modality": "geo_transcriptomics", "verdict": "UNDERPOWERED_OR_SPARSE", "feasible_for_lock": False},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            ),
+            run_ca(rd, "validation_part2", "vp2.md", tca.VALID_VALIDATION_PART2),
+        )[-1],
+        "T35": lambda rd: (
+            (rd / "test1_protocol.lock.json").write_text(json.dumps(tca.VALID_LOCKFILE), encoding="utf-8"),
+            (rd / "test1_feasibility_probe.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": "1.8",
+                        "blinded_no_contrast_computed": True,
+                        "candidates": [
+                            {"accession": "GSE200100", "verdict": "FEASIBLE", "feasible_for_lock": True, "log2fc": 1.85, "p_value": 0.002}
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            ),
+            run_ca(rd, "validation_part2", "vp2.md", tca.VALID_VALIDATION_PART2),
+        )[-1],
+        "T36": lambda rd: (
+            (rd / "critique_2a.manifest.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": "1.8",
+                        "blind_to_hypotheses": True,
+                        "simplest_non_novel_explanation": "PK washout",
+                        "disconfirmations": [
+                            {"id": "[C1]", "identifier": "PMID:39111111", "year": 2025, "evidence_state": "Inspected", "summary": "Post-T0 trial."},
+                            {"id": "[C2]", "identifier": "PMID:35000001", "year": 2022, "evidence_state": "Inspected", "summary": "Pre-T0 study."},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            ),
+            run_ca(
+                rd,
+                "critique_2a",
+                "critique_2a.md",
+                tca.VALID_CRITIQUE_2A.replace("2025", "2022").replace("2026", "2023"),
+                cutoff_date="2023-12-31",
+            ),
+        )[-1],
     }
 
 
@@ -487,6 +593,141 @@ def _build_negative_runners() -> dict[str, Callable[[Path], list[str]]]:
         res = ca.validate_artifact("sdvas_audit", p, round_dir=rd)
         return [e["code"] for e in res["errors"]]
 
+    def check_nc7(rd: Path) -> list[str]:
+        errs: list[str] = []
+        (rd / "biophysics_check_seed_a.py").write_text("print('L = 120 um, OK')\n", encoding="utf-8")
+        (rd / "biophysics_check_seed_b.py").write_text("print('tau = 14 days, OK')\n", encoding="utf-8")
+        sa_man = {
+            "schema_version": "1.8",
+            "active_lens": "Seed A",
+            "leading_hypothesis": {
+                "name": "ECM Steric Shadow",
+                "exposure_X": "Withdrawal",
+                "mediator_M": "Pericellular ECM steric exclusion",
+                "outcome_Y": "Relapse",
+                "target_genes_or_nodes": ["LOXL2", "COMP", "COL6A5"],
+            },
+            "bridge_b": {"equation": "L = sqrt(D * tau) >= 120 um", "variables_with_units": ["L=120 um", "E=15 kPa"], "biophysics_script": "biophysics_check_seed_a.py"},
+            "wildcard_proposal": {"name": "Viscoelastic Trap", "mediator_M": "ECM percolation", "is_quarantined": True, "falsifiable_prediction": "Lower IgG flux"},
+            "cited_source_ids": ["[S1]"],
+        }
+        sb_man = {
+            "schema_version": "1.8",
+            "active_lens": "Seed B",
+            "leading_hypothesis": {
+                "name": "Macrophage Brake Deficit",
+                "exposure_X": "Withdrawal",
+                "mediator_M": "Sessile dermal FOLR2+ macrophage loss",
+                "outcome_Y": "Relapse",
+                "target_genes_or_nodes": ["FOLR2", "MRC1", "CD163"],
+            },
+            "bridge_b": {"equation": "tau_clear = 1 / k >= 14 days", "variables_with_units": ["tau_clear=14 days"], "biophysics_script": "biophysics_check_seed_b.py"},
+            "wildcard_proposal": {"name": "Glycocalyx Erosion", "mediator_M": "Capillary glycocalyx", "is_quarantined": True, "falsifiable_prediction": "Reduced h_g"},
+            "cited_source_ids": ["[S1]"],
+        }
+        (rd / "artifact_2b_seed_a.manifest.json").write_text(json.dumps(sa_man), encoding="utf-8")
+        (rd / "artifact_2b_seed_b.manifest.json").write_text(json.dumps(sb_man), encoding="utf-8")
+        p_sa = rd / "artifact_2b_seed_a.md"
+        p_sb = rd / "artifact_2b_seed_b.md"
+        p_sa.write_text(tca.VALID_ARTIFACT_2B, encoding="utf-8")
+        p_sb.write_text(tca.VALID_ARTIFACT_2B, encoding="utf-8")
+        for p in (p_sa, p_sb):
+            res = ca.validate_artifact("artifact_2b", p, round_dir=rd, require_manifest=True)
+            errs.extend(f"a2b:{e['code']}" for e in res["errors"])
+
+        ra_ev = {
+            k: {"verdict": "Demonstrated", "database_or_tool": "HPA / GTEx / Open Targets", "record_id_or_metric": "TPM=48; L2G=0.72"}
+            for k in sm_mod.MANDATORY_REALITY_KEYS
+        }
+        (rd / "critique_verdict.manifest.json").write_text(
+            json.dumps(
+                {
+                    "schema_version": "1.8",
+                    "dag": {"exposure_X": "X", "mediator_M": "M", "outcome_Y": "Y", "confounders_C": ["PASI"], "colliders_S": ["None identified"]},
+                    "reality_audit": {k: "Demonstrated" for k in sm_mod.MANDATORY_REALITY_KEYS},
+                    "reality_audit_evidence": ra_ev,
+                    "models": {
+                        "model_1": {"name": "M1", "survives": True, "has_hard_violation": False},
+                        "model_2_null": {"name": "M2"},
+                        "model_3_wildcard": {"name": "M3", "survives": True, "has_hard_violation": False, "is_white_space": True},
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        p_cp2 = rd / "critique_part2.md"
+        p_cp2.write_text(tca.VALID_CRITIQUE_PART2, encoding="utf-8")
+        res_cp2 = ca.validate_artifact("critique_part2", p_cp2, round_dir=rd, require_manifest=True)
+        errs.extend(f"cp2:{e['code']}" for e in res_cp2["errors"])
+
+        (rd / "test1_protocol.lock.json").write_text(json.dumps(tca.VALID_LOCKFILE), encoding="utf-8")
+        (rd / "test1_feasibility_probe.json").write_text(
+            json.dumps(
+                {
+                    "schema_version": "1.8",
+                    "blinded_no_contrast_computed": True,
+                    "overall_status": "FEASIBLE",
+                    "candidates": [
+                        {"accession": "GSE200100", "modality": "geo_transcriptomics", "verdict": "FEASIBLE", "feasible_for_lock": True},
+                        {"accession": "GSE200200", "modality": "geo_transcriptomics", "verdict": "FEASIBLE", "feasible_for_lock": True},
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        (rd / "validation_scorecard.manifest.json").write_text(
+            json.dumps(
+                {
+                    "block_a": {"dim1_evidence_quality": 2, "dim2_reproducibility": 2, "dim5_formal_causal_support": 1, "dim8_safety_selectivity_margins": 2},
+                    "block_b": {"dim3_novelty_profile": 3, "dim4_explanatory_discriminating_power": 2, "dim6_feasibility_of_falsification": 3, "dim7_biophysical_translational_viability": 2, "dim9_expected_information_gain": 3},
+                    "primary_support_ids": ["[S1]"],
+                    "final_decision": "ADVANCE",
+                    "handoff_file": "advance_brief.md",
+                }
+            ),
+            encoding="utf-8",
+        )
+        p_vp2 = rd / "validation_part2.md"
+        p_vp2.write_text(tca.VALID_VALIDATION_PART2, encoding="utf-8")
+        res_vp2 = ca.validate_artifact("validation_part2", p_vp2, round_dir=rd, require_manifest=True)
+        errs.extend(f"vp2:{e['code']}" for e in res_vp2["errors"])
+        return errs
+
+    def check_nc8(rd: Path) -> list[str]:
+        lock_non_geo = json.loads(json.dumps(tca.VALID_LOCKFILE))
+        lock_non_geo["test_1a_source"] = "OpenTargets:EFO_0000676"
+        lock_non_geo["test_1b_triangulation"] = "AlphaFoldDB:P08253"
+        (rd / "test1_protocol.lock.json").write_text(json.dumps(lock_non_geo), encoding="utf-8")
+        (rd / "test1_feasibility_probe.json").write_text(
+            json.dumps(
+                {
+                    "schema_version": "1.8",
+                    "blinded_no_contrast_computed": True,
+                    "overall_status": "FEASIBLE",
+                    "candidates": [
+                        {"accession": "OpenTargets:EFO_0000676", "modality": "database_or_structural", "verdict": "FEASIBLE", "feasible_for_lock": True}
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        (rd / "validation_scorecard.manifest.json").write_text(
+            json.dumps(
+                {
+                    "block_a": {"dim1_evidence_quality": 2, "dim2_reproducibility": 2, "dim5_formal_causal_support": 1, "dim8_safety_selectivity_margins": 2},
+                    "block_b": {"dim3_novelty_profile": 3, "dim4_explanatory_discriminating_power": 2, "dim6_feasibility_of_falsification": 3, "dim7_biophysical_translational_viability": 2, "dim9_expected_information_gain": 3},
+                    "primary_support_ids": ["[S1]"],
+                    "final_decision": "ADVANCE",
+                    "handoff_file": "advance_brief.md",
+                }
+            ),
+            encoding="utf-8",
+        )
+        p_vp2 = rd / "validation_part2.md"
+        p_vp2.write_text(tca.VALID_VALIDATION_PART2, encoding="utf-8")
+        res = ca.validate_artifact("validation_part2", p_vp2, round_dir=rd, require_manifest=True)
+        return [e["code"] for e in res["errors"]]
+
     return {
         "NC1": check_nc1,
         "NC2": check_nc2,
@@ -494,6 +735,8 @@ def _build_negative_runners() -> dict[str, Callable[[Path], list[str]]]:
         "NC4": check_nc4,
         "NC5": check_nc5,
         "NC6": check_nc6,
+        "NC7": check_nc7,
+        "NC8": check_nc8,
     }
 
 
@@ -580,15 +823,19 @@ def run_suite() -> dict:
 
 def _format_summary_md(rep: dict) -> str:
     m = rep["metrics"]
+    pos_ids = [r["id"] for r in rep["positive_results"]]
+    neg_ids = [r["id"] for r in rep["negative_results"]]
+    pos_span = f"{pos_ids[0]}–{pos_ids[-1]}" if pos_ids else "T01–T36"
+    neg_span = f"{neg_ids[0]}–{neg_ids[-1]}" if neg_ids else "NC1–NC8"
     lines = [
-        "# Framework Qualification Report (`T01–T30` & `NC1–NC6`)",
+        f"# Framework Qualification Report (`{pos_span}` & `{neg_span}`)",
         "",
         f"- **Deterministic Gate & Sidecar Qualification:** `{rep['achieved_gate_qualification']}`",
         f"- **LLM Retrospective Discovery Recall Qualification:** `{rep['llm_discovery_recall_qualification']}`",
-        f"- **Sensitivity (`T01–T30`):** `{m['true_positives']}/{m['positive_defect_cases']}` (`{m['sensitivity']*100:.1f}%`, False-Pass Rate `{m['false_pass_rate']*100:.1f}%`)",
-        f"- **Specificity (`NC1–NC6`):** `{m['true_negatives']}/{m['negative_control_cases']}` (`{m['specificity']*100:.1f}%`, False-Positive Rate `{m['false_positive_rate']*100:.1f}%`)",
+        f"- **Sensitivity (`{pos_span}`):** `{m['true_positives']}/{m['positive_defect_cases']}` (`{m['sensitivity']*100:.1f}%`, False-Pass Rate `{m['false_pass_rate']*100:.1f}%`)",
+        f"- **Specificity (`{neg_span}`):** `{m['true_negatives']}/{m['negative_control_cases']}` (`{m['specificity']*100:.1f}%`, False-Positive Rate `{m['false_positive_rate']*100:.1f}%`)",
         "",
-        "## Positive Defect Detection (`T01–T30`)",
+        f"## Positive Defect Detection (`{pos_span}`)",
         "",
         "| ID | Seeded Defect Class | Expected Error Code | Status |",
         "| :--- | :--- | :--- | :--- |",
@@ -600,7 +847,7 @@ def _format_summary_md(rep: dict) -> str:
     lines.extend(
         [
             "",
-            "## Clean Negative Controls (`NC1–NC6`)",
+            f"## Clean Negative Controls (`{neg_span}`)",
             "",
             "| ID | Clean Control Case | Status |",
             "| :--- | :--- | :--- |",

@@ -909,6 +909,101 @@ Verified clean-room execution and GSM manifest.
         pr_bad = ca.validate_artifact("peer_review", self.write("pr_bad.md", bad_pr), round_dir=self.round_dir)
         self.assertIn("PR_ACCEPT_WITH_MAJOR_CONCERN", {e["code"] for e in pr_bad["errors"]})
 
+    def test_v18_semantic_gates_bridge_ratio_biophysics_exec_and_feasibility_probe(self) -> None:
+        # 1. Superficial bare-% ratio ("50% drop in A/B ratio") must fail A2B_BRIDGE_NO_MATH
+        superficial = VALID_ARTIFACT_2B.replace(
+            "Reaction-diffusion retention length L = sqrt(D * tau) >= 120 um when ECM stiffness E > 15 kPa and ligand concentration C_free = 25 nM (FREE PARAMETER verified via biophysics_check.py).",
+            "We expect a 50% drop in A/B ratio.",
+        )
+        res_ratio = ca.validate_artifact("artifact_2b", self.write("a2b_ratio.md", superficial), round_dir=self.round_dir)
+        self.assertIn("A2B_BRIDGE_NO_MATH", {e["code"] for e in res_ratio["errors"]})
+
+        # 2. Broken biophysics_check.py fails A2B_BIOPHYSICS_SCRIPT_FAILED
+        (self.round_dir / "biophysics_check.py").write_text("raise RuntimeError('unit mismatch')\n", encoding="utf-8")
+        res_bio = ca.validate_artifact("artifact_2b", self.write("artifact_2b.md", VALID_ARTIFACT_2B), round_dir=self.round_dir)
+        self.assertIn("A2B_BIOPHYSICS_SCRIPT_FAILED", {e["code"] for e in res_bio["errors"]})
+        (self.round_dir / "biophysics_check.py").write_text("print('L=120 um OK')\n", encoding="utf-8")
+        res_bio_ok = ca.validate_artifact("artifact_2b", self.round_dir / "artifact_2b.md", round_dir=self.round_dir)
+        self.assertTrue(res_bio_ok["passed"], res_bio_ok["errors"])
+
+        # 3. ADVANCE under require_manifest=True requires test1_feasibility_probe.json
+        (self.round_dir / "test1_protocol.lock.json").write_text(json.dumps(VALID_LOCKFILE), encoding="utf-8")
+        (self.round_dir / "validation_scorecard.manifest.json").write_text(
+            json.dumps(
+                {
+                    "block_a": {"dim1_evidence_quality": 2, "dim2_reproducibility": 2, "dim5_formal_causal_support": 1, "dim8_safety_selectivity_margins": 2},
+                    "block_b": {"dim3_novelty_profile": 3, "dim4_explanatory_discriminating_power": 2, "dim6_feasibility_of_falsification": 3, "dim7_biophysical_translational_viability": 2, "dim9_expected_information_gain": 3},
+                    "primary_support_ids": ["[S1]"],
+                    "final_decision": "ADVANCE",
+                    "handoff_file": "advance_brief.md",
+                }
+            ),
+            encoding="utf-8",
+        )
+        vp2_path = self.write("validation_part2.md", VALID_VALIDATION_PART2)
+        res_no_probe = ca.validate_artifact("validation_part2", vp2_path, round_dir=self.round_dir, require_manifest=True)
+        self.assertIn("LOCKFILE_MISSING_FEASIBILITY_PROBE", {e["code"] for e in res_no_probe["errors"]})
+
+        # 4. Stage 2B-2a intermediate reality audit JSON validates cleanly via check_artifact
+        ra_ok = self.round_dir / "critique_2b2a_reality_audit.json"
+        ra_ok.write_text(
+            json.dumps(
+                {
+                    "reality_audit_evidence": {
+                        k: {"verdict": "Supported Extrapolation", "database_or_tool": "HPA / GTEx / Open Targets", "record_id_or_metric": "Verified"}
+                        for k in ca.schema_models.MANDATORY_REALITY_KEYS
+                    },
+                    "biophysics_check_ran": True,
+                    "biophysics_check_exit_code": 0,
+                }
+            ),
+            encoding="utf-8",
+        )
+        res_ra = ca.validate_artifact("critique_2b2a_reality_audit", ra_ok, round_dir=self.round_dir)
+        self.assertTrue(res_ra["passed"], res_ra["errors"])
+
+    def test_v181_biophysics_free_parameter_sensitivity_sweep_gate(self) -> None:
+        a2b_man = {
+            "schema_version": "1.8",
+            "active_lens": "Standard",
+            "leading_hypothesis": {
+                "name": "ECM Trap",
+                "exposure_X": "Withdrawal",
+                "mediator_M": "ECM steric exclusion",
+                "outcome_Y": "Relapse",
+                "target_genes_or_nodes": ["LOXL2"],
+            },
+            "bridge_b": {"equation": "L = sqrt(D * tau) >= 120 um", "variables_with_units": ["L=120 um"], "biophysics_script": "biophysics_check.py"},
+            "wildcard_proposal": {"name": "W1", "mediator_M": "Percolation", "is_quarantined": True, "falsifiable_prediction": "P"},
+            "cited_source_ids": ["[S1]"],
+        }
+        (self.round_dir / "artifact_2b.manifest.json").write_text(json.dumps(a2b_man), encoding="utf-8")
+        a2b_p = self.write("artifact_2b.md", VALID_ARTIFACT_2B)
+
+        # Free parameter without 0.1x-10x sweep -> fails A2B_BIOPHYSICS_NO_SENSITIVITY_SWEEP
+        (self.round_dir / "biophysics_check.py").write_text(
+            "D = 10.0  # FREE PARAMETER\nprint('L =', (D * 1440)**0.5, 'um')\n",
+            encoding="utf-8",
+        )
+        res_no_sweep = ca.validate_artifact("artifact_2b", a2b_p, round_dir=self.round_dir, require_manifest=True)
+        self.assertIn("A2B_BIOPHYSICS_NO_SENSITIVITY_SWEEP", {e["code"] for e in res_no_sweep["errors"]})
+
+        # Sweep printing SENSITIVITY: IMPOSSIBLE -> fails A2B_BIOPHYSICS_IMPOSSIBLE
+        (self.round_dir / "biophysics_check.py").write_text(
+            "D = 10.0  # FREE PARAMETER\nfor s in (0.1, 1.0, 10.0): print(f'{s}x')\nprint('SENSITIVITY: IMPOSSIBLE')\n",
+            encoding="utf-8",
+        )
+        res_imp = ca.validate_artifact("artifact_2b", a2b_p, round_dir=self.round_dir, require_manifest=True)
+        self.assertIn("A2B_BIOPHYSICS_IMPOSSIBLE", {e["code"] for e in res_imp["errors"]})
+
+        # Proper 0.1x-10x sweep printing SENSITIVITY: KNIFE_EDGE -> passes cleanly
+        (self.round_dir / "biophysics_check.py").write_text(
+            "D = 10.0  # FREE PARAMETER\nfor s in (0.1, 1.0, 10.0): print(f'{s}x -> {D*s}')\nprint('SENSITIVITY: KNIFE_EDGE')\n",
+            encoding="utf-8",
+        )
+        res_ok = ca.validate_artifact("artifact_2b", a2b_p, round_dir=self.round_dir, require_manifest=True)
+        self.assertTrue(res_ok["passed"], res_ok["errors"])
+
 
 if __name__ == "__main__":
     unittest.main()

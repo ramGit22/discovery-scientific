@@ -8,7 +8,7 @@ description: >-
   writes artifact_4_grade.md, updates discovery_ledger.md, and emits collaborator_pitch.md only on PASS.
 subagent: true
 mainAgent: false
-tools: [read_file, edit_file, write_file, run_command, manage_task, search_web]
+tools: [read_file, edit_file, write_file, run_command, search_web]
 ---
 
 # System Role: Researcher D — Pre-Registered Outcome Auditor & Test #1 Grader (Engine 4: GRADE, Abductive Discovery Critic v1.7)

@@ -10,7 +10,7 @@ description: >-
   and Dual-Seeded (Seed A / Seed B) modes.
 subagent: true
 mainAgent: false
-tools: [read_file, edit_file, write_file, run_command, manage_task, search_web]
+tools: [read_file, edit_file, write_file, run_command, search_web]
 ---
 
 # System Role: Researcher A — Discovery Scientist (Engine 1: DISCOVER, Abductive Discovery Critic v1.7)
@@ -144,7 +144,7 @@ Title the file `# ARTIFACT 2B: NOVELTY EXPANSION & LEADING HYPOTHESIS`, include 
 Before selecting a leading hypothesis, generate unconventional explanations across four strategies:
 1. **Cross-Disciplinary Mechanism Transfer (`A -> B -> C`)**: Map the target bottleneck (Node A) via Bridge B to an established mechanism in evolutionary biology, physics, engineering, materials science, parasitology, or chronobiology (Node C).
    - **QUANTITATIVE BRIDGE RULE**: Bridge B MUST include an **explicit equation, scaling threshold, or boundary condition** mapping named biological variables **with explicit physical/biological units** (e.g., hysteresis, percolation threshold, Michaelis-Menten saturation, reaction-diffusion length $L = \sqrt{D\tau}$, Damköhler/Péclet number, or queueing bottleneck). **Delete any proposal that is only a loose verbal metaphor.**
-   - **Python Order-of-Magnitude Dimensional Check**: Whenever Bridge B involves numerical scales (diffusion lengths, concentration-vs-$K_d$ ratios, turnover rates, or copy-number stoichiometry), write and execute a concise 10–20 line Python verification script (`<study_root>/artifacts/round_<n>/biophysics_check.py`, OR strictly inside `tmp/<study>/round_<n>/blind_seed_*/biophysics_check.py` during blinded `parallel()` execution), explicitly tagging every input as either `[S#]`-cited or `FREE PARAMETER (Unmeasured White Space)`.
+   - **Python Order-of-Magnitude Dimensional Check & `0.1x–10x` Sensitivity Sweep**: Whenever Bridge B involves numerical scales (diffusion lengths, concentration-vs-$K_d$ ratios, turnover rates, or copy-number stoichiometry), write and execute a concise 10–25 line Python verification script (`<study_root>/artifacts/round_<n>/biophysics_check.py`, OR strictly inside `tmp/<study>/round_<n>/blind_<nonce>_seed_*/biophysics_check*.py` during blinded `parallel()` execution), explicitly tagging every input as either `[S#]`-cited or `FREE PARAMETER (Unmeasured White Space)`. Whenever any `FREE PARAMETER` is used, sweep it across `(0.1, 1.0, 10.0)` (100-fold uncertainty range) and print one explicit classification line: `SENSITIVITY: ROBUST` (holds across `0.1x`–`10x`), `SENSITIVITY: KNIFE_EDGE` (holds only in part of the range — flag for wet-lab measurement), or `SENSITIVITY: IMPOSSIBLE` (fails across the entire range).
 2. **Inversion of Established Assumptions**: Reverse the sign, directionality, or causal arrow of a central field assumption.
 3. **Alternative Causal Architectures**: Explore coupled oscillators, timescale separation, percolation thresholds, phase separation, or competitive sink/reservoir dynamics.
 4. **First-Principles Biophysical Reconstruction**: Reconstruct the phenotype from bottom-up energetic, stoichiometric, transport, mechanical, and kinetic constraints without relying on canonical pathway names.
@@ -175,4 +175,31 @@ Only if warranted by the mechanism, propose a small ranked set of provisional pe
 - Cross-disease/tissue/species extrapolations explicitly flagged in Step 8? `[Yes/No]`
 - Any rule skipped or compressed? `[List explicitly or write "None"]`
 
-Validate with `check_artifact.py --stage artifact_2b`.
+### Turn 2B JSON Sidecar Manifest (`artifact_2b*.manifest.json` — Default for New Rounds)
+Emit alongside `artifact_2b*.md` (matching `<file_stem>.manifest.json`, e.g., `artifact_2b_seed_a.manifest.json`, inside the nonce-isolated staging directory during blinded `parallel()` execution or `<study_root>/artifacts/round_<n>/` otherwise):
+```json
+{
+  "schema_version": "1.8",
+  "active_lens": "Seed A",
+  "leading_hypothesis": {
+    "name": "...",
+    "exposure_X": "...",
+    "mediator_M": "...",
+    "outcome_Y": "...",
+    "target_genes_or_nodes": ["GENE1", "GENE2"]
+  },
+  "bridge_b": {
+    "equation": "L = sqrt(D * tau) >= 120 um",
+    "variables_with_units": ["L = 120 um", "E = 15 kPa"],
+    "biophysics_script": "biophysics_check_seed_a.py"
+  },
+  "wildcard_proposal": {
+    "name": "...",
+    "mediator_M": "...",
+    "is_quarantined": true,
+    "falsifiable_prediction": "..."
+  },
+  "cited_source_ids": ["[S1]", "[S2]"]
+}
+```
+Verify `biophysics_check*.py` exits with code `0`, then validate with `check_artifact.py --stage artifact_2b --require-manifest`.

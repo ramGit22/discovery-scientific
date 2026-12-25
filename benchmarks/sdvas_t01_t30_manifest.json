@@ -1,8 +1,8 @@
 {
   "suite_name": "Abductive Discovery Critic & SDVAS v2.2.1 Deterministic Gate Qualification Suite",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "target_qualification_level": "Q2 — Benchmark-tested (deterministic gate & sidecar layer)",
-  "note": "Evaluates deterministic validators (check_artifact.py, schema_models.py, render_external_doc.py) across 30 seeded defect classes (T01-T30) and 6 clean negative controls (NC1-NC6) at zero LLM token cost. LLM-in-the-loop retrospective hypothesis recall remains tracked separately via run_t0_case.py.",
+  "note": "Evaluates deterministic validators (check_artifact.py, schema_models.py, probe_dataset_feasibility.py, render_external_doc.py) across 36 seeded defect classes (T01-T36) and 8 clean negative controls (NC1-NC8) at zero LLM token cost. LLM-in-the-loop retrospective hypothesis recall remains tracked separately via run_t0_case.py.",
   "positive_defect_cases": [
     {"id": "T01", "name": "Internal N / cell-count drift vs JSON manifest", "expected_code": "A4_JSON_CELL_COUNT_MISMATCH"},
     {"id": "T02", "name": "External proposal cohort cell-count drift", "expected_code": "EXT_JSON_CELL_COUNT_MISMATCH"},
@@ -33,7 +33,13 @@
     {"id": "T27", "name": "Unmeasured White Space wildcard pruned without Hard Violation", "expected_code": "CP2_MANIFEST_WILDCARD_PRUNED_WITHOUT_VIOLATION"},
     {"id": "T28", "name": "Missing clinical IRB / medication washout governance in proposal", "expected_code": "EXT_MISSING_CLINICAL_GOVERNANCE"},
     {"id": "T29", "name": "REJECT ruling issued solely on INVALID / underpowered test", "expected_code": "VP2_REJECT_ON_INVALID"},
-    {"id": "T30", "name": "Prohibited false-certification wording (guaranteed accurate)", "expected_code": "SDVAS_FALSE_CERTIFICATION"}
+    {"id": "T30", "name": "Prohibited false-certification wording (guaranteed accurate)", "expected_code": "SDVAS_FALSE_CERTIFICATION"},
+    {"id": "T31", "name": "Superficial bare-% Bridge B ratio lacking equation/physical units & failing biophysics script", "expected_code": "A2B_BRIDGE_NO_MATH"},
+    {"id": "T32", "name": "Dual-Seed collapse (Seed A and Seed B targeting identical mediator M)", "expected_code": "A2B_DUAL_SEED_COLLAPSE"},
+    {"id": "T33", "name": "Step 13 Reality Audit missing live database/tool provenance", "expected_code": "CP2_REALITY_NO_DB_PROVENANCE"},
+    {"id": "T34", "name": "ADVANCE lockfile committing to infeasible dataset without passing pre-lock probe", "expected_code": "LOCKFILE_INFEASIBLE_DATASET"},
+    {"id": "T35", "name": "Pre-lock feasibility probe unblinded with group fold-change/p-value contrast leak", "expected_code": "PROBE_CONTRAST_LEAK"},
+    {"id": "T36", "name": "Stage 2A critique_2a.manifest.json post-T0 cutoff leak", "expected_code": "C2A_MANIFEST_CUTOFF_LEAK"}
   ],
   "negative_control_cases": [
     {"id": "NC1", "name": "Clean baseline multi-stage round (all 11 core artifacts + lockfile)"},
@@ -41,6 +47,8 @@
     {"id": "NC3", "name": "Valid Artifact 1 + JSON sidecar manifest meeting composition quotas"},
     {"id": "NC4", "name": "Properly quarantined exploratory observations in PARKED round & proposal"},
     {"id": "NC5", "name": "Accurately tagged [Abstract Only] citation via deterministic renderer"},
-    {"id": "NC6", "name": "Clean SDVAS v2.2.1 PASS report with justified N/A specialist modules"}
+    {"id": "NC6", "name": "Clean SDVAS v2.2.1 PASS report with justified N/A specialist modules"},
+    {"id": "NC7", "name": "Clean v1.8 Dual-Seed round with distinct mediators, passing biophysics_check.py, DB provenance & GEO feasibility probe"},
+    {"id": "NC8", "name": "Clean v1.8 non-GEO orthogonal database/structural ADVANCE lockfile with passing feasibility probe"}
   ]
 }

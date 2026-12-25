@@ -160,6 +160,66 @@ class TestRunT0Case(unittest.TestCase):
             prep = run_t0_case.prepare_case(spec_cached, round_num=94, workspace=ws, study="demo_study")
             self.assertFalse(prep["workflow_args_hint"]["require_manifest"])
 
+    def test_compare_rounds_telemetry_and_diversity_delta(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            spec_p = self._write_spec(ws)
+            ra = ws / "round_neon_raw"
+            rb = ws / "round_neon_hybrid"
+            ra.mkdir()
+            rb.mkdir()
+
+            (ra / "critique_verdict.manifest.json").write_text(
+                json.dumps({"models": {"model_1": {"name": "FSP1 pathway", "survives": True, "has_hard_violation": False}}}),
+                encoding="utf-8",
+            )
+            (ra / "round_execution_manifest.json").write_text(
+                json.dumps(
+                    {
+                        "profile": "neon_first",
+                        "stage_telemetry": {
+                            "s1": {"attempts": 3, "escalated": True, "wall_seconds": 40.0, "skipped": False},
+                            "s2": {"attempts": 1, "escalated": False, "wall_seconds": 20.0, "skipped": False},
+                        },
+                        "dual_seed_diversity": {"diversity_score": 0.5},
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            (rb / "critique_verdict.manifest.json").write_text(
+                json.dumps(
+                    {
+                        "models": {
+                            "model_1": {"name": "FSP1 reduces menaquinone vitamin K", "survives": True, "has_hard_violation": False}
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (rb / "round_execution_manifest.json").write_text(
+                json.dumps(
+                    {
+                        "profile": "hybrid",
+                        "stage_telemetry": {
+                            "s1": {"attempts": 1, "escalated": False, "wall_seconds": 25.0, "skipped": False},
+                            "s2": {"attempts": 1, "escalated": False, "wall_seconds": 20.0, "skipped": False},
+                        },
+                        "dual_seed_diversity": {"diversity_score": 1.0},
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            cmp = run_t0_case.compare_rounds(spec_p, ra, rb)
+            self.assertEqual(cmp["baseline"]["concept_recall"], 0.5)
+            self.assertEqual(cmp["candidate"]["concept_recall"], 1.0)
+            self.assertEqual(cmp["deltas"]["concept_recall_delta"], 0.5)
+            self.assertEqual(cmp["deltas"]["retries_delta"], -2)
+            self.assertEqual(cmp["deltas"]["escalations_delta"], -1)
+            self.assertEqual(cmp["candidate"]["telemetry"]["first_pass_rate"], 1.0)
+            self.assertEqual(cmp["candidate"]["telemetry"]["dual_seed_diversity_score"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

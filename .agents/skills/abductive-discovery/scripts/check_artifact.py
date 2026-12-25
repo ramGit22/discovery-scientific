@@ -19,6 +19,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from dataclasses import dataclass, asdict
 from pathlib import Path
@@ -34,6 +35,7 @@ STAGES = (
     "artifact_2b",
     "critique_2a",
     "critique_part1",
+    "critique_2b2a_reality_audit",
     "critique_part2",
     "audit_turn1",
     "validation_part1",
@@ -384,7 +386,87 @@ def validate_artifact_2a(text: str, issues: list[Issue]) -> None:
     check_footer_complete(text, issues, r"Turn 2A Self-Audit Footer")
 
 
-def validate_artifact_2b(text: str, issues: list[Issue]) -> None:
+def _verify_biophysics_script(
+    script_path: Path,
+    issues: list[Issue],
+    code: str = "A2B_BIOPHYSICS_SCRIPT_FAILED",
+    require_sensitivity_sweep: bool = False,
+) -> None:
+    if not script_path.exists():
+        issues.append(
+            Issue(
+                code=code,
+                message=f"Referenced Python dimensional check `{script_path.name}` is missing from round directory.",
+                remediation=f"Write and execute `{script_path.name}` cleanly (exit code 0) in the round directory.",
+            )
+        )
+        return
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(script_path)],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            cwd=str(script_path.parent),
+        )
+    except Exception as exc:
+        issues.append(
+            Issue(
+                code=code,
+                message=f"Execution of `{script_path.name}` failed with exception: {exc}",
+                remediation=f"Fix runtime errors in `{script_path.name}` so it exits cleanly with code 0.",
+            )
+        )
+        return
+    if proc.returncode != 0:
+        err_snip = (proc.stderr or proc.stdout or "").strip()[:200]
+        issues.append(
+            Issue(
+                code=code,
+                message=f"`{script_path.name}` exited with non-zero code {proc.returncode}: {err_snip}",
+                remediation=f"Debug and re-run `{script_path.name}` so it exits with code 0.",
+            )
+        )
+        return
+
+    # v1.8.1 Free-parameter 0.1x-10x sensitivity sweep check
+    src_text = script_path.read_text(encoding="utf-8", errors="replace")
+    combined_out = (proc.stdout or "") + "\n" + (proc.stderr or "")
+    has_free_param = bool(re.search(r"FREE[\s_]+PARAMETER", src_text + "\n" + combined_out, re.IGNORECASE))
+    sens_match = re.search(r"SENSITIVITY\s*:\s*(ROBUST|KNIFE_EDGE|IMPOSSIBLE)\b", combined_out, re.IGNORECASE)
+    if sens_match and sens_match.group(1).upper() == "IMPOSSIBLE":
+        issues.append(
+            Issue(
+                code="A2B_BIOPHYSICS_IMPOSSIBLE",
+                message=f"`{script_path.name}` reported `SENSITIVITY: IMPOSSIBLE` across the 0.1x-10x physiological sweep.",
+                remediation="Mechanism violates physical bounds across the full 0.1x-10x range; prune as a Hard Violation or revise Bridge B.",
+            )
+        )
+    elif require_sensitivity_sweep and has_free_param:
+        has_range_tokens = bool(
+            re.search(r"0\.1x?", combined_out + "\n" + src_text, re.IGNORECASE)
+            and re.search(r"10x?", combined_out + "\n" + src_text, re.IGNORECASE)
+        )
+        if not (sens_match and has_range_tokens):
+            issues.append(
+                Issue(
+                    code="A2B_BIOPHYSICS_NO_SENSITIVITY_SWEEP",
+                    message=(
+                        f"`{script_path.name}` uses `FREE PARAMETER` estimate(s) without printing a 0.1x-10x sensitivity sweep "
+                        f"classification (`SENSITIVITY: ROBUST | KNIFE_EDGE | IMPOSSIBLE`)."
+                    ),
+                    remediation="Sweep every FREE PARAMETER across 0.1x, 1.0x, and 10.0x in `biophysics_check*.py` and print `SENSITIVITY: ROBUST | KNIFE_EDGE | IMPOSSIBLE`.",
+                )
+            )
+
+
+def validate_artifact_2b(
+    text: str,
+    issues: list[Issue],
+    round_dir: Path | None = None,
+    file_path: Path | None = None,
+    require_manifest: bool = False,
+) -> None:
     check_required_patterns(
         text,
         [
@@ -399,16 +481,53 @@ def validate_artifact_2b(text: str, issues: list[Issue]) -> None:
         issues,
     )
     step7 = extract_section(text, r"Step 7") or text
-    has_math = bool(MATH_OP_PATTERN.search(step7))
-    has_units = bool(UNIT_PATTERN.search(step7))
-    if not (has_math and has_units):
+    # v1.8 tightened Quantitative Bridge B check: require an explicit relational/equality operator
+    # (=, <=, >=, <, >, ~, etc.) AND a physical/biological dimensional unit (excluding bare `%` alone).
+    has_rel_eq = bool(schema_models.RELATIONAL_EQ_RE.search(step7))
+    has_dim_units = bool(schema_models.DIMENSIONAL_UNIT_RE.search(step7))
+    if not (has_rel_eq and has_dim_units):
         issues.append(
             Issue(
                 code="A2B_BRIDGE_NO_MATH",
-                message="Step 7 Bridge B fails Quantitative Bridge Rule (requires BOTH explicit equation/scaling operator AND physical/biological units).",
-                remediation="Rewrite Bridge B with an explicit equation, scaling threshold, or boundary condition with units (e.g., μm, nM, s, Pa, kT), or delete the proposal.",
+                message="Step 7 Bridge B fails Quantitative Bridge Rule (requires BOTH explicit relational equation/threshold operator AND physical/biological dimensional units beyond bare `%`).",
+                remediation="Rewrite Bridge B with an explicit equation or scaling boundary (e.g., `L = sqrt(D * tau) >= 120 um`) naming biological variables with physical units (`μm`, `nM`, `s`, `Pa`, `kPa`, `kDa`, `kT`), or delete the proposal.",
             )
         )
+
+    # Execute & verify matching biophysics_check*.py script if present (or required under strict manifest mode)
+    if round_dir is not None:
+        stem = file_path.stem if file_path is not None else "artifact_2b"
+        suffix = ""
+        if stem.endswith("_seed_a"):
+            suffix = "_seed_a"
+        elif stem.endswith("_seed_b"):
+            suffix = "_seed_b"
+        candidates = [round_dir / f"biophysics_check{suffix}.py"]
+        if suffix:
+            candidates.append(round_dir / "biophysics_check.py")
+        found_script = next((c for c in candidates if c.exists()), None)
+        if found_script is not None:
+            _verify_biophysics_script(
+                found_script,
+                issues,
+                code="A2B_BIOPHYSICS_SCRIPT_FAILED",
+                require_sensitivity_sweep=require_manifest,
+            )
+        elif require_manifest and re.search(r"biophysics_check", step7, re.IGNORECASE):
+            _verify_biophysics_script(
+                candidates[0],
+                issues,
+                code="A2B_BIOPHYSICS_SCRIPT_FAILED",
+                require_sensitivity_sweep=require_manifest,
+            )
+
+        # Dual-Seed Non-Collapse cross-check when both Seed A and Seed B manifests exist
+        seed_a_m = round_dir / "artifact_2b_seed_a.manifest.json"
+        seed_b_m = round_dir / "artifact_2b_seed_b.manifest.json"
+        if seed_a_m.exists() and seed_b_m.exists():
+            for mi in schema_models.validate_dual_seed_non_collapse(seed_a_m, seed_b_m):
+                issues.append(Issue(code=mi.code, message=mi.message, remediation=mi.remediation, severity=mi.severity))
+
     check_footer_complete(text, issues, r"Turn 2B Self-Audit Footer")
 
 
@@ -660,7 +779,12 @@ def validate_lockfile(lock_path: Path, issues: list[Issue]) -> dict | None:
     return data
 
 
-def validate_validation_part2(text: str, round_dir: Path | None, issues: list[Issue]) -> None:
+def validate_validation_part2(
+    text: str,
+    round_dir: Path | None,
+    issues: list[Issue],
+    require_manifest: bool = False,
+) -> None:
     check_required_patterns(
         text,
         [
@@ -779,8 +903,24 @@ def validate_validation_part2(text: str, round_dir: Path | None, issues: list[Is
                     remediation="After Round 2, force ADVANCE, PARK, or REJECT; never emit Round 3.",
                 )
             )
+    lock_data = None
     if has_advance and round_dir and (round_dir / "test1_protocol.lock.json").exists():
-        validate_lockfile(round_dir / "test1_protocol.lock.json", issues)
+        lock_data = validate_lockfile(round_dir / "test1_protocol.lock.json", issues)
+
+    # Pre-lock blinded feasibility probe gate (v1.8): enforce whenever probe exists or strict manifest mode is active
+    if has_advance and round_dir is not None:
+        probe_path = round_dir / "test1_feasibility_probe.json"
+        if probe_path.exists():
+            for mi in schema_models.validate_feasibility_probe_manifest(probe_path, lock_data=lock_data):
+                issues.append(Issue(code=mi.code, message=mi.message, remediation=mi.remediation, severity=mi.severity))
+        elif require_manifest:
+            issues.append(
+                Issue(
+                    code="LOCKFILE_MISSING_FEASIBILITY_PROBE",
+                    message="ADVANCE decision requires a blinded pre-lock `test1_feasibility_probe.json` generated by `probe_dataset_feasibility.py`.",
+                    remediation="Run `probe_dataset_feasibility.py` on candidate Test #1A/#1B accessions before locking ADVANCE (or rule `PARK` if public data are infeasible).",
+                )
+            )
 
     check_footer_complete(text, issues, r"Turn 2B Self-Audit Footer")
 
@@ -1681,34 +1821,48 @@ def validate_peer_review(text: str, issues: list[Issue]) -> None:
 def _validate_stage_manifest(
     stage: str,
     text: str,
+    file_path: Path,
     round_dir: Path | None,
     cutoff_date: str | None,
     require_manifest: bool,
     issues: list[Issue],
 ) -> None:
-    stage_to_manifest = {
-        "artifact_1": "artifact_1.manifest.json",
-        "critique_part2": "critique_verdict.manifest.json",
-        "validation_part2": "validation_scorecard.manifest.json",
-    }
-    if stage not in stage_to_manifest or round_dir is None:
+    if round_dir is None:
         return
-    mpath = round_dir / stage_to_manifest[stage]
+    if stage == "artifact_2b":
+        mpath = round_dir / f"{file_path.stem}.manifest.json"
+    else:
+        stage_to_manifest = {
+            "artifact_1": "artifact_1.manifest.json",
+            "critique_2a": "critique_2a.manifest.json",
+            "critique_part2": "critique_verdict.manifest.json",
+            "validation_part2": "validation_scorecard.manifest.json",
+        }
+        if stage not in stage_to_manifest:
+            return
+        mpath = round_dir / stage_to_manifest[stage]
+
     if not mpath.exists():
         if require_manifest:
             issues.append(
                 Issue(
                     code="MANIFEST_MISSING",
                     message=f"Required JSON sidecar `{mpath.name}` is missing in `{round_dir}`.",
-                    remediation=f"Emit `{mpath.name}` alongside `{stage}.md` conforming to `schema_models.py`.",
+                    remediation=f"Emit `{mpath.name}` alongside `{file_path.name}` conforming to `schema_models.py`.",
                 )
             )
         return
 
     if stage == "artifact_1":
         m_issues = schema_models.validate_artifact1_manifest(mpath, md_text=text, cutoff_date=cutoff_date)
+    elif stage == "artifact_2b":
+        m_issues = schema_models.validate_artifact2b_manifest(mpath, md_text=text)
+    elif stage == "critique_2a":
+        m_issues = schema_models.validate_critique2a_manifest(mpath, md_text=text, cutoff_date=cutoff_date)
     elif stage == "critique_part2":
-        m_issues = schema_models.validate_critique_manifest(mpath, md_text=text)
+        m_issues = schema_models.validate_critique_manifest(
+            mpath, md_text=text, require_db_provenance=require_manifest
+        )
     else:
         has_ft = artifact1_has_fulltext(round_dir)
         unv: set[str] = set()
@@ -1753,13 +1907,21 @@ def validate_artifact(
         "target_problem": lambda: validate_target_problem(text, issues),
         "artifact_1": lambda: validate_artifact_1(text, issues),
         "artifact_2a": lambda: validate_artifact_2a(text, issues),
-        "artifact_2b": lambda: validate_artifact_2b(text, issues),
+        "artifact_2b": lambda: validate_artifact_2b(
+            text, issues, round_dir=round_dir, file_path=file_path, require_manifest=require_manifest
+        ),
         "critique_2a": lambda: validate_critique_2a(text, issues),
         "critique_part1": lambda: validate_critique_part1(text, issues),
+        "critique_2b2a_reality_audit": lambda: [
+            issues.append(Issue(code=mi.code, message=mi.message, remediation=mi.remediation, severity=mi.severity))
+            for mi in schema_models.validate_reality_audit_manifest(file_path)
+        ],
         "critique_part2": lambda: validate_critique_part2(text, issues),
         "audit_turn1": lambda: validate_audit_turn1(text, issues),
         "validation_part1": lambda: validate_validation_part1(text, round_dir, issues),
-        "validation_part2": lambda: validate_validation_part2(text, round_dir, issues),
+        "validation_part2": lambda: validate_validation_part2(
+            text, round_dir, issues, require_manifest=require_manifest
+        ),
         "artifact_4_grade": lambda: validate_artifact_4_grade(text, round_dir, issues),
         "external_proposal": lambda: validate_external_proposal(
             text, round_dir, issues, skip_local_file_check=skip_local_file_check
@@ -1772,6 +1934,7 @@ def validate_artifact(
     _validate_stage_manifest(
         stage=stage,
         text=text,
+        file_path=file_path,
         round_dir=round_dir,
         cutoff_date=cutoff_date,
         require_manifest=require_manifest,
