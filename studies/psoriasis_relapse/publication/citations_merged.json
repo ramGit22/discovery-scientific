@@ -1,6 +1,6 @@
 {
   "study": "psoriasis_relapse",
-  "purpose": "Merged canonical publication citation registry (Round 1 + Round 2 Verified Match + primary GEO dataset papers; zero Turn 1 UNVERIFIED paywalled entries)",
+  "purpose": "Merged canonical publication citation registry (Round 1 + Round 2 Verified Match + primary GEO dataset papers + foundational Lipsitch 2010 methodology; zero Turn 1 UNVERIFIED paywalled entries)",
   "audited_date": "2026-12-24",
   "excluded_unverified_ids": [
     "PMID:26439798",
@@ -653,7 +653,8 @@
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13850849/",
       "access_state": "Retrieved Local Full Text",
       "local_path": "studies/psoriasis_relapse/data/papers/round_2/PMC13850849/fulltext.txt",
-      "verified_scope": "Real-world withdrawal cohort (N=121) showing relapse-free rates drop 35.6% to 9.1% (6-24 mo) governed by biologic class (p=0.001, IL-23i 38 wk), baseline PASI, PASI 90, and triggers (p<0.001), with 92.3% IL-23i recapture."
+      "verified_scope": "Real-world withdrawal cohort (N=121) showing relapse-free rates drop 35.6% to 9.1% (6-24 mo) governed by biologic class (p=0.001, IL-23i 38 wk), baseline PASI, PASI 90, and triggers (p<0.001), with 92.3% IL-23i recapture.",
+      "year_display": "published online 2026; issue 2027"
     },
     {
       "id": "PMID:42545602",
@@ -967,6 +968,20 @@
       "access_state": "Registry / Dataset Metadata",
       "local_path": null,
       "verified_scope": "Public GEO dataset (40 full-thickness skin biopsies across 10 psoriasis subjects: V2 NL/LS, V9 W16 cleared, V14 W32 randomized 1:1 placebo withdrawal vs continued secukinumab)."
+    },
+    {
+      "id": "PMID:20335814",
+      "anchor_tag": "[METHOD-LIPSITCH]",
+      "pmcid": "PMC3053408",
+      "doi": "10.1097/EDE.0b013e3181d61eeb",
+      "exact_title": "Negative controls: a tool for detecting confounding and bias in observational studies",
+      "authors_short": "Lipsitch M et al.",
+      "journal": "Epidemiology (Cambridge, Mass.)",
+      "year": 2010,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20335814/",
+      "access_state": "Abstract Only",
+      "local_path": null,
+      "verified_scope": "Foundational negative-control calibration framework in observational and biomedical inference (Lipsitch, Tchetgen Tchetgen, & Cohen, Epidemiology 2010)."
     }
   ]
 }

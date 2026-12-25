@@ -1,0 +1,115 @@
+{
+  "study": "psoriasis_relapse",
+  "purpose": "Deterministic power, EPV, biomarker sign-orientation, and disjoint 3-state CI partition verification for Proposed Prospective Tier-2 Wet-Lab Protocols (Test #2A & Test #2B).",
+  "registration_status": "UNREGISTERED PROPOSED PROSPECTIVE PROTOCOLS (require independent public timestamped registration prior to biospecimen assay).",
+  "test_2a_ffpe_spatial": {
+    "primary_endpoint": "Time to clinically verified plaque recurrence at the anatomically photographed/mapped former-lesional biopsy site (Weeks 100-220).",
+    "secondary_endpoint": "Whole-body PASI relapse (loss of PASI 90 or absolute PASI > 5).",
+    "primary_predictors_all_aligned_hr_gt_1": [
+      {
+        "name": "FOLR2_macrophage_deficit",
+        "definition": "-z(FOLR2+MRC1+CD163+CD68+ cells per mm^2 papillary/upper-reticular dermis)",
+        "raw_biological_direction": "protective (lower density -> higher relapse risk)",
+        "coded_direction": "reverse-coded deficit (+1 SD = lower FOLR2+ macrophage density -> HR > 1.0)",
+        "expected_risk_hr_gt_1": true
+      },
+      {
+        "name": "dermal_mast_cell_density",
+        "definition": "+z(TPSAB1+CPA3+KIT+ cells per mm^2 papillary/upper-reticular dermis)",
+        "raw_biological_direction": "pro-relapse (higher density -> higher relapse risk)",
+        "coded_direction": "positive (+1 SD = higher mast-cell density -> HR > 1.0)",
+        "expected_risk_hr_gt_1": true
+      },
+      {
+        "name": "ITGA1_TRM_to_FOXP3_Treg_ratio",
+        "definition": "+z(log[(ITGA1+CD3+ cells/mm^2 + eps) / (FOXP3+CD3+ cells/mm^2 + eps)])",
+        "raw_biological_direction": "pro-relapse (higher TRM/Treg ratio -> higher relapse risk)",
+        "coded_direction": "positive (+1 SD = higher ITGA1/FOXP3 ratio -> HR > 1.0)",
+        "expected_risk_hr_gt_1": true
+      }
+    ],
+    "modeling_strategy": {
+      "stage1_screening_model": "Separate single-biomarker Firth/Ridge-penalized Cox models (avoiding inter-marker collinearity) adjusted for 2 core covariates (serum trough PK + baseline PASI; 3 parameters total).",
+      "stage2_confirmatory_model": "Full multivariable penalized Cox model adjusting for trough PK, ADA, BMI, baseline PASI, and prior withdrawal history (6 parameters per single-biomarker model), plus secondary elastic-net joint model across all 3 correlated biomarkers.",
+      "auc_estimator": "Uno's inverse-probability-of-censoring weighted (IPCW) time-dependent AUC at Week 100/156 with 1,000-replicate bootstrap 95% CIs.",
+      "multiplicity_control": "Holm-Bonferroni FWER across m=3 primary standardized predictors (worst-case alpha/3 = 0.0167)."
+    },
+    "stage1_screening_cohort_N40": {
+      "n_participants": 40,
+      "assumed_relapse_rate": "70-80%",
+      "expected_events_range": [
+        28,
+        32
+      ],
+      "epv_single_biomarker_plus_2_core_covariates": 10.0,
+      "mde_1sd_alpha_0_05": [
+        1.641,
+        1.698
+      ],
+      "mde_1sd_holm_alpha3_unadj": [
+        1.772,
+        1.843
+      ],
+      "mde_1sd_holm_alpha3_r2_0_15": [
+        1.86,
+        1.941
+      ],
+      "mde_dichotomized_alpha_0_05": [
+        2.693,
+        2.883
+      ],
+      "mde_dichotomized_holm_alpha3": [
+        3.139,
+        3.397
+      ],
+      "power_at_hr_1_80_holm_alpha3_E30_unadj": 0.7954,
+      "power_at_hr_1_80_holm_alpha3_E30_r2_0_15": 0.7171,
+      "prob_falsification_under_true_null_E30_unadj": 0.603,
+      "prob_falsification_under_true_null_E30_r2_0_15": 0.535
+    },
+    "stage2_confirmatory_falsification_cohort_N65_80": {
+      "required_events_80pct_falsification_unadj": 48,
+      "required_events_80pct_falsification_r2_0_15": 57,
+      "target_n_participants": "65-80 (yielding ~48-64 events at 70-80% relapse)",
+      "epv_single_biomarker_plus_5_covariates_at_E56": 9.3
+    },
+    "decision_partition": {
+      "supportive": "Adjusted HR >= 1.80 with lower 95% CI > 1.0 and Holm-adjusted p < 0.05 (aligned to positive risk direction; FOLR2 reverse-coded as deficit).",
+      "falsification_bound": "Upper 95% CI for adjusted HR <= 1.50 AND Uno IPCW time-dependent AUC <= 0.60 (requires Stage 2 cohort N=65-80 / E>=48-57 for >=80% power under true HR=1.0).",
+      "indeterminate_expand": "All intermediate intervals (including wide 95% CIs at Stage 1 N=40).",
+      "disjoint_verified": true,
+      "dead_zones": 0
+    }
+  },
+  "test_2b_human_dofm": {
+    "preliminary_variability_assumption": {
+      "assumed_paired_log_sd_range": [
+        0.2,
+        0.25
+      ],
+      "validation_status": "UNVALIDATED PRELIMINARY PLANNING ASSUMPTION (Monedeiro et al. 2024 measured human AD dermal cytokines/metabolites; Schwagerle et al. 2026 measured porcine subcutaneous mAb OFM; neither directly establishes paired human papillary dermal IgG1 SD).",
+      "mandatory_pre_study_qualification": [
+        "Ex vivo / pilot human dermal interstitial fluid IgG1 recovery and LC-MS/MS LLOQ",
+        "Co-perfused <2 kDa internal tracer recovery and stability",
+        "Matrix effects and analytical precision (intra-probe CV < 15%)",
+        "Probe-to-probe and inter-site repeatability of the final Shadow_IgG ratio (pilot n=3-4 to lock final N)"
+      ]
+    },
+    "mde_paired_ratio_n16_alpha_0_05_power_0_80": {
+      "sd_0_20": 1.162,
+      "sd_0_25": 1.206
+    },
+    "mde_paired_ratio_n12_alpha_0_05_power_0_80": {
+      "sd_0_20": 1.195,
+      "sd_0_25": 1.249
+    },
+    "decision_partition": {
+      "threshold": 1.2,
+      "supportive": "Paired Shadow_IgG lower 95% CI > 1.20",
+      "falsification_bound": "Paired Shadow_IgG upper 95% CI <= 1.20",
+      "indeterminate": "Paired Shadow_IgG 95% CI straddles 1.20",
+      "disjoint_verified": true,
+      "dead_zones": 0
+    }
+  }
+}

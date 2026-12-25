@@ -19,21 +19,21 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 import numpy as np
 
-# Publication styling (Nature / JCI clean sans-serif aesthetic)
+# Publication styling (Nature / JCI clean sans-serif aesthetic — enlarged for print legibility)
 mpl.rcParams.update(
     {
         "font.family": "DejaVu Sans",
-        "font.size": 8.5,
-        "axes.titlesize": 9.5,
+        "font.size": 9.5,
+        "axes.titlesize": 10.5,
         "axes.titleweight": "bold",
-        "axes.labelsize": 8.5,
+        "axes.labelsize": 9.4,
         "axes.labelweight": "bold",
-        "xtick.labelsize": 7.8,
-        "ytick.labelsize": 7.8,
-        "legend.fontsize": 7.5,
+        "xtick.labelsize": 8.6,
+        "ytick.labelsize": 8.6,
+        "legend.fontsize": 8.2,
         "axes.spines.top": False,
         "axes.spines.right": False,
-        "axes.linewidth": 0.8,
+        "axes.linewidth": 0.9,
         "pdf.fonttype": 42,
         "svg.fonttype": "none",
         "figure.dpi": 300,
@@ -94,8 +94,8 @@ def save_fig(fig, stem: str):
 # FIGURE 1: Multi-Cohort Scale, Validity Gates & Lipsitch Negative-Control Audit
 # ==============================================================================
 def make_figure_1():
-    fig = plt.figure(figsize=(13.2, 4.4))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.12, 1.15, 1.05], wspace=0.34)
+    fig = plt.figure(figsize=(14.4, 4.6))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.12, 1.15, 1.05], wspace=0.40)
 
     # --- Panel A: Multi-Cohort Sample & Single-Cell Compartment Inventory ---
     axA = fig.add_subplot(gs[0, 0])
@@ -125,7 +125,7 @@ def make_figure_1():
     axA.set_xticklabels(sc_labels, fontsize=7.2)
     axA.set_ylabel("QC-passing single cells (thousands)")
     axA.set_ylim(0, 315)
-    axA.set_title("Single-Cell Cohorts (398,594 cells; 111 GSMs)", pad=10)
+    axA.set_title("Single-Cell Cohorts (398,594 Cells)", pad=10)
     axA.legend(frameon=False, loc="upper left", fontsize=6.9)
 
     # Inset callout for Round 1 Bulk cohorts placed cleanly in open mid-top space
@@ -183,7 +183,7 @@ def make_figure_1():
     axB.invert_yaxis()
     axB.set_xlim(-5.2, 0.5)
     axB.set_xlabel("Validity Gate Mean Paired log2FC (PostTx / PreTx LS)")
-    axB.set_title("Pre-Registered PD Validity Gates (6 Cohorts)", pad=10)
+    axB.set_title("Internally Locked PD Validity Gates", pad=10)
     axB.legend(frameon=False, loc="lower left", fontsize=6.8)
     add_panel_label(axB, "B")
 
@@ -216,7 +216,7 @@ def make_figure_1():
     axC.invert_yaxis()
     axC.set_xlim(-1.65, 1.00)
     axC.set_xlabel("6-Gene Housekeeping Null Mean Paired log2FC")
-    axC.set_title("Lipsitch Negative-Control Calibration", pad=10)
+    axC.set_title("Housekeeping Negative Controls", pad=10)
     axC.legend(frameon=False, loc="upper left", fontsize=6.8)
     axC.text(0.0, -0.19, "*Psoriasis07 had 0 W28 myeloid cells (HK = -10.23).", transform=axC.transAxes, fontsize=6.6, color=C_RED, style="italic")
     add_panel_label(axC, "C")
@@ -228,8 +228,8 @@ def make_figure_1():
 # FIGURE 2: Bulk Multi-Trial Falsification, ZIST Kinetics & Dilution Artifacts
 # ==============================================================================
 def make_figure_2():
-    fig = plt.figure(figsize=(14.2, 4.9))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.38, 1.0, 1.05], wspace=0.48)
+    fig = plt.figure(figsize=(15.0, 5.0))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.38, 1.0, 1.10], wspace=0.52)
 
     # --- Panel A: Heatmap / Dot-Bar Matrix across 5 Bulk Contrasts ---
     axA = fig.add_subplot(gs[0, 0])
@@ -274,43 +274,44 @@ def make_figure_2():
     axA.set_yticklabels([p[1] for p in panel_specs], fontsize=7.4)
     axA.set_title("Multi-Trial Bulk Panel Shifts (mean paired log2FC)", pad=10)
     cbar = fig.colorbar(im, ax=axA, fraction=0.038, pad=0.02)
-    cbar.set_label("log2FC (or Δ Rebound)", fontsize=7.2)
-    axA.text(0.0, -0.22, "* p_perm < 0.05, ** p_perm < 0.01 (1,000 decile-matched permutations, seed=42)", transform=axA.transAxes, fontsize=6.5, color="#444444")
+    cbar.set_label("log2FC (or Δ Rebound)", fontsize=8.2)
+    axA.text(0.0, -0.24, "* p_perm < 0.05, ** p_perm < 0.01 (1,000 decile-matched permutations, seed=42)", transform=axA.transAxes, fontsize=7.6, color="#444444")
     add_panel_label(axA, "A", x=-0.30, y=1.13)
 
     # --- Panel B: Kinetic Normalization of ZIST (W16 -> W48) & Sub-1a ---
     axB = fig.add_subplot(gs[0, 1])
-    zist_w16 = list(R1["GSE197056"]["contrasts"]["gus_W16_LS_vs_BL_NL"]["panels"]["model_2_zist_suppressed"]["per_subject_log2FC"].values())
-    zist_w48 = list(R1["GSE252029"]["contrasts"]["gus_continuous_WK48_LS_vs_WK0_NL"]["panels"]["model_2_zist_suppressed"]["per_subject_log2FC"].values())
-    dc_w16 = list(R1["GSE197056"]["contrasts"]["gus_W16_LS_vs_BL_NL"]["panels"]["model_1a_myeloid_stromal"]["per_subject_log2FC"].values())
-    dc_w48 = list(R1["GSE252029"]["contrasts"]["gus_continuous_WK48_LS_vs_WK0_NL"]["panels"]["model_1a_myeloid_stromal"]["per_subject_log2FC"].values())
+    zist_w16_p = R1["GSE197056"]["contrasts"]["gus_W16_LS_vs_BL_NL"]["panels"]["model_2_zist_suppressed"]
+    zist_w48_p = R1["GSE252029"]["contrasts"]["gus_continuous_WK48_LS_vs_WK0_NL"]["panels"]["model_2_zist_suppressed"]
+    dc_w16_p = R1["GSE197056"]["contrasts"]["gus_W16_LS_vs_BL_NL"]["panels"]["model_1a_myeloid_stromal"]
+    dc_w48_p = R1["GSE252029"]["contrasts"]["gus_continuous_WK48_LS_vs_WK0_NL"]["panels"]["model_1a_myeloid_stromal"]
 
     rng = np.random.default_rng(42)
     groups = [
-        ("ZIST\nW16 GUS\n(n=17)", zist_w16, C_CORAL),
-        ("ZIST\nW48 GUS\n(n=13)", zist_w48, C_TEAL),
-        ("Sub-1a DC\nW16 GUS\n(n=17)", dc_w16, C_SLATE),
-        ("Sub-1a DC\nW48 GUS\n(n=13)", dc_w48, C_NAVY),
+        ("ZIST\nARROW\nW16 (n=17)", zist_w16_p, C_CORAL),
+        ("ZIST\nVOYAGE 1\nW48 (n=13)", zist_w48_p, C_TEAL),
+        ("Sub-1a DC\nARROW\nW16 (n=17)", dc_w16_p, C_SLATE),
+        ("Sub-1a DC\nVOYAGE 1\nW48 (n=13)", dc_w48_p, C_NAVY),
     ]
     axB.axhline(0, color="#222222", lw=0.8)
     axB.axhline(-0.35, color=C_CORAL, lw=0.8, ls="--", alpha=0.7)
     axB.axhline(0.35, color=C_NAVY, lw=0.8, ls="--", alpha=0.7)
 
-    for idx, (lbl, arr, col) in enumerate(groups):
-        a = np.array(arr)
+    for idx, (lbl, pobj, col) in enumerate(groups):
+        a = np.array(list(pobj["per_subject_log2FC"].values()))
         jit = rng.normal(0, 0.08, size=len(a))
         axB.scatter(np.full_like(a, idx) + jit, a, color=col, alpha=0.55, s=22, edgecolors="none")
-        m, se = np.mean(a), np.std(a, ddof=1) / np.sqrt(len(a))
-        ci = 1.96 * se
-        axB.errorbar(idx, m, yerr=ci, fmt="o", color="#111111", mfc=col, mec="#111111", ms=6.5, elinewidth=1.4, capsize=3.5, zorder=5)
-        y_lbl = (m + ci + 0.13) if m >= 0 else (m - ci - 0.14)
-        axB.text(idx, y_lbl, f"{m:+.2f}", ha="center", va="center", fontsize=7.3, fontweight="bold")
+        # Exact Student-t 95% CI from canonical JSON (matching Methods Section 2.4)
+        m = pobj["mean_log2FC"]
+        ci_half = (pobj["ci95_high"] - pobj["ci95_low"]) / 2.0
+        axB.errorbar(idx, m, yerr=ci_half, fmt="o", color="#111111", mfc=col, mec="#111111", ms=6.5, elinewidth=1.4, capsize=3.5, zorder=5)
+        y_lbl = (m + ci_half + 0.14) if m >= 0 else (m - ci_half - 0.14)
+        axB.text(idx, y_lbl, f"{m:+.2f}", ha="center", va="center", fontsize=7.5, fontweight="bold")
 
     axB.set_xticks(range(len(groups)))
-    axB.set_xticklabels([g[0] for g in groups], fontsize=7.0)
+    axB.set_xticklabels([g[0] for g in groups], fontsize=6.9)
     axB.set_ylabel("Paired log2FC (LS_post / NL_BL)")
     axB.set_ylim(-1.65, 1.45)
-    axB.set_title("Kinetic Resolution by Week 48 Guselkumab", pad=10)
+    axB.set_title("Cross-Cohort W16 vs. W48 GUS", pad=10)
     add_panel_label(axB, "B")
 
     # --- Panel C: Epidermal-Thinning Inversion (Mast Cell) + Bulk Sparsity ---
@@ -345,17 +346,17 @@ def make_figure_2():
         0.96,
         f"Bulk RNA-seq detection (GSE197056, n=111):\nIL23R: {il23r_pct:.1f}% (1/111) | IL12B: {il12b_pct:.1f}% (31/111)",
         transform=axC.transAxes,
-        fontsize=6.6,
+        fontsize=7.6,
         va="top",
         ha="left",
-        bbox=dict(boxstyle="round,pad=0.3", facecolor="#FFF3CD", edgecolor="#D39E00", lw=0.7),
+        bbox=dict(boxstyle="round,pad=0.32", facecolor="#FFF3CD", edgecolor="#D39E00", lw=0.7),
     )
     axC.set_xticks(x_mc)
-    axC.set_xticklabels([s[0] for s in mc_stages], fontsize=6.9)
+    axC.set_xticklabels([s[0] for s in mc_stages], fontsize=7.4)
     axC.set_ylabel("Mast-Cell Panel (TPSAB1/CPA3/KIT) log2FC")
-    axC.set_ylim(-0.95, 1.38)
-    axC.set_title("Epidermal-Thinning Inversion & Bulk Dropout", pad=10)
-    axC.legend(frameon=False, loc="lower right", fontsize=6.8)
+    axC.set_ylim(-0.95, 1.42)
+    axC.set_title("Epidermal Dilution & Bulk Dropout", pad=10)
+    axC.legend(frameon=False, loc="lower right", fontsize=7.6)
     add_panel_label(axC, "C")
 
     save_fig(fig, "fig2_bulk_falsification_and_kinetics")
@@ -365,8 +366,8 @@ def make_figure_2():
 # FIGURE 3: Single-Cell Crawl-Out Assay Blindness & Full-Thickness Kinetics
 # ==============================================================================
 def make_figure_3():
-    fig = plt.figure(figsize=(13.4, 4.5))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.05, 1.25, 1.05], wspace=0.34)
+    fig = plt.figure(figsize=(14.8, 4.7))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.08, 1.25, 1.08], wspace=0.42)
 
     g27 = R2["cohorts"]["GSE278330"]
     g18 = R2["cohorts"]["GSE183047"]
@@ -393,22 +394,24 @@ def make_figure_3():
     axA.scatter(np.ones_like(y22) + rng.normal(0, 0.07, len(y22)), y22, color=C_TEAL, s=48, edgecolors="#111111", lw=0.6, zorder=5)
 
     axA.set_xticks([0, 1])
-    axA.set_xticklabels([f"GSE278330 Crawl-Out\nPreTx_NL (n=8)\n[2/8 pos; max 0.91 CPM]", f"GSE228421 Full-Thick\nBL_NL (n=5)\n[5/5 pos; 36.9–185.8 CPM]"], fontsize=7.0)
+    axA.set_xticklabels([f"GSE278330 Crawl-Out\nPreTx_NL (n=8)\n2/8 pos (max 0.91)", f"GSE228421 Enzymatic\nBL_NL (n=5)\n5/5 pos (36.9–185.8)"], fontsize=7.6)
     axA.set_yticks([-1, 0, 1, 2])
     axA.set_yticklabels(["0", "1", "10", "100"])
     axA.set_xlim(-0.55, 1.55)
     axA.set_ylabel("Myeloid FOLR2 [log10(CPM + 0.1), ticks in CPM]")
-    axA.set_ylim(-1.25, 2.95)
-    axA.set_title("Crawl-Out Blindness to Sessile FOLR2+ Mac", pad=10)
+    axA.set_ylim(-1.25, 3.05)
+    axA.set_title("Across-Study FOLR2 Detection", pad=10)
+    mean_ratio = float(np.mean(ft22_cpms)) / float(np.mean(co27_cpms))
+    minmax_ratio = float(np.min(ft22_cpms)) / float(np.max(co27_cpms))
     axA.text(
         0.04,
         0.96,
-        f"Replicated in GSE183047 crawl-out\nhealthy controls: {c18_pos}/{c18_tot} FOLR2+ (>0 CPM)\n(>100× higher in enzymatic dermis)",
+        f"GSE183047 crawl-out controls:\n{c18_pos}/{c18_tot} FOLR2+ (>0 CPM)\nMean: {mean_ratio:.0f}× | Min/Max: {minmax_ratio:.1f}×",
         transform=axA.transAxes,
-        fontsize=6.6,
+        fontsize=7.4,
         va="top",
         ha="left",
-        bbox=dict(boxstyle="round,pad=0.3", facecolor="#F8F9FA", edgecolor="#ADB5BD", lw=0.7),
+        bbox=dict(boxstyle="round,pad=0.32", facecolor="#F8F9FA", edgecolor="#ADB5BD", lw=0.7),
     )
     add_panel_label(axA, "A")
 
@@ -438,7 +441,7 @@ def make_figure_3():
     axB.set_xticklabels(short_trios, fontsize=7.4)
     axB.set_ylabel("Gated Myeloid Cells per Donor × Condition")
     axB.set_ylim(0, 1450)
-    axB.set_title("GSE278330 Myeloid Capture Floor (1/8 Trios Pass)", pad=10)
+    axB.set_title("GSE278330 Myeloid Floor (1/8 Pass)", pad=10)
     axB.legend(frameon=False, loc="upper right", fontsize=6.7, ncol=2)
     add_panel_label(axB, "B")
 
@@ -464,7 +467,7 @@ def make_figure_3():
     axC.set_xticklabels(tp_labels, fontsize=7.4)
     axC.set_ylabel("Myeloid Paired log2FC vs. BL_NL (n=5)")
     axC.set_ylim(-1.45, 0.55)
-    axC.set_title("Full-Thickness Macrophage Brake Kinetics", pad=10)
+    axC.set_title("Enzymatic Macrophage Brake Kinetics", pad=10)
     axC.legend(frameon=False, loc="lower left", fontsize=6.8)
     add_panel_label(axC, "C")
 
@@ -475,8 +478,8 @@ def make_figure_3():
 # FIGURE 4: Exploratory Month-7 T-Cell Compartment, W48 Relapse & Tier-2 Plan
 # ==============================================================================
 def make_figure_4():
-    fig = plt.figure(figsize=(13.6, 4.7))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.45, 0.95, 1.05], wspace=0.33)
+    fig = plt.figure(figsize=(14.8, 4.9))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.42, 0.96, 1.12], wspace=0.40)
 
     g27_t = R2["cohorts"]["GSE278330"]["primary_persistence_n8"]["per_gene_tcell"]
     g18_clr = R2["cohorts"]["GSE183047"]["cleared_vs_controls_and_relapse"]
@@ -510,22 +513,23 @@ def make_figure_4():
     axA.axvline(0.35, color="#888888", lw=0.8, ls="--")
     axA.barh(y, means, xerr=ses, color=cols, height=0.68, alpha=0.88, error_kw=dict(ecolor="#333333", lw=0.9, capsize=2))
 
-    # Annotate top signals
-    axA.text(g27_t["ITGA1"]["mean_log2FC"] + 0.08, 12 + 0.32, "+1.88 (6/8 Δfrac+)", fontsize=6.7, fontweight="bold", color=C_NAVY)
-    axA.text(g27_t["FOXP3"]["mean_log2FC"] + 0.08, 15 + 0.30, "+0.91 (NB p=0.0038)", fontsize=6.7, fontweight="bold", color=C_TEAL)
+    # Annotate top signals cleanly above error whiskers (REV-MIN-004)
+    axA.text(g27_t["ITGA1"]["mean_log2FC"] + 0.08, 12 + 0.48, "+1.88 (6/8 Δfrac+)", fontsize=7.6, fontweight="bold", color=C_NAVY, va="bottom")
+    axA.text(g27_t["FOXP3"]["mean_log2FC"] + 0.08, 15 + 0.42, "+0.91 (NB p=0.0038)", fontsize=7.6, fontweight="bold", color=C_TEAL, va="bottom")
+    axA.set_ylim(-0.8, 16.3)
 
     axA.set_yticks(y)
-    axA.set_yticklabels([g for g, _, _ in gene_order], fontsize=7.1)
-    axA.set_xlim(-1.4, 3.25)
+    axA.set_yticklabels([g for g, _, _ in gene_order], fontsize=8.0)
+    axA.set_xlim(-1.4, 3.35)
     axA.set_xlabel("Mean Paired log2FC ± SE (PostTx W28 LS / PreTx NL, n=8)")
     axA.set_title("Month-7 RZB T Cells (HK=-0.070; Exploratory*)", pad=10)
     patches = [
         mpatches.Patch(color=C_CORAL, label="Arm 1B Poised T17 (+0.12)"),
-        mpatches.Patch(color=C_NAVY, label="Model 2 TRM (+0.48)"),
-        mpatches.Patch(color=C_TEAL, label="Treg Covariates (+0.48)"),
+        mpatches.Patch(color=C_NAVY, label="Model 2 TRM-Assoc. (+0.48)"),
+        mpatches.Patch(color=C_TEAL, label="Treg-Assoc. (+0.48)"),
     ]
-    axA.legend(handles=patches, frameon=False, loc="lower right", fontsize=6.6)
-    axA.text(0.01, -0.17, "*Exploratory: T-cell Capture Floor failed (2/8 trios >=100 cells); excluded from PASS verdict.", transform=axA.transAxes, fontsize=6.3, color="#555555", style="italic")
+    axA.legend(handles=patches, frameon=False, loc="lower right", fontsize=7.5)
+    axA.text(0.01, -0.19, "*Exploratory: T-cell Capture Floor failed (2/8 trios >=100 cells); excluded from primary adjudication.", transform=axA.transAxes, fontsize=7.3, color="#555555", style="italic")
     add_panel_label(axA, "A")
 
     # --- Panel B: GSE183047 Psoriasis07 W48 Relapse Rebound (Exploratory) ---
@@ -557,54 +561,54 @@ def make_figure_4():
     axB.invert_yaxis()
     axB.set_xlim(-1.75, 5.45)
     axB.set_xlabel("log2FC (W48 Relapse PASI 5.7 / W12 PASI 0)")
-    axB.set_title("GSE183047 Relapse Case (n=1, Exploratory)", pad=10)
+    axB.set_title("GSE183047 Relapse (n=1, Exploratory)", pad=10)
     add_panel_label(axB, "B")
 
-    # --- Panel C: Pre-Registered Tier-2 Wet-Lab Falsification Roadmap ---
+    # --- Panel C: Proposed Prospective Tier-2 Wet-Lab Protocols ---
     axC = fig.add_subplot(gs[0, 2])
     axC.axis("off")
-    axC.set_title("Tier-2 Pre-Registered Wet-Lab Falsifiers", pad=10)
+    axC.set_title("Proposed Prospective Tier-2 Protocols", pad=10)
 
     boxes = [
         (
-            0.03,
-            0.54,
-            0.94,
-            0.41,
+            0.02,
+            0.53,
+            0.96,
+            0.44,
             "#EAF4F4",
             C_TEAL,
             "Test #2A: Archived FFPE Multiplex Spatial\n"
-            "• Cohort: N ≥ 40 W28–W68 PASI-100 biopsies\n"
-            "  stratified by W100–W220 clinical relapse\n"
-            "• Targets (normalized per mm² dermis):\n"
-            "  – Sessile FOLR2+MRC1+CD163+CD68+ macs\n"
-            "  – Dermal TPSAB1+CPA3+KIT+ mast-cell hubs\n"
-            "  – ITGA1+ (CD49a+) TRM vs. FOXP3+ Tregs\n"
-            "• Falsification boundary: adj. HR ≤ 1.25,\n"
-            "  AUC ≤ 0.58 (after trough PK, ADA, BMI)",
+            "• Primary outcome: exact-site recurrence\n"
+            "• N=40 (28–32 ev.) screen; N=65–80 (≥48 ev.)\n"
+            "  for 80%-powered falsification & 5 covs\n"
+            "• Risk scores (+HR; per mm² dermis):\n"
+            "  −z(FOLR2+ mac deficit), +z(mast cell),\n"
+            "  +z(ITGA1/FOXP3); penalized Cox (Holm)\n"
+            "• Supportive: HR ≥ 1.80 (CI>1, p_Holm<.05)\n"
+            "  Falsify: Upper CI ≤ 1.50 & Uno AUC ≤ 0.60",
         ),
         (
+            0.02,
             0.03,
-            0.05,
-            0.94,
-            0.42,
+            0.96,
+            0.44,
             "#FFF4EC",
             C_CORAL,
             "Test #2B: Paired Human dOFM + LC-MS/MS\n"
-            "• Cohort: n = 12–16 steady-state PASI-100\n"
-            "  guselkumab/risankizumab patients\n"
-            "• Design: Former-plaque vs. adjacent NL\n"
-            "  papillary dermis (~0.6–0.8 mm) at trough\n"
-            "  with co-perfused <2 kDa internal tracer\n"
+            "• Preliminary SD 0.20–0.25: pilot req. first\n"
+            "  (IgG1/tracer recovery, LLOQ, CV < 15%)\n"
+            "• Cohort: n=12–16 steady-state PASI-100\n"
+            "  former-plaque vs. adjacent NL (~0.6–0.8 mm)\n"
             "• Tests COMP+/COL1A1+ ECM IgG1 Shadow\n"
-            "• Falsification boundary: Shadow_IgG ≤ 1.20\n"
-            "  (upper 95% CI < 1.40; rodents excluded)",
+            "• Disjoint 95% CI rule (threshold 1.20):\n"
+            "  Lower CI > 1.20 supportive; Upper CI\n"
+            "  ≤ 1.20 rules out large steric shadow",
         ),
     ]
     for bx, by, bw, bh, fc, ec, text in boxes:
         rect = mpatches.FancyBboxPatch((bx, by), bw, bh, boxstyle="round,pad=0.02,rounding_size=0.03", facecolor=fc, edgecolor=ec, lw=1.3, transform=axC.transAxes)
         axC.add_patch(rect)
-        axC.text(bx + 0.03, by + bh - 0.03, text, transform=axC.transAxes, fontsize=6.7, va="top", ha="left", linespacing=1.32, color="#1A1A1A")
+        axC.text(bx + 0.03, by + bh - 0.022, text, transform=axC.transAxes, fontsize=6.8, va="top", ha="left", linespacing=1.24, color="#1A1A1A")
 
     add_panel_label(axC, "C", x=-0.04)
 

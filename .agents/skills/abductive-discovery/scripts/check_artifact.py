@@ -16,6 +16,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -39,7 +40,9 @@ STAGES = (
     "validation_part2",
     "artifact_4_grade",
     "external_proposal",
+    "external_manuscript",
     "sdvas_audit",
+    "peer_review",
 )
 
 VALID_EVIDENCE_STATES = (
@@ -1421,6 +1424,260 @@ def validate_sdvas_audit(text: str, issues: list[Issue]) -> None:
     check_footer_complete(text, issues, r"SDVAS Audit Self-Check Footer")
 
 
+def validate_external_manuscript(text: str, round_dir: Path | None, issues: list[Issue]) -> None:
+    """Deterministic Stage 4.5 / 5.5 pre-submission gate for external manuscripts and preprints."""
+    required_sections = [
+        ("MS_NO_ABSTRACT", r"#{2,3}\s+Abstract\b", "Missing `## Abstract` section.", "Include a structured Abstract."),
+        ("MS_NO_INTRO", r"#{2,3}\s+(?:\d+\.\s*)?Introduction\b", "Missing `## Introduction` section.", "Include an Introduction section."),
+        ("MS_NO_METHODS", r"#{2,3}\s+(?:\d+\.\s*)?Methods\b", "Missing `## Methods` section.", "Include a Methods section."),
+        ("MS_NO_RESULTS", r"#{2,3}\s+(?:\d+\.\s*)?Results\b", "Missing `## Results` section.", "Include a Results section."),
+        ("MS_NO_DISCUSSION", r"#{2,3}\s+(?:\d+\.\s*)?Discussion\b", "Missing `## Discussion` section.", "Include a Discussion section."),
+        ("MS_NO_AVAIL", r"#{2,3}\s+(?:\d+\.\s*)?Data\s+and\s+Code\s+Availability\b", "Missing `## Data and Code Availability` section.", "Include Data and Code Availability."),
+        ("MS_NO_REFS", r"#{2,3}\s+(?:\d+\.\s*)?References\b", "Missing `## References` section.", "Include a complete References section."),
+    ]
+    check_required_patterns(text, required_sections, issues)
+
+    # 1. Zero placeholders, leaked internal pipeline tags, or hardcoded developer paths
+    if re.search(r"\[ZENODO_DOI_PLACEHOLDER", text, re.IGNORECASE):
+        issues.append(
+            Issue(
+                code="MS_DOI_PLACEHOLDER",
+                message="Unfilled `[ZENODO_DOI_PLACEHOLDER ...]` remains in manuscript.",
+                remediation="Inject the reserved/minted Zenodo DOI via `--zenodo-doi` before freeze.",
+            )
+        )
+    if re.search(r"(?:[A-Za-z]:\\Users\\|/Users/[A-Za-z0-9_.-]+/)", text):
+        issues.append(
+            Issue(
+                code="MS_HARDCODED_LOCAL_PATH",
+                message="Hardcoded local user filesystem path detected in manuscript.",
+                remediation="Remove personal OS paths and use portable relative archive paths.",
+            )
+        )
+    if re.search(r"\[(?:S|P|C)\d+[a-z]?\]", text):
+        issues.append(
+            Issue(
+                code="MS_INTERNAL_TAG_LEAK",
+                message="Internal discovery pipeline anchor tag (`[S#]`/`[P#]`/`[C#]`) leaked into external manuscript.",
+                remediation="Replace all internal pipeline anchor tags with clean numbered bibliography citations `[N]`.",
+            )
+        )
+
+    # 2. Inferential overclaiming & false-certification guard (context-aware)
+    overclaim_patterns = (
+        (
+            "MS_OVERCLAIM_REFUTES",
+            r"\b(?:definitively\s+refut(?:es?|ed)|refuted\s+bulk|bulk\s+re-analysis\s+refutes|fully\s+clears|completely\s+normalized|fully\s+restored)\b",
+            "Unhedged refutation/equivalence claim detected (`refutes`/`fully clears`/`completely normalized`/`fully restored`).",
+            "Replace with calibrated non-detection language (e.g., 'did not detect a group-level persistence signal' or 'returned close to non-lesional baseline') paired with 95% CIs.",
+        ),
+        (
+            "MS_OVERCLAIM_PROTOCOL_PROOF",
+            r"\b(?:proved?\s+physically\s+blind|proves?\s+that\s+.*crawl-out.*blind|proving\s+whole-skin\s+bulk)\b",
+            "Across-study observational comparison overstated as causal protocol proof.",
+            "Frame as 'consistent with under-recovery across studies' or 'indicates limited sensitivity', noting paired split-biopsy validation is required for causal isolation.",
+        ),
+        (
+            "MS_FALSE_CERTIFICATION",
+            r"\b(?:guaranteed\s+accurate|scientifically\s+certified|fully\s+proven)\b",
+            "Prohibited false-certification wording detected.",
+            "Remove false-certification language and bound claims to inspected evidence.",
+        ),
+        (
+            "MS_INVALID_NULL_PVAL_FALSIFICATION",
+            r"(?:falsification\s+boundary|close\s+model|kill\s*(?:rule|criterion|gate))[^\n]{0,120}\bp\s*(?:>|>=|≥)\s*0\.(?:05|10?)\b",
+            "Invalid statistical falsification rule detected: non-significant p-value (`p > 0.05` / `p > 0.10`) treated as falsification/absence.",
+            "Replace p-value non-significance with a confidence-interval equivalence bound (e.g., upper 95% CI <= threshold).",
+        ),
+    )
+    for line in text.splitlines():
+        if re.search(r"\b(?:never|do\s+not|cannot|does\s+not\s+prove|did\s+not\s+prove|avoid|prohibit)\b", line, re.IGNORECASE):
+            continue
+        for code, pat, msg, rem in overclaim_patterns:
+            if re.search(pat, line, re.IGNORECASE):
+                issues.append(Issue(code=code, message=f"{msg} Line snippet: `{line.strip()[:120]}`", remediation=rem))
+
+    # 3. Pre-registration scope guard for unregistered future Tier-2 wet-lab proposals
+    for line in text.splitlines():
+        if re.search(
+            r"\b(?:we\s+pre-register\s+(?:two|these)|pre-registered\s+(?:archived\s+FFPE|Tier-2|wet-lab\s+falsif)|Pre-registered\s+falsification\s+boundary)\b",
+            line,
+            re.IGNORECASE,
+        ):
+            if not re.search(r"\b(?:OSF|PROSPERO|NCT\d{8}|ISRCTN|AsPredicted|osf\.io)\b", line, re.IGNORECASE):
+                issues.append(
+                    Issue(
+                        code="MS_UNREGISTERED_PREREG_CLAIM",
+                        message=f"Future Tier-2 wet-lab protocol is labeled 'pre-registered' without an independent timestamped registry identifier: `{line.strip()[:120]}`",
+                        remediation="Label future experimental designs as 'proposed prospective falsification protocols' unless backed by an independent public registration ID.",
+                    )
+                )
+
+    # 4. Eponymous methodology citation check (e.g., Lipsitch negative-control framework)
+    refs_split = re.split(r"^#{2,3}\s+(?:\d+\.\s*)?References\b", text, maxsplit=1, flags=re.MULTILINE | re.IGNORECASE)
+    body_text = refs_split[0]
+    refs_text = refs_split[1] if len(refs_split) > 1 else ""
+    if re.search(r"\bLipsitch\b", body_text) and not re.search(r"\bLipsitch\b", refs_text):
+        issues.append(
+            Issue(
+                code="MS_UNCITED_LIPSITCH",
+                message="Manuscript invokes 'Lipsitch' negative-control methodology without citing Lipsitch et al. (2010) in References.",
+                remediation="Cite Lipsitch, Tchetgen Tchetgen, & Cohen (2010, Epidemiology, PMID:20335814) and distinguish negative-control checks from permutation null distributions.",
+            )
+        )
+
+    # 5. Balanced-Exploratory Disclosure check for INVALID / QC FAILED runs
+    if re.search(r"INVALID\s*/\s*QC\s+FAILED", body_text, re.IGNORECASE):
+        if not re.search(r"\bexploratory\b", body_text, re.IGNORECASE):
+            issues.append(
+                Issue(
+                    code="MS_OMITTED_EXPLORATORY_DISCLOSURE",
+                    message="Manuscript mentions `INVALID / QC FAILED` without explicitly labeling secondary findings as exploratory.",
+                    remediation="Include explicit Balanced-Exploratory Disclosure for all outputs from QC-failed stages.",
+                )
+            )
+
+    # 6. Numeric inline-citation range integrity ([N] <= number of References)
+    ref_lines = [ln for ln in refs_text.splitlines() if re.match(r"^\s*\d+\.\s+", ln)]
+    n_refs = len(ref_lines)
+    if n_refs > 0:
+        max_cited = 0
+        # Strip Markdown links `[label](url)` and inline code spans before scanning numeric citations `[N]`
+        clean_body = re.sub(r"\[[^\]]+\]\([^)]+\)", "", body_text)
+        clean_body = re.sub(r"`[^`]+`", "", clean_body)
+        for m in re.finditer(r"\[(\d+(?:\s*[,–-]\s*\d+)*)\](?!\()", clean_body):
+            for num_s in re.findall(r"\d+", m.group(1)):
+                num = int(num_s)
+                if num > max_cited:
+                    max_cited = num
+        if max_cited > n_refs:
+            issues.append(
+                Issue(
+                    code="MS_CITATION_INDEX_OUT_OF_RANGE",
+                    message=f"Inline numeric citation `[{max_cited}]` exceeds bibliography count (`{n_refs}`).",
+                    remediation="Re-synchronize inline citation indices with the References list.",
+                )
+            )
+
+    # 7. Bundled standalone archive integrity checks (when zenodo_bundle exists alongside manuscript)
+    if round_dir is not None:
+        bundle_dir = round_dir / "zenodo_bundle"
+        bundle_code_dir = bundle_dir / "code"
+        if bundle_code_dir.is_dir():
+            for pyf in sorted(bundle_code_dir.glob("*.py")):
+                py_txt = pyf.read_text(encoding="utf-8", errors="replace")
+                if re.search(r"[A-Za-z]:\\Users\\", py_txt):
+                    issues.append(
+                        Issue(
+                            code="MS_BUNDLE_CODE_HARDCODED_PATH",
+                            message=f"Bundled reproducibility script `{pyf.name}` contains a hardcoded personal Windows path (`C:\\Users\\...`).",
+                            remediation=f"Replace hardcoded absolute paths in `{pyf.name}` with portable bundle-relative / CLI path resolution.",
+                        )
+                    )
+        bundle_ms_dir = bundle_dir / "manuscript"
+        if bundle_ms_dir.is_dir():
+            for bmd in sorted(bundle_ms_dir.glob("*.md")):
+                bmd_txt = bmd.read_text(encoding="utf-8", errors="replace")
+                if "](figures/" in bmd_txt:
+                    issues.append(
+                        Issue(
+                            code="MS_BUNDLE_BROKEN_FIGURE_LINK",
+                            message=f"Bundled manuscript `{bmd.name}` inside `zenodo_bundle/manuscript/` contains broken `](figures/` links instead of `](../figures/`.",
+                            remediation="Rewrite bundled manuscript Markdown figure links to `](../figures/`.",
+                        )
+                    )
+        sums_path = bundle_dir / "SHA256SUMS.txt"
+        if sums_path.is_file():
+            listed_rel: set[str] = set()
+            for raw_ln in sums_path.read_text(encoding="utf-8", errors="replace").splitlines():
+                ln = raw_ln.strip()
+                if not ln:
+                    continue
+                parts = ln.split("  ", 1)
+                if len(parts) != 2:
+                    continue
+                exp_hex, rel = parts[0].strip(), parts[1].strip()
+                listed_rel.add(rel)
+                target_f = bundle_dir / rel
+                if not target_f.is_file():
+                    issues.append(
+                        Issue(
+                            code="MS_BUNDLE_SHA256_MISSING_FILE",
+                            message=f"`SHA256SUMS.txt` references missing file `{rel}`.",
+                            remediation="Regenerate `zenodo_bundle/` and `SHA256SUMS.txt` cleanly.",
+                        )
+                    )
+                else:
+                    act_hex = hashlib.sha256(target_f.read_bytes()).hexdigest()
+                    if act_hex != exp_hex:
+                        issues.append(
+                            Issue(
+                                code="MS_BUNDLE_SHA256_MISMATCH",
+                                message=f"`SHA256SUMS.txt` hash mismatch for `{rel}`.",
+                                remediation="Recompute `SHA256SUMS.txt` after all bundle files are written.",
+                            )
+                        )
+            actual_rel = {
+                p.relative_to(bundle_dir).as_posix()
+                for p in bundle_dir.rglob("*")
+                if p.is_file() and p.name != "SHA256SUMS.txt"
+            }
+            unlisted = sorted(actual_rel - listed_rel)
+            if unlisted:
+                issues.append(
+                    Issue(
+                        code="MS_BUNDLE_SHA256_UNLISTED",
+                        message=f"`zenodo_bundle/` contains files missing from `SHA256SUMS.txt`: {', '.join(unlisted[:5])}.",
+                        remediation="Hash 100% of bundle files (excluding `SHA256SUMS.txt` itself).",
+                    )
+                )
+
+
+def validate_peer_review(text: str, issues: list[Issue]) -> None:
+    """Deterministic Stage 5.5 validator for independent adversarial peer-review reports."""
+    required_sections = [
+        ("PR_NO_SEC1", r"#{2,4}\s+1\.\s*Executive\s+Assessment", "Missing `## 1. Executive Assessment & Decision`.", "Include Section 1 with PEER REVIEW DECISION."),
+        ("PR_NO_SEC2", r"#{2,4}\s+2\.\s*Seven-Axis\s+Review\s+Matrix", "Missing `## 2. Seven-Axis Review Matrix`.", "Include Section 2 scoring Axes 1-7."),
+        ("PR_NO_SEC3", r"#{2,4}\s+3\.\s*Major\s+Concerns", "Missing `## 3. Major Concerns`.", "Include Section 3 with `REV-MAJ-###` entries or explicit `None`."),
+        ("PR_NO_SEC4", r"#{2,4}\s+4\.\s*Minor\s+Concerns", "Missing `## 4. Minor Concerns`.", "Include Section 4 with `REV-MIN-###` entries or explicit `None`."),
+        ("PR_NO_SEC5", r"#{2,4}\s+5\.\s*Standalone\s+Archive", "Missing `## 5. Standalone Archive & Reproducibility Spot-Check`.", "Include Section 5 archive verification."),
+    ]
+    check_required_patterns(text, required_sections, issues)
+
+    dec_match = re.search(
+        r"PEER\s+REVIEW\s+DECISION\s*=\s*(ACCEPT|MINOR\s+REVISION|MAJOR\s+REVISION|REJECT)\b",
+        text,
+        re.IGNORECASE,
+    )
+    if not dec_match:
+        issues.append(
+            Issue(
+                code="PR_NO_DECISION",
+                message="Missing explicit `PEER REVIEW DECISION = ACCEPT | MINOR REVISION | MAJOR REVISION | REJECT`.",
+                remediation="State one canonical peer-review decision in Section 1.",
+            )
+        )
+    decision = re.sub(r"\s+", " ", dec_match.group(1)).upper() if dec_match else ""
+
+    sec3 = extract_section(text, r"3\.\s*Major\s+Concerns")
+    has_open_major = False
+    if sec3:
+        for line in sec3.splitlines()[1:]:
+            if re.search(r"\bREV-MAJ-\d+\b", line) and not re.search(r"\b(?:closed|resolved|fixed)\b", line, re.IGNORECASE):
+                has_open_major = True
+                break
+    if decision == "ACCEPT" and has_open_major:
+        issues.append(
+            Issue(
+                code="PR_ACCEPT_WITH_MAJOR_CONCERN",
+                message="Fail-closed violation: `PEER REVIEW DECISION = ACCEPT` cannot coexist with an unresolved `REV-MAJ-###` concern.",
+                remediation="Downgrade decision to `MAJOR REVISION` / `MINOR REVISION` or verify all `REV-MAJ-###` items are closed.",
+            )
+        )
+
+    check_footer_complete(text, issues, r"Peer Review Self-Check Footer")
+
+
 def _validate_stage_manifest(
     stage: str,
     text: str,
@@ -1478,16 +1735,16 @@ def validate_artifact(
     issues: list[Issue] = []
     if stage not in STAGES:
         issues.append(Issue(code="INVALID_STAGE", message=f"Unknown stage `{stage}`. Valid stages: {', '.join(STAGES)}"))
-        return {"stage": stage, "file": str(file_path), "passed": False, "errors": [asdict(i) for i in issues]}
+        return {"stage": stage, "file": str(file_path), "passed": False, "error_count": len(issues), "warning_count": 0, "errors": [asdict(i) for i in issues], "warnings": []}
 
     if not file_path.exists():
         issues.append(Issue(code="FILE_NOT_FOUND", message=f"Artifact file does not exist: {file_path}"))
-        return {"stage": stage, "file": str(file_path), "passed": False, "errors": [asdict(i) for i in issues]}
+        return {"stage": stage, "file": str(file_path), "passed": False, "error_count": len(issues), "warning_count": 0, "errors": [asdict(i) for i in issues], "warnings": []}
 
     text = file_path.read_text(encoding="utf-8", errors="replace")
     if not text.strip():
         issues.append(Issue(code="FILE_EMPTY", message=f"Artifact file is empty: {file_path}"))
-        return {"stage": stage, "file": str(file_path), "passed": False, "errors": [asdict(i) for i in issues]}
+        return {"stage": stage, "file": str(file_path), "passed": False, "error_count": len(issues), "warning_count": 0, "errors": [asdict(i) for i in issues], "warnings": []}
 
     # Check global Retrospective Benchmark T0 cutoff if requested
     check_cutoff_date(text, cutoff_date, issues)
@@ -1507,7 +1764,9 @@ def validate_artifact(
         "external_proposal": lambda: validate_external_proposal(
             text, round_dir, issues, skip_local_file_check=skip_local_file_check
         ),
+        "external_manuscript": lambda: validate_external_manuscript(text, round_dir, issues),
         "sdvas_audit": lambda: validate_sdvas_audit(text, issues),
+        "peer_review": lambda: validate_peer_review(text, issues),
     }
     dispatch[stage]()
     _validate_stage_manifest(

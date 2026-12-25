@@ -1,0 +1,2227 @@
+{
+  "GSE278330": {
+    "samples": [
+      {
+        "gsm": "GSM8544932",
+        "title": "Psoriasis07_preTx_LS_03",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544932/suppl/GSM8544932_Psoriasis07_preTx_LS_03_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544932/suppl/GSM8544932_Psoriasis07_preTx_LS_03_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544932/suppl/GSM8544932_Psoriasis07_preTx_LS_03_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544933",
+        "title": "Psoriasis07_preTx_LS_04",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544933/suppl/GSM8544933_Psoriasis07_preTx_LS_04_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544933/suppl/GSM8544933_Psoriasis07_preTx_LS_04_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544933/suppl/GSM8544933_Psoriasis07_preTx_LS_04_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544934",
+        "title": "Psoriasis07_preTx_NL_03",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544934/suppl/GSM8544934_Psoriasis07_preTx_NL_03_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544934/suppl/GSM8544934_Psoriasis07_preTx_NL_03_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544934/suppl/GSM8544934_Psoriasis07_preTx_NL_03_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544935",
+        "title": "Psoriasis07_preTx_NL_04",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544935/suppl/GSM8544935_Psoriasis07_preTx_NL_04_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544935/suppl/GSM8544935_Psoriasis07_preTx_NL_04_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544935/suppl/GSM8544935_Psoriasis07_preTx_NL_04_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544936",
+        "title": "Psoriasis07_postTx_risankizumab_week28_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: 7 months after the first risankizumab injection"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544936/suppl/GSM8544936_Psoriasis07_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544936/suppl/GSM8544936_Psoriasis07_postTx_risankizumab_week28_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544936/suppl/GSM8544936_Psoriasis07_postTx_risankizumab_week28_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544937",
+        "title": "Psoriasis07_postTx_risankizumab_week28_LS_02",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: 7 months after the first risankizumab injection"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544937/suppl/GSM8544937_Psoriasis07_postTx_risankizumab_week28_LS_02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544937/suppl/GSM8544937_Psoriasis07_postTx_risankizumab_week28_LS_02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544937/suppl/GSM8544937_Psoriasis07_postTx_risankizumab_week28_LS_02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544938",
+        "title": "Psoriasis10_preTx_LS_02",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544938/suppl/GSM8544938_Psoriasis10_preTx_LS_02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544938/suppl/GSM8544938_Psoriasis10_preTx_LS_02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544938/suppl/GSM8544938_Psoriasis10_preTx_LS_02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544939",
+        "title": "Psoriasis10_preTx_LS_03",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544939/suppl/GSM8544939_Psoriasis10_preTx_LS_03_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544939/suppl/GSM8544939_Psoriasis10_preTx_LS_03_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544939/suppl/GSM8544939_Psoriasis10_preTx_LS_03_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544940",
+        "title": "Psoriasis10_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544940/suppl/GSM8544940_Psoriasis10_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544940/suppl/GSM8544940_Psoriasis10_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544940/suppl/GSM8544940_Psoriasis10_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544941",
+        "title": "Psoriasis10_preTx_NL_02",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544941/suppl/GSM8544941_Psoriasis10_preTx_NL_02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544941/suppl/GSM8544941_Psoriasis10_preTx_NL_02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544941/suppl/GSM8544941_Psoriasis10_preTx_NL_02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544942",
+        "title": "Psoriasis10_postTx_risankizumab_week28_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: 7 months after the first risankizumab injection"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544942/suppl/GSM8544942_Psoriasis10_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544942/suppl/GSM8544942_Psoriasis10_postTx_risankizumab_week28_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544942/suppl/GSM8544942_Psoriasis10_postTx_risankizumab_week28_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544943",
+        "title": "Psoriasis10_postTx_risankizumab_week28_LS_02",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: 7 months after the first risankizumab injection"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544943/suppl/GSM8544943_Psoriasis10_postTx_risankizumab_week28_LS_02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544943/suppl/GSM8544943_Psoriasis10_postTx_risankizumab_week28_LS_02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544943/suppl/GSM8544943_Psoriasis10_postTx_risankizumab_week28_LS_02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544944",
+        "title": "Psoriasis13_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544944/suppl/GSM8544944_Psoriasis13_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544944/suppl/GSM8544944_Psoriasis13_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544944/suppl/GSM8544944_Psoriasis13_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544945",
+        "title": "Psoriasis13_preTx_LS_02",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544945/suppl/GSM8544945_Psoriasis13_preTx_LS_02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544945/suppl/GSM8544945_Psoriasis13_preTx_LS_02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544945/suppl/GSM8544945_Psoriasis13_preTx_LS_02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544946",
+        "title": "Psoriasis13_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544946/suppl/GSM8544946_Psoriasis13_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544946/suppl/GSM8544946_Psoriasis13_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544946/suppl/GSM8544946_Psoriasis13_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544947",
+        "title": "Psoriasis13_preTx_NL_02",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544947/suppl/GSM8544947_Psoriasis13_preTx_NL_02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544947/suppl/GSM8544947_Psoriasis13_preTx_NL_02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544947/suppl/GSM8544947_Psoriasis13_preTx_NL_02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544948",
+        "title": "Psoriasis13_postTx_risankizumab_week28_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: 7 months after the first risankizumab injection"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544948/suppl/GSM8544948_Psoriasis13_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544948/suppl/GSM8544948_Psoriasis13_postTx_risankizumab_week28_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544948/suppl/GSM8544948_Psoriasis13_postTx_risankizumab_week28_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544949",
+        "title": "Psoriasis13_postTx_risankizumab_week28_LS_02",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: 7 months after the first risankizumab injection"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544949/suppl/GSM8544949_Psoriasis13_postTx_risankizumab_week28_LS_02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544949/suppl/GSM8544949_Psoriasis13_postTx_risankizumab_week28_LS_02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544949/suppl/GSM8544949_Psoriasis13_postTx_risankizumab_week28_LS_02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544950",
+        "title": "Psoriasis14_preTx_LS_02",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544950/suppl/GSM8544950_Psoriasis14_preTx_LS_02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544950/suppl/GSM8544950_Psoriasis14_preTx_LS_02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544950/suppl/GSM8544950_Psoriasis14_preTx_LS_02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544951",
+        "title": "Psoriasis18_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544951/suppl/GSM8544951_Psoriasis18_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544951/suppl/GSM8544951_Psoriasis18_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544951/suppl/GSM8544951_Psoriasis18_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544952",
+        "title": "Psoriasis18_preTx_LS_02",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544952/suppl/GSM8544952_Psoriasis18_preTx_LS_02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544952/suppl/GSM8544952_Psoriasis18_preTx_LS_02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544952/suppl/GSM8544952_Psoriasis18_preTx_LS_02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544953",
+        "title": "Psoriasis18_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544953/suppl/GSM8544953_Psoriasis18_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544953/suppl/GSM8544953_Psoriasis18_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544953/suppl/GSM8544953_Psoriasis18_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544954",
+        "title": "Psoriasis18_preTx_NL_02",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544954/suppl/GSM8544954_Psoriasis18_preTx_NL_02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544954/suppl/GSM8544954_Psoriasis18_preTx_NL_02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544954/suppl/GSM8544954_Psoriasis18_preTx_NL_02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544955",
+        "title": "Psoriasis19_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544955/suppl/GSM8544955_Psoriasis19_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544955/suppl/GSM8544955_Psoriasis19_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544955/suppl/GSM8544955_Psoriasis19_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544956",
+        "title": "Psoriasis19_preTx_LS_02",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544956/suppl/GSM8544956_Psoriasis19_preTx_LS_02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544956/suppl/GSM8544956_Psoriasis19_preTx_LS_02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544956/suppl/GSM8544956_Psoriasis19_preTx_LS_02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544957",
+        "title": "Psoriasis19_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544957/suppl/GSM8544957_Psoriasis19_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544957/suppl/GSM8544957_Psoriasis19_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544957/suppl/GSM8544957_Psoriasis19_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544958",
+        "title": "Psoriasis19_preTx_NL_02",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544958/suppl/GSM8544958_Psoriasis19_preTx_NL_02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544958/suppl/GSM8544958_Psoriasis19_preTx_NL_02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544958/suppl/GSM8544958_Psoriasis19_preTx_NL_02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544959",
+        "title": "Psoriasis20_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544959/suppl/GSM8544959_Psoriasis20_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544959/suppl/GSM8544959_Psoriasis20_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544959/suppl/GSM8544959_Psoriasis20_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544960",
+        "title": "Psoriasis20_preTx_LS_02",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544960/suppl/GSM8544960_Psoriasis20_preTx_LS_02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544960/suppl/GSM8544960_Psoriasis20_preTx_LS_02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544960/suppl/GSM8544960_Psoriasis20_preTx_LS_02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544961",
+        "title": "Psoriasis20_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544961/suppl/GSM8544961_Psoriasis20_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544961/suppl/GSM8544961_Psoriasis20_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544961/suppl/GSM8544961_Psoriasis20_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544962",
+        "title": "Psoriasis20_preTx_NL_02",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544962/suppl/GSM8544962_Psoriasis20_preTx_NL_02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544962/suppl/GSM8544962_Psoriasis20_preTx_NL_02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544962/suppl/GSM8544962_Psoriasis20_preTx_NL_02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544963",
+        "title": "Psoriasis21_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544963/suppl/GSM8544963_Psoriasis21_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544963/suppl/GSM8544963_Psoriasis21_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544963/suppl/GSM8544963_Psoriasis21_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544964",
+        "title": "Psoriasis21_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544964/suppl/GSM8544964_Psoriasis21_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544964/suppl/GSM8544964_Psoriasis21_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544964/suppl/GSM8544964_Psoriasis21_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544965",
+        "title": "Psoriasis21_postTx_risankizumab_week28_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: 7 months after the first risankizumab injection"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544965/suppl/GSM8544965_Psoriasis21_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544965/suppl/GSM8544965_Psoriasis21_postTx_risankizumab_week28_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544965/suppl/GSM8544965_Psoriasis21_postTx_risankizumab_week28_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544966",
+        "title": "Psoriasis22_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544966/suppl/GSM8544966_Psoriasis22_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544966/suppl/GSM8544966_Psoriasis22_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544966/suppl/GSM8544966_Psoriasis22_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544967",
+        "title": "Psoriasis22_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544967/suppl/GSM8544967_Psoriasis22_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544967/suppl/GSM8544967_Psoriasis22_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544967/suppl/GSM8544967_Psoriasis22_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544968",
+        "title": "Psoriasis22_postTx_risankizumab_week28_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: 7 months after the first risankizumab injection"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544968/suppl/GSM8544968_Psoriasis22_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544968/suppl/GSM8544968_Psoriasis22_postTx_risankizumab_week28_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544968/suppl/GSM8544968_Psoriasis22_postTx_risankizumab_week28_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544969",
+        "title": "Psoriasis23_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544969/suppl/GSM8544969_Psoriasis23_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544969/suppl/GSM8544969_Psoriasis23_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544969/suppl/GSM8544969_Psoriasis23_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544970",
+        "title": "Psoriasis23_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544970/suppl/GSM8544970_Psoriasis23_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544970/suppl/GSM8544970_Psoriasis23_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544970/suppl/GSM8544970_Psoriasis23_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544971",
+        "title": "Psoriasis23_postTx_risankizumab_week28_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: 7 months after the first risankizumab injection"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544971/suppl/GSM8544971_Psoriasis23_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544971/suppl/GSM8544971_Psoriasis23_postTx_risankizumab_week28_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544971/suppl/GSM8544971_Psoriasis23_postTx_risankizumab_week28_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544972",
+        "title": "Psoriasis24_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544972/suppl/GSM8544972_Psoriasis24_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544972/suppl/GSM8544972_Psoriasis24_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544972/suppl/GSM8544972_Psoriasis24_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544973",
+        "title": "Psoriasis24_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544973/suppl/GSM8544973_Psoriasis24_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544973/suppl/GSM8544973_Psoriasis24_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544973/suppl/GSM8544973_Psoriasis24_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544974",
+        "title": "Psoriasis25_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544974/suppl/GSM8544974_Psoriasis25_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544974/suppl/GSM8544974_Psoriasis25_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544974/suppl/GSM8544974_Psoriasis25_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544975",
+        "title": "Psoriasis26_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544975/suppl/GSM8544975_Psoriasis26_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544975/suppl/GSM8544975_Psoriasis26_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544975/suppl/GSM8544975_Psoriasis26_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544976",
+        "title": "Psoriasis26_postTx_risankizumab_week28_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: 7 months after the first risankizumab injection"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544976/suppl/GSM8544976_Psoriasis26_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544976/suppl/GSM8544976_Psoriasis26_postTx_risankizumab_week28_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544976/suppl/GSM8544976_Psoriasis26_postTx_risankizumab_week28_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544977",
+        "title": "Psoriasis27_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544977/suppl/GSM8544977_Psoriasis27_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544977/suppl/GSM8544977_Psoriasis27_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544977/suppl/GSM8544977_Psoriasis27_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544978",
+        "title": "Psoriasis27_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544978/suppl/GSM8544978_Psoriasis27_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544978/suppl/GSM8544978_Psoriasis27_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544978/suppl/GSM8544978_Psoriasis27_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544979",
+        "title": "Psoriasis27_postTx_risankizumab_week28_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: 7 months after the first risankizumab injection"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544979/suppl/GSM8544979_Psoriasis27_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544979/suppl/GSM8544979_Psoriasis27_postTx_risankizumab_week28_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544979/suppl/GSM8544979_Psoriasis27_postTx_risankizumab_week28_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544980",
+        "title": "Psoriasis28_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544980/suppl/GSM8544980_Psoriasis28_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544980/suppl/GSM8544980_Psoriasis28_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544980/suppl/GSM8544980_Psoriasis28_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544981",
+        "title": "Psoriasis28_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544981/suppl/GSM8544981_Psoriasis28_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544981/suppl/GSM8544981_Psoriasis28_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544981/suppl/GSM8544981_Psoriasis28_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544982",
+        "title": "Psoriasis28_postTx_risankizumab_week28_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: 7 months after the first risankizumab injection"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544982/suppl/GSM8544982_Psoriasis28_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544982/suppl/GSM8544982_Psoriasis28_postTx_risankizumab_week28_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544982/suppl/GSM8544982_Psoriasis28_postTx_risankizumab_week28_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544983",
+        "title": "Psoriasis29_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544983/suppl/GSM8544983_Psoriasis29_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544983/suppl/GSM8544983_Psoriasis29_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544983/suppl/GSM8544983_Psoriasis29_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544984",
+        "title": "Psoriasis29_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544984/suppl/GSM8544984_Psoriasis29_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544984/suppl/GSM8544984_Psoriasis29_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544984/suppl/GSM8544984_Psoriasis29_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544985",
+        "title": "Psoriasis30_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544985/suppl/GSM8544985_Psoriasis30_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544985/suppl/GSM8544985_Psoriasis30_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544985/suppl/GSM8544985_Psoriasis30_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544986",
+        "title": "Psoriasis30_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544986/suppl/GSM8544986_Psoriasis30_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544986/suppl/GSM8544986_Psoriasis30_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544986/suppl/GSM8544986_Psoriasis30_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544987",
+        "title": "Psoriasis31_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544987/suppl/GSM8544987_Psoriasis31_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544987/suppl/GSM8544987_Psoriasis31_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544987/suppl/GSM8544987_Psoriasis31_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544988",
+        "title": "Psoriasis31_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544988/suppl/GSM8544988_Psoriasis31_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544988/suppl/GSM8544988_Psoriasis31_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544988/suppl/GSM8544988_Psoriasis31_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544989",
+        "title": "Psoriasis32_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544989/suppl/GSM8544989_Psoriasis32_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544989/suppl/GSM8544989_Psoriasis32_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544989/suppl/GSM8544989_Psoriasis32_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544990",
+        "title": "Psoriasis32_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544990/suppl/GSM8544990_Psoriasis32_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544990/suppl/GSM8544990_Psoriasis32_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544990/suppl/GSM8544990_Psoriasis32_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544991",
+        "title": "Psoriasis33_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544991/suppl/GSM8544991_Psoriasis33_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544991/suppl/GSM8544991_Psoriasis33_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544991/suppl/GSM8544991_Psoriasis33_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544992",
+        "title": "Psoriasis33_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544992/suppl/GSM8544992_Psoriasis33_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544992/suppl/GSM8544992_Psoriasis33_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544992/suppl/GSM8544992_Psoriasis33_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544993",
+        "title": "Psoriasis34_preTx_LS_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: LS",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544993/suppl/GSM8544993_Psoriasis34_preTx_LS_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544993/suppl/GSM8544993_Psoriasis34_preTx_LS_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544993/suppl/GSM8544993_Psoriasis34_preTx_LS_01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM8544994",
+        "title": "Psoriasis34_preTx_NL_01",
+        "source": "Skin",
+        "characteristics": [
+          "tissue: Skin",
+          "tissue type: NL",
+          "timeline: Baseline"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544994/suppl/GSM8544994_Psoriasis34_preTx_NL_01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544994/suppl/GSM8544994_Psoriasis34_preTx_NL_01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8544nnn/GSM8544994/suppl/GSM8544994_Psoriasis34_preTx_NL_01_matrix.mtx.gz"
+        ],
+        "description": []
+      }
+    ],
+    "filelist": [
+      "#Archive/File\tName\tTime\tSize\tType",
+      "Archive\tGSE278330_RAW.tar\t02/19/2025 00:17:28\t709908480\tTAR",
+      "File\tGSM8544932_Psoriasis07_preTx_LS_03_barcodes.tsv.gz\t08/11/2024 14:55:51\t8798\tTSV",
+      "File\tGSM8544932_Psoriasis07_preTx_LS_03_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544932_Psoriasis07_preTx_LS_03_matrix.mtx.gz\t08/11/2024 14:55:56\t16798547\tMTX",
+      "File\tGSM8544933_Psoriasis07_preTx_LS_04_barcodes.tsv.gz\t08/11/2024 14:55:51\t21130\tTSV",
+      "File\tGSM8544933_Psoriasis07_preTx_LS_04_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544933_Psoriasis07_preTx_LS_04_matrix.mtx.gz\t08/11/2024 14:55:56\t29173014\tMTX",
+      "File\tGSM8544934_Psoriasis07_preTx_NL_03_barcodes.tsv.gz\t08/11/2024 14:55:51\t3345\tTSV",
+      "File\tGSM8544934_Psoriasis07_preTx_NL_03_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544934_Psoriasis07_preTx_NL_03_matrix.mtx.gz\t08/11/2024 14:55:56\t2439001\tMTX",
+      "File\tGSM8544935_Psoriasis07_preTx_NL_04_barcodes.tsv.gz\t08/11/2024 14:55:51\t19071\tTSV",
+      "File\tGSM8544935_Psoriasis07_preTx_NL_04_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544935_Psoriasis07_preTx_NL_04_matrix.mtx.gz\t08/11/2024 14:55:56\t19472547\tMTX",
+      "File\tGSM8544936_Psoriasis07_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:51\t1142\tTSV",
+      "File\tGSM8544936_Psoriasis07_postTx_risankizumab_week28_LS_01_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544936_Psoriasis07_postTx_risankizumab_week28_LS_01_matrix.mtx.gz\t08/11/2024 14:55:57\t207322\tMTX",
+      "File\tGSM8544937_Psoriasis07_postTx_risankizumab_week28_LS_02_barcodes.tsv.gz\t08/11/2024 14:55:51\t1094\tTSV",
+      "File\tGSM8544937_Psoriasis07_postTx_risankizumab_week28_LS_02_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544937_Psoriasis07_postTx_risankizumab_week28_LS_02_matrix.mtx.gz\t08/11/2024 14:55:57\t589047\tMTX",
+      "File\tGSM8544938_Psoriasis10_preTx_LS_02_barcodes.tsv.gz\t08/11/2024 14:55:51\t10409\tTSV",
+      "File\tGSM8544938_Psoriasis10_preTx_LS_02_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544938_Psoriasis10_preTx_LS_02_matrix.mtx.gz\t08/11/2024 14:55:57\t11886299\tMTX",
+      "File\tGSM8544939_Psoriasis10_preTx_LS_03_barcodes.tsv.gz\t08/11/2024 14:55:51\t9131\tTSV",
+      "File\tGSM8544939_Psoriasis10_preTx_LS_03_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544939_Psoriasis10_preTx_LS_03_matrix.mtx.gz\t08/11/2024 14:55:57\t7020051\tMTX",
+      "File\tGSM8544940_Psoriasis10_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:51\t21198\tTSV",
+      "File\tGSM8544940_Psoriasis10_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544940_Psoriasis10_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:55:57\t17482084\tMTX",
+      "File\tGSM8544941_Psoriasis10_preTx_NL_02_barcodes.tsv.gz\t08/11/2024 14:55:51\t8076\tTSV",
+      "File\tGSM8544941_Psoriasis10_preTx_NL_02_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544941_Psoriasis10_preTx_NL_02_matrix.mtx.gz\t08/11/2024 14:55:57\t5851237\tMTX",
+      "File\tGSM8544942_Psoriasis10_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:51\t4014\tTSV",
+      "File\tGSM8544942_Psoriasis10_postTx_risankizumab_week28_LS_01_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544942_Psoriasis10_postTx_risankizumab_week28_LS_01_matrix.mtx.gz\t08/11/2024 14:55:57\t1426953\tMTX",
+      "File\tGSM8544943_Psoriasis10_postTx_risankizumab_week28_LS_02_barcodes.tsv.gz\t08/11/2024 14:55:51\t13638\tTSV",
+      "File\tGSM8544943_Psoriasis10_postTx_risankizumab_week28_LS_02_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544943_Psoriasis10_postTx_risankizumab_week28_LS_02_matrix.mtx.gz\t08/11/2024 14:55:57\t7063184\tMTX",
+      "File\tGSM8544944_Psoriasis13_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:51\t9680\tTSV",
+      "File\tGSM8544944_Psoriasis13_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544944_Psoriasis13_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:55:57\t8888171\tMTX",
+      "File\tGSM8544945_Psoriasis13_preTx_LS_02_barcodes.tsv.gz\t08/11/2024 14:55:51\t13419\tTSV",
+      "File\tGSM8544945_Psoriasis13_preTx_LS_02_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544945_Psoriasis13_preTx_LS_02_matrix.mtx.gz\t08/11/2024 14:55:58\t14928363\tMTX",
+      "File\tGSM8544946_Psoriasis13_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:51\t19397\tTSV",
+      "File\tGSM8544946_Psoriasis13_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544946_Psoriasis13_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:55:58\t22449584\tMTX",
+      "File\tGSM8544947_Psoriasis13_preTx_NL_02_barcodes.tsv.gz\t08/11/2024 14:55:51\t10781\tTSV",
+      "File\tGSM8544947_Psoriasis13_preTx_NL_02_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544947_Psoriasis13_preTx_NL_02_matrix.mtx.gz\t08/11/2024 14:55:58\t11243176\tMTX",
+      "File\tGSM8544948_Psoriasis13_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t13323\tTSV",
+      "File\tGSM8544948_Psoriasis13_postTx_risankizumab_week28_LS_01_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544948_Psoriasis13_postTx_risankizumab_week28_LS_01_matrix.mtx.gz\t08/11/2024 14:55:58\t14008671\tMTX",
+      "File\tGSM8544949_Psoriasis13_postTx_risankizumab_week28_LS_02_barcodes.tsv.gz\t08/11/2024 14:55:52\t8919\tTSV",
+      "File\tGSM8544949_Psoriasis13_postTx_risankizumab_week28_LS_02_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544949_Psoriasis13_postTx_risankizumab_week28_LS_02_matrix.mtx.gz\t08/11/2024 14:55:58\t9934464\tMTX",
+      "File\tGSM8544950_Psoriasis14_preTx_LS_02_barcodes.tsv.gz\t08/11/2024 14:55:52\t23975\tTSV",
+      "File\tGSM8544950_Psoriasis14_preTx_LS_02_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544950_Psoriasis14_preTx_LS_02_matrix.mtx.gz\t08/11/2024 14:55:58\t27554857\tMTX",
+      "File\tGSM8544951_Psoriasis18_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t3502\tTSV",
+      "File\tGSM8544951_Psoriasis18_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544951_Psoriasis18_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:55:58\t2882493\tMTX",
+      "File\tGSM8544952_Psoriasis18_preTx_LS_02_barcodes.tsv.gz\t08/11/2024 14:55:52\t5443\tTSV",
+      "File\tGSM8544952_Psoriasis18_preTx_LS_02_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544952_Psoriasis18_preTx_LS_02_matrix.mtx.gz\t08/11/2024 14:55:58\t5576548\tMTX",
+      "File\tGSM8544953_Psoriasis18_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t12037\tTSV",
+      "File\tGSM8544953_Psoriasis18_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544953_Psoriasis18_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:55:58\t8952100\tMTX",
+      "File\tGSM8544954_Psoriasis18_preTx_NL_02_barcodes.tsv.gz\t08/11/2024 14:55:52\t11504\tTSV",
+      "File\tGSM8544954_Psoriasis18_preTx_NL_02_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544954_Psoriasis18_preTx_NL_02_matrix.mtx.gz\t08/11/2024 14:55:59\t13272820\tMTX",
+      "File\tGSM8544955_Psoriasis19_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t7381\tTSV",
+      "File\tGSM8544955_Psoriasis19_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544955_Psoriasis19_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:55:59\t7968485\tMTX",
+      "File\tGSM8544956_Psoriasis19_preTx_LS_02_barcodes.tsv.gz\t08/11/2024 14:55:52\t13357\tTSV",
+      "File\tGSM8544956_Psoriasis19_preTx_LS_02_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544956_Psoriasis19_preTx_LS_02_matrix.mtx.gz\t08/11/2024 14:55:59\t5808253\tMTX",
+      "File\tGSM8544957_Psoriasis19_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t1991\tTSV",
+      "File\tGSM8544957_Psoriasis19_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:53\t304728\tTSV",
+      "File\tGSM8544957_Psoriasis19_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:55:59\t936370\tMTX",
+      "File\tGSM8544958_Psoriasis19_preTx_NL_02_barcodes.tsv.gz\t08/11/2024 14:55:52\t3649\tTSV",
+      "File\tGSM8544958_Psoriasis19_preTx_NL_02_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544958_Psoriasis19_preTx_NL_02_matrix.mtx.gz\t08/11/2024 14:55:59\t2744487\tMTX",
+      "File\tGSM8544959_Psoriasis20_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t2731\tTSV",
+      "File\tGSM8544959_Psoriasis20_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544959_Psoriasis20_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:55:59\t2589810\tMTX",
+      "File\tGSM8544960_Psoriasis20_preTx_LS_02_barcodes.tsv.gz\t08/11/2024 14:55:52\t3502\tTSV",
+      "File\tGSM8544960_Psoriasis20_preTx_LS_02_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544960_Psoriasis20_preTx_LS_02_matrix.mtx.gz\t08/11/2024 14:55:59\t2984467\tMTX",
+      "File\tGSM8544961_Psoriasis20_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t4190\tTSV",
+      "File\tGSM8544961_Psoriasis20_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544961_Psoriasis20_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:55:59\t178558\tMTX",
+      "File\tGSM8544962_Psoriasis20_preTx_NL_02_barcodes.tsv.gz\t08/11/2024 14:55:52\t3709\tTSV",
+      "File\tGSM8544962_Psoriasis20_preTx_NL_02_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544962_Psoriasis20_preTx_NL_02_matrix.mtx.gz\t08/11/2024 14:55:59\t180085\tMTX",
+      "File\tGSM8544963_Psoriasis21_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t36059\tTSV",
+      "File\tGSM8544963_Psoriasis21_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544963_Psoriasis21_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:55:59\t32247695\tMTX",
+      "File\tGSM8544964_Psoriasis21_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t1153\tTSV",
+      "File\tGSM8544964_Psoriasis21_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544964_Psoriasis21_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:55:59\t887980\tMTX",
+      "File\tGSM8544965_Psoriasis21_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t2601\tTSV",
+      "File\tGSM8544965_Psoriasis21_postTx_risankizumab_week28_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544965_Psoriasis21_postTx_risankizumab_week28_LS_01_matrix.mtx.gz\t08/11/2024 14:55:59\t2649140\tMTX",
+      "File\tGSM8544966_Psoriasis22_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t19410\tTSV",
+      "File\tGSM8544966_Psoriasis22_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544966_Psoriasis22_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:55:59\t17237772\tMTX",
+      "File\tGSM8544967_Psoriasis22_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t1005\tTSV",
+      "File\tGSM8544967_Psoriasis22_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544967_Psoriasis22_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:55:59\t1481579\tMTX",
+      "File\tGSM8544968_Psoriasis22_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t1599\tTSV",
+      "File\tGSM8544968_Psoriasis22_postTx_risankizumab_week28_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544968_Psoriasis22_postTx_risankizumab_week28_LS_01_matrix.mtx.gz\t08/11/2024 14:55:59\t1637437\tMTX",
+      "File\tGSM8544969_Psoriasis23_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t36102\tTSV",
+      "File\tGSM8544969_Psoriasis23_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544969_Psoriasis23_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:55:59\t31862859\tMTX",
+      "File\tGSM8544970_Psoriasis23_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t850\tTSV",
+      "File\tGSM8544970_Psoriasis23_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544970_Psoriasis23_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:55:59\t471607\tMTX",
+      "File\tGSM8544971_Psoriasis23_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t25028\tTSV",
+      "File\tGSM8544971_Psoriasis23_postTx_risankizumab_week28_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544971_Psoriasis23_postTx_risankizumab_week28_LS_01_matrix.mtx.gz\t08/11/2024 14:55:59\t26233509\tMTX",
+      "File\tGSM8544972_Psoriasis24_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t32240\tTSV",
+      "File\tGSM8544972_Psoriasis24_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544972_Psoriasis24_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:56:00\t20293277\tMTX",
+      "File\tGSM8544973_Psoriasis24_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t1807\tTSV",
+      "File\tGSM8544973_Psoriasis24_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544973_Psoriasis24_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:56:00\t1231404\tMTX",
+      "File\tGSM8544974_Psoriasis25_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t14317\tTSV",
+      "File\tGSM8544974_Psoriasis25_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544974_Psoriasis25_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:56:00\t6820324\tMTX",
+      "File\tGSM8544975_Psoriasis26_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t15782\tTSV",
+      "File\tGSM8544975_Psoriasis26_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544975_Psoriasis26_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:56:00\t17524622\tMTX",
+      "File\tGSM8544976_Psoriasis26_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t11219\tTSV",
+      "File\tGSM8544976_Psoriasis26_postTx_risankizumab_week28_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544976_Psoriasis26_postTx_risankizumab_week28_LS_01_matrix.mtx.gz\t08/11/2024 14:56:00\t10023046\tMTX",
+      "File\tGSM8544977_Psoriasis27_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t32199\tTSV",
+      "File\tGSM8544977_Psoriasis27_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544977_Psoriasis27_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:56:00\t20920376\tMTX",
+      "File\tGSM8544978_Psoriasis27_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t3111\tTSV",
+      "File\tGSM8544978_Psoriasis27_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544978_Psoriasis27_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:56:00\t2368481\tMTX",
+      "File\tGSM8544979_Psoriasis27_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t17961\tTSV",
+      "File\tGSM8544979_Psoriasis27_postTx_risankizumab_week28_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544979_Psoriasis27_postTx_risankizumab_week28_LS_01_matrix.mtx.gz\t08/11/2024 14:56:00\t17736544\tMTX",
+      "File\tGSM8544980_Psoriasis28_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t48186\tTSV",
+      "File\tGSM8544980_Psoriasis28_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544980_Psoriasis28_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:56:00\t21616637\tMTX",
+      "File\tGSM8544981_Psoriasis28_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t16690\tTSV",
+      "File\tGSM8544981_Psoriasis28_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544981_Psoriasis28_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:56:00\t15152370\tMTX",
+      "File\tGSM8544982_Psoriasis28_postTx_risankizumab_week28_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t18684\tTSV",
+      "File\tGSM8544982_Psoriasis28_postTx_risankizumab_week28_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544982_Psoriasis28_postTx_risankizumab_week28_LS_01_matrix.mtx.gz\t08/11/2024 14:56:00\t20979815\tMTX",
+      "File\tGSM8544983_Psoriasis29_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t822\tTSV",
+      "File\tGSM8544983_Psoriasis29_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544983_Psoriasis29_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:56:01\t390935\tMTX",
+      "File\tGSM8544984_Psoriasis29_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t3674\tTSV",
+      "File\tGSM8544984_Psoriasis29_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544984_Psoriasis29_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:56:01\t3847467\tMTX",
+      "File\tGSM8544985_Psoriasis30_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t7747\tTSV",
+      "File\tGSM8544985_Psoriasis30_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544985_Psoriasis30_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:56:01\t5902542\tMTX",
+      "File\tGSM8544986_Psoriasis30_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t24180\tTSV",
+      "File\tGSM8544986_Psoriasis30_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544986_Psoriasis30_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:56:01\t24312459\tMTX",
+      "File\tGSM8544987_Psoriasis31_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t6806\tTSV",
+      "File\tGSM8544987_Psoriasis31_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544987_Psoriasis31_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:56:01\t5343431\tMTX",
+      "File\tGSM8544988_Psoriasis31_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t6223\tTSV",
+      "File\tGSM8544988_Psoriasis31_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544988_Psoriasis31_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:56:01\t3781464\tMTX",
+      "File\tGSM8544989_Psoriasis32_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t3408\tTSV",
+      "File\tGSM8544989_Psoriasis32_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544989_Psoriasis32_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:56:01\t1790937\tMTX",
+      "File\tGSM8544990_Psoriasis32_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t18661\tTSV",
+      "File\tGSM8544990_Psoriasis32_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544990_Psoriasis32_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:56:01\t18618476\tMTX",
+      "File\tGSM8544991_Psoriasis33_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t27591\tTSV",
+      "File\tGSM8544991_Psoriasis33_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544991_Psoriasis33_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:56:01\t18937739\tMTX",
+      "File\tGSM8544992_Psoriasis33_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t10808\tTSV",
+      "File\tGSM8544992_Psoriasis33_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544992_Psoriasis33_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:56:01\t10256738\tMTX",
+      "File\tGSM8544993_Psoriasis34_preTx_LS_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t18592\tTSV",
+      "File\tGSM8544993_Psoriasis34_preTx_LS_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544993_Psoriasis34_preTx_LS_01_matrix.mtx.gz\t08/11/2024 14:56:01\t18283930\tMTX",
+      "File\tGSM8544994_Psoriasis34_preTx_NL_01_barcodes.tsv.gz\t08/11/2024 14:55:52\t26763\tTSV",
+      "File\tGSM8544994_Psoriasis34_preTx_NL_01_features.tsv.gz\t08/11/2024 14:55:54\t304728\tTSV",
+      "File\tGSM8544994_Psoriasis34_preTx_NL_01_matrix.mtx.gz\t08/11/2024 14:56:01\t26433569\tMTX"
+    ]
+  },
+  "GSE183047": {
+    "samples": [
+      {
+        "gsm": "GSM5550101",
+        "title": "Psoriasis01_preTx_LS",
+        "source": "Psoriasis lesional skin before secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0937",
+          "jkr-0937 group: Group2",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 13",
+          "biopsy collection date: 43434"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550101/suppl/GSM5550101_Psoriasis01_preTx_LS_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550101/suppl/GSM5550101_Psoriasis01_preTx_LS_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550101/suppl/GSM5550101_Psoriasis01_preTx_LS_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550102",
+        "title": "Psoriasis02_preTx_LS",
+        "source": "Psoriasis lesional skin before secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0491",
+          "jkr-0937 group: NA",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 7.8",
+          "biopsy collection date: 43448"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550102/suppl/GSM5550102_Psoriasis02_preTx_LS_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550102/suppl/GSM5550102_Psoriasis02_preTx_LS_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550102/suppl/GSM5550102_Psoriasis02_preTx_LS_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550103",
+        "title": "Psoriasis03_preTx_LS",
+        "source": "Psoriasis lesional skin before secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0491",
+          "jkr-0937 group: NA",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 8.4",
+          "biopsy collection date: 43467"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550103/suppl/GSM5550103_Psoriasis03_preTx_LS_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550103/suppl/GSM5550103_Psoriasis03_preTx_LS_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550103/suppl/GSM5550103_Psoriasis03_preTx_LS_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550104",
+        "title": "Psoriasis04_postTx_week12_LS",
+        "source": "Psoriasis lesional skin 12 weeks after secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0937",
+          "jkr-0937 group: Group2",
+          "time point: week24",
+          "visit: Visit 14",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 1.3",
+          "biopsy collection date: 43672"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550104/suppl/GSM5550104_Psoriasis04_postTx_week12_LS_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550104/suppl/GSM5550104_Psoriasis04_postTx_week12_LS_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550104/suppl/GSM5550104_Psoriasis04_postTx_week12_LS_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550105",
+        "title": "Psoriasis04_preTx_LS",
+        "source": "Psoriasis lesional skin before secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0937",
+          "jkr-0937 group: Group2",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 9.6",
+          "biopsy collection date: 43483"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550105/suppl/GSM5550105_Psoriasis04_preTx_LS_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550105/suppl/GSM5550105_Psoriasis04_preTx_LS_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550105/suppl/GSM5550105_Psoriasis04_preTx_LS_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550106",
+        "title": "Psoriasis05_postTx_week12_LS",
+        "source": "Psoriasis lesional skin 12 weeks after secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0937",
+          "jkr-0937 group: Group1",
+          "time point: week12",
+          "visit: Visit 8",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 0.8",
+          "biopsy collection date: 43803"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550106/suppl/GSM5550106_Psoriasis05_postTx_week12_LS_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550106/suppl/GSM5550106_Psoriasis05_postTx_week12_LS_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550106/suppl/GSM5550106_Psoriasis05_postTx_week12_LS_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550107",
+        "title": "Psoriasis05_preTx_LS",
+        "source": "Psoriasis lesional skin before secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0937",
+          "jkr-0937 group: Group1",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 6.8",
+          "biopsy collection date: 43719"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550107/suppl/GSM5550107_Psoriasis05_preTx_LS_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550107/suppl/GSM5550107_Psoriasis05_preTx_LS_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550107/suppl/GSM5550107_Psoriasis05_preTx_LS_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550108",
+        "title": "Psoriasis06_preTx_LS",
+        "source": "Psoriasis lesional skin before secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0937",
+          "jkr-0937 group: Group2",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 6",
+          "biopsy collection date: 43728"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550108/suppl/GSM5550108_Psoriasis06_preTx_LS_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550108/suppl/GSM5550108_Psoriasis06_preTx_LS_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550108/suppl/GSM5550108_Psoriasis06_preTx_LS_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550109",
+        "title": "Psoriasis07_postTx_week12_LS",
+        "source": "Psoriasis lesional skin 12 weeks after secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0937",
+          "jkr-0937 group: Group2",
+          "time point: week24",
+          "visit: Visit 14",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 0",
+          "biopsy collection date: 43971"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550109/suppl/GSM5550109_Psoriasis07_postTx_week12_LS_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550109/suppl/GSM5550109_Psoriasis07_postTx_week12_LS_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550109/suppl/GSM5550109_Psoriasis07_postTx_week12_LS_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550110",
+        "title": "Psoriasis07_postTx_week48_LS",
+        "source": "Psoriasis lesional skin 48 weeks after secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0491",
+          "jkr-0937 group: Group2",
+          "time point: week60",
+          "visit: Visit 17",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 5.7",
+          "biopsy collection date: 44215"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550110/suppl/GSM5550110_Psoriasis07_postTx_week48_LS_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550110/suppl/GSM5550110_Psoriasis07_postTx_week48_LS_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550110/suppl/GSM5550110_Psoriasis07_postTx_week48_LS_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550111",
+        "title": "Psoriasis07_preTx_LS",
+        "source": "Psoriasis lesional skin before secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0937",
+          "jkr-0937 group: Group2",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 9.8",
+          "biopsy collection date: 43784"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550111/suppl/GSM5550111_Psoriasis07_preTx_LS_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550111/suppl/GSM5550111_Psoriasis07_preTx_LS_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550111/suppl/GSM5550111_Psoriasis07_preTx_LS_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550112",
+        "title": "Psoriasis07_preTx_LS_02",
+        "source": "Psoriasis lesional skin before secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0937",
+          "jkr-0937 group: Group2",
+          "time point: week12",
+          "visit: Visit 8",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 18",
+          "biopsy collection date: 43864"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550112/suppl/GSM5550112_Psoriasis07_preTx_LS_02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550112/suppl/GSM5550112_Psoriasis07_preTx_LS_02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550112/suppl/GSM5550112_Psoriasis07_preTx_LS_02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550113",
+        "title": "Psoriasis07_preTx_NL_02",
+        "source": "Psoriasis nonlesional skin before secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0937",
+          "jkr-0937 group: Group2",
+          "time point: week12",
+          "visit: Visit 8",
+          "lesion: Psoriasis_Nonlesional",
+          "psoriasis area-and-severity index: 18",
+          "biopsy collection date: 43864"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550113/suppl/GSM5550113_Psoriasis07_preTx_NL_02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550113/suppl/GSM5550113_Psoriasis07_preTx_NL_02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550113/suppl/GSM5550113_Psoriasis07_preTx_NL_02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550114",
+        "title": "Psoriasis08_postTx_week12_LS",
+        "source": "Psoriasis lesional skin 12 weeks after secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0937",
+          "jkr-0937 group: Group1",
+          "time point: week12",
+          "visit: Visit 8",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 0.6",
+          "biopsy collection date: 43873"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550114/suppl/GSM5550114_Psoriasis08_postTx_week12_LS_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550114/suppl/GSM5550114_Psoriasis08_postTx_week12_LS_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550114/suppl/GSM5550114_Psoriasis08_postTx_week12_LS_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550115",
+        "title": "Psoriasis08_postTx_week24_LS",
+        "source": "Psoriasis lesional skin 24 weeks after secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0937",
+          "jkr-0937 group: Group1",
+          "time point: week24",
+          "visit: Visit 14",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 0",
+          "biopsy collection date: 43971"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550115/suppl/GSM5550115_Psoriasis08_postTx_week24_LS_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550115/suppl/GSM5550115_Psoriasis08_postTx_week24_LS_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550115/suppl/GSM5550115_Psoriasis08_postTx_week24_LS_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550116",
+        "title": "Psoriasis08_preTx_LS",
+        "source": "Psoriasis lesional skin before secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0937",
+          "jkr-0937 group: Group1",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 7.4",
+          "biopsy collection date: 43789"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550116/suppl/GSM5550116_Psoriasis08_preTx_LS_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550116/suppl/GSM5550116_Psoriasis08_preTx_LS_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550116/suppl/GSM5550116_Psoriasis08_preTx_LS_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550117",
+        "title": "Psoriasis09_preTx_LS",
+        "source": "Psoriasis lesional skin before secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0937",
+          "jkr-0937 group: Group1",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 6.2",
+          "biopsy collection date: 43838"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550117/suppl/GSM5550117_Psoriasis09_preTx_LS_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550117/suppl/GSM5550117_Psoriasis09_preTx_LS_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550117/suppl/GSM5550117_Psoriasis09_preTx_LS_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550118",
+        "title": "Psoriasis10_preTx_LS",
+        "source": "Psoriasis lesional skin before secukinumab treatment",
+        "characteristics": [
+          "study protocol: JKR-0937",
+          "jkr-0937 group: Group2",
+          "time point: week12",
+          "visit: Visit 8",
+          "lesion: Psoriasis_Lesional",
+          "psoriasis area-and-severity index: 8.4",
+          "biopsy collection date: 43868"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550118/suppl/GSM5550118_Psoriasis10_preTx_LS_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550118/suppl/GSM5550118_Psoriasis10_preTx_LS_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550118/suppl/GSM5550118_Psoriasis10_preTx_LS_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550119",
+        "title": "Control01",
+        "source": "Control skin from a healthy volunteer",
+        "characteristics": [
+          "study protocol: JKR-0491",
+          "jkr-0937 group: NA",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Control",
+          "psoriasis area-and-severity index: 0",
+          "biopsy collection date: 43542"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550119/suppl/GSM5550119_Control01_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550119/suppl/GSM5550119_Control01_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550119/suppl/GSM5550119_Control01_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550120",
+        "title": "Control02",
+        "source": "Control skin from a healthy volunteer",
+        "characteristics": [
+          "study protocol: JKR-0491",
+          "jkr-0937 group: NA",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Control",
+          "psoriasis area-and-severity index: 0",
+          "biopsy collection date: 43546"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550120/suppl/GSM5550120_Control02_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550120/suppl/GSM5550120_Control02_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550120/suppl/GSM5550120_Control02_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550121",
+        "title": "Control03",
+        "source": "Control skin from a healthy volunteer",
+        "characteristics": [
+          "study protocol: JKR-0491",
+          "jkr-0937 group: NA",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Control",
+          "psoriasis area-and-severity index: 0",
+          "biopsy collection date: 43546"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550121/suppl/GSM5550121_Control03_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550121/suppl/GSM5550121_Control03_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550121/suppl/GSM5550121_Control03_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550122",
+        "title": "Control04",
+        "source": "Control skin from a healthy volunteer",
+        "characteristics": [
+          "study protocol: JKR-0491",
+          "jkr-0937 group: NA",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Control",
+          "psoriasis area-and-severity index: 0",
+          "biopsy collection date: 43546"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550122/suppl/GSM5550122_Control04_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550122/suppl/GSM5550122_Control04_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550122/suppl/GSM5550122_Control04_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550123",
+        "title": "Control05",
+        "source": "Control skin from a healthy volunteer",
+        "characteristics": [
+          "study protocol: JKR-0491",
+          "jkr-0937 group: NA",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Control",
+          "psoriasis area-and-severity index: 0",
+          "biopsy collection date: 43404"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550123/suppl/GSM5550123_Control05_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550123/suppl/GSM5550123_Control05_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550123/suppl/GSM5550123_Control05_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550124",
+        "title": "Control06",
+        "source": "Control skin from a healthy volunteer",
+        "characteristics": [
+          "study protocol: JKR-0491",
+          "jkr-0937 group: NA",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Control",
+          "psoriasis area-and-severity index: 0",
+          "biopsy collection date: 43864"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550124/suppl/GSM5550124_Control06_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550124/suppl/GSM5550124_Control06_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550124/suppl/GSM5550124_Control06_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550125",
+        "title": "Control07",
+        "source": "Control skin from a healthy volunteer",
+        "characteristics": [
+          "study protocol: JKR-0491",
+          "jkr-0937 group: NA",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Control",
+          "psoriasis area-and-severity index: 0",
+          "biopsy collection date: 44145"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550125/suppl/GSM5550125_Control07_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550125/suppl/GSM5550125_Control07_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550125/suppl/GSM5550125_Control07_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550126",
+        "title": "Control08",
+        "source": "Control skin from a healthy volunteer",
+        "characteristics": [
+          "study protocol: JKR-0491",
+          "jkr-0937 group: NA",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Control",
+          "psoriasis area-and-severity index: 0",
+          "biopsy collection date: 44145"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550126/suppl/GSM5550126_Control08_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550126/suppl/GSM5550126_Control08_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550126/suppl/GSM5550126_Control08_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550127",
+        "title": "Control09",
+        "source": "Control skin from a healthy volunteer",
+        "characteristics": [
+          "study protocol: JKR-0491",
+          "jkr-0937 group: NA",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Control",
+          "psoriasis area-and-severity index: 0",
+          "biopsy collection date: 44145"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550127/suppl/GSM5550127_Control09_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550127/suppl/GSM5550127_Control09_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550127/suppl/GSM5550127_Control09_matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM5550128",
+        "title": "Control10",
+        "source": "Control skin from a healthy volunteer",
+        "characteristics": [
+          "study protocol: JKR-0491",
+          "jkr-0937 group: NA",
+          "time point: Baseline",
+          "visit: Visit 2",
+          "lesion: Control",
+          "psoriasis area-and-severity index: 0",
+          "biopsy collection date: 44145"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550128/suppl/GSM5550128_Control10_barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550128/suppl/GSM5550128_Control10_features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5550nnn/GSM5550128/suppl/GSM5550128_Control10_matrix.mtx.gz"
+        ],
+        "description": []
+      }
+    ],
+    "filelist": [
+      "#Archive/File\tName\tTime\tSize\tType",
+      "Archive\tGSE183047_RAW.tar\t09/05/2023 00:16:19\t286566400\tTAR",
+      "File\tGSM5550101_Psoriasis01_preTx_LS_barcodes.tsv.gz\t08/27/2021 03:15:30\t5366\tTSV",
+      "File\tGSM5550101_Psoriasis01_preTx_LS_features.tsv.gz\t08/27/2021 03:15:31\t304728\tTSV",
+      "File\tGSM5550101_Psoriasis01_preTx_LS_matrix.mtx.gz\t08/27/2021 03:15:31\t5613417\tMTX",
+      "File\tGSM5550102_Psoriasis02_preTx_LS_barcodes.tsv.gz\t08/27/2021 03:36:21\t5525\tTSV",
+      "File\tGSM5550102_Psoriasis02_preTx_LS_features.tsv.gz\t08/27/2021 03:36:21\t304728\tTSV",
+      "File\tGSM5550102_Psoriasis02_preTx_LS_matrix.mtx.gz\t08/27/2021 03:36:22\t5228209\tMTX",
+      "File\tGSM5550103_Psoriasis03_preTx_LS_barcodes.tsv.gz\t08/27/2021 03:39:26\t7983\tTSV",
+      "File\tGSM5550103_Psoriasis03_preTx_LS_features.tsv.gz\t08/27/2021 03:39:26\t304728\tTSV",
+      "File\tGSM5550103_Psoriasis03_preTx_LS_matrix.mtx.gz\t08/27/2021 03:39:27\t7441699\tMTX",
+      "File\tGSM5550104_Psoriasis04_postTx_week12_LS_barcodes.tsv.gz\t08/27/2021 04:02:33\t9650\tTSV",
+      "File\tGSM5550104_Psoriasis04_postTx_week12_LS_features.tsv.gz\t08/27/2021 04:02:33\t304728\tTSV",
+      "File\tGSM5550104_Psoriasis04_postTx_week12_LS_matrix.mtx.gz\t08/27/2021 04:02:34\t9535262\tMTX",
+      "File\tGSM5550105_Psoriasis04_preTx_LS_barcodes.tsv.gz\t08/27/2021 04:14:35\t11775\tTSV",
+      "File\tGSM5550105_Psoriasis04_preTx_LS_features.tsv.gz\t08/27/2021 04:14:36\t304728\tTSV",
+      "File\tGSM5550105_Psoriasis04_preTx_LS_matrix.mtx.gz\t08/27/2021 04:14:37\t11177661\tMTX",
+      "File\tGSM5550106_Psoriasis05_postTx_week12_LS_barcodes.tsv.gz\t08/27/2021 04:36:10\t4126\tTSV",
+      "File\tGSM5550106_Psoriasis05_postTx_week12_LS_features.tsv.gz\t08/27/2021 04:36:10\t304728\tTSV",
+      "File\tGSM5550106_Psoriasis05_postTx_week12_LS_matrix.mtx.gz\t08/27/2021 04:36:10\t2794166\tMTX",
+      "File\tGSM5550107_Psoriasis05_preTx_LS_barcodes.tsv.gz\t08/27/2021 04:44:49\t15318\tTSV",
+      "File\tGSM5550107_Psoriasis05_preTx_LS_features.tsv.gz\t08/27/2021 04:44:49\t304728\tTSV",
+      "File\tGSM5550107_Psoriasis05_preTx_LS_matrix.mtx.gz\t08/27/2021 04:44:50\t15250717\tMTX",
+      "File\tGSM5550108_Psoriasis06_preTx_LS_barcodes.tsv.gz\t08/27/2021 05:11:11\t10836\tTSV",
+      "File\tGSM5550108_Psoriasis06_preTx_LS_features.tsv.gz\t08/27/2021 05:11:11\t304728\tTSV",
+      "File\tGSM5550108_Psoriasis06_preTx_LS_matrix.mtx.gz\t08/27/2021 05:11:12\t11705956\tMTX",
+      "File\tGSM5550109_Psoriasis07_postTx_week12_LS_barcodes.tsv.gz\t08/27/2021 05:25:56\t14200\tTSV",
+      "File\tGSM5550109_Psoriasis07_postTx_week12_LS_features.tsv.gz\t08/27/2021 05:25:56\t304728\tTSV",
+      "File\tGSM5550109_Psoriasis07_postTx_week12_LS_matrix.mtx.gz\t08/27/2021 05:25:57\t11978138\tMTX",
+      "File\tGSM5550110_Psoriasis07_postTx_week48_LS_barcodes.tsv.gz\t08/27/2021 05:33:56\t6664\tTSV",
+      "File\tGSM5550110_Psoriasis07_postTx_week48_LS_features.tsv.gz\t08/27/2021 05:33:57\t304728\tTSV",
+      "File\tGSM5550110_Psoriasis07_postTx_week48_LS_matrix.mtx.gz\t08/27/2021 05:33:58\t7994616\tMTX",
+      "File\tGSM5550111_Psoriasis07_preTx_LS_barcodes.tsv.gz\t08/27/2021 05:57:54\t9814\tTSV",
+      "File\tGSM5550111_Psoriasis07_preTx_LS_features.tsv.gz\t08/27/2021 05:57:54\t304728\tTSV",
+      "File\tGSM5550111_Psoriasis07_preTx_LS_matrix.mtx.gz\t08/27/2021 05:57:55\t10868239\tMTX",
+      "File\tGSM5550112_Psoriasis07_preTx_LS_02_barcodes.tsv.gz\t08/27/2021 05:57:53\t13676\tTSV",
+      "File\tGSM5550112_Psoriasis07_preTx_LS_02_features.tsv.gz\t08/27/2021 05:57:53\t304728\tTSV",
+      "File\tGSM5550112_Psoriasis07_preTx_LS_02_matrix.mtx.gz\t08/27/2021 05:57:54\t15391751\tMTX",
+      "File\tGSM5550113_Psoriasis07_preTx_NL_02_barcodes.tsv.gz\t08/27/2021 06:13:00\t11342\tTSV",
+      "File\tGSM5550113_Psoriasis07_preTx_NL_02_features.tsv.gz\t08/27/2021 06:13:00\t304728\tTSV",
+      "File\tGSM5550113_Psoriasis07_preTx_NL_02_matrix.mtx.gz\t08/27/2021 06:13:01\t9434221\tMTX",
+      "File\tGSM5550114_Psoriasis08_postTx_week12_LS_barcodes.tsv.gz\t08/27/2021 06:31:17\t8594\tTSV",
+      "File\tGSM5550114_Psoriasis08_postTx_week12_LS_features.tsv.gz\t08/27/2021 06:31:17\t304728\tTSV",
+      "File\tGSM5550114_Psoriasis08_postTx_week12_LS_matrix.mtx.gz\t08/27/2021 06:31:18\t6388078\tMTX",
+      "File\tGSM5550115_Psoriasis08_postTx_week24_LS_barcodes.tsv.gz\t08/27/2021 06:42:41\t23144\tTSV",
+      "File\tGSM5550115_Psoriasis08_postTx_week24_LS_features.tsv.gz\t08/27/2021 06:42:41\t304728\tTSV",
+      "File\tGSM5550115_Psoriasis08_postTx_week24_LS_matrix.mtx.gz\t08/27/2021 06:42:42\t22096634\tMTX",
+      "File\tGSM5550116_Psoriasis08_preTx_LS_barcodes.tsv.gz\t08/27/2021 06:48:11\t23278\tTSV",
+      "File\tGSM5550116_Psoriasis08_preTx_LS_features.tsv.gz\t08/27/2021 06:48:12\t304728\tTSV",
+      "File\tGSM5550116_Psoriasis08_preTx_LS_matrix.mtx.gz\t08/27/2021 06:48:13\t24708520\tMTX",
+      "File\tGSM5550117_Psoriasis09_preTx_LS_barcodes.tsv.gz\t08/27/2021 07:17:33\t12039\tTSV",
+      "File\tGSM5550117_Psoriasis09_preTx_LS_features.tsv.gz\t08/27/2021 07:17:33\t304728\tTSV",
+      "File\tGSM5550117_Psoriasis09_preTx_LS_matrix.mtx.gz\t08/27/2021 07:17:34\t9919157\tMTX",
+      "File\tGSM5550118_Psoriasis10_preTx_LS_barcodes.tsv.gz\t08/27/2021 07:22:59\t10433\tTSV",
+      "File\tGSM5550118_Psoriasis10_preTx_LS_features.tsv.gz\t08/27/2021 07:22:59\t304728\tTSV",
+      "File\tGSM5550118_Psoriasis10_preTx_LS_matrix.mtx.gz\t08/27/2021 07:23:00\t11080885\tMTX",
+      "File\tGSM5550119_Control01_barcodes.tsv.gz\t08/27/2021 01:54:30\t13776\tTSV",
+      "File\tGSM5550119_Control01_features.tsv.gz\t08/27/2021 01:54:31\t304728\tTSV",
+      "File\tGSM5550119_Control01_matrix.mtx.gz\t08/27/2021 01:54:32\t16419935\tMTX",
+      "File\tGSM5550120_Control02_barcodes.tsv.gz\t08/27/2021 02:20:20\t5829\tTSV",
+      "File\tGSM5550120_Control02_features.tsv.gz\t08/27/2021 02:20:20\t304728\tTSV",
+      "File\tGSM5550120_Control02_matrix.mtx.gz\t08/27/2021 02:20:21\t3573641\tMTX",
+      "File\tGSM5550121_Control03_barcodes.tsv.gz\t08/27/2021 02:22:32\t2155\tTSV",
+      "File\tGSM5550121_Control03_features.tsv.gz\t08/27/2021 02:22:32\t304728\tTSV",
+      "File\tGSM5550121_Control03_matrix.mtx.gz\t08/27/2021 02:22:32\t1441746\tMTX",
+      "File\tGSM5550122_Control04_barcodes.tsv.gz\t08/27/2021 02:29:37\t8430\tTSV",
+      "File\tGSM5550122_Control04_features.tsv.gz\t08/27/2021 02:29:38\t304728\tTSV",
+      "File\tGSM5550122_Control04_matrix.mtx.gz\t08/27/2021 02:29:38\t6875043\tMTX",
+      "File\tGSM5550123_Control05_barcodes.tsv.gz\t08/27/2021 02:37:35\t1669\tTSV",
+      "File\tGSM5550123_Control05_features.tsv.gz\t08/27/2021 02:37:35\t304728\tTSV",
+      "File\tGSM5550123_Control05_matrix.mtx.gz\t08/27/2021 02:37:36\t489487\tMTX",
+      "File\tGSM5550124_Control06_barcodes.tsv.gz\t08/27/2021 02:51:32\t6745\tTSV",
+      "File\tGSM5550124_Control06_features.tsv.gz\t08/27/2021 02:51:32\t304728\tTSV",
+      "File\tGSM5550124_Control06_matrix.mtx.gz\t08/27/2021 02:51:33\t4681697\tMTX",
+      "File\tGSM5550125_Control07_barcodes.tsv.gz\t08/27/2021 02:59:34\t4892\tTSV",
+      "File\tGSM5550125_Control07_features.tsv.gz\t08/27/2021 02:59:34\t304728\tTSV",
+      "File\tGSM5550125_Control07_matrix.mtx.gz\t08/27/2021 02:59:34\t5048830\tMTX",
+      "File\tGSM5550126_Control08_barcodes.tsv.gz\t08/27/2021 03:02:41\t20852\tTSV",
+      "File\tGSM5550126_Control08_features.tsv.gz\t08/27/2021 03:02:41\t304728\tTSV",
+      "File\tGSM5550126_Control08_matrix.mtx.gz\t08/27/2021 03:02:42\t15906073\tMTX",
+      "File\tGSM5550127_Control09_barcodes.tsv.gz\t08/27/2021 03:05:47\t14440\tTSV",
+      "File\tGSM5550127_Control09_features.tsv.gz\t08/27/2021 03:05:47\t304728\tTSV",
+      "File\tGSM5550127_Control09_matrix.mtx.gz\t08/27/2021 03:05:48\t14025506\tMTX",
+      "File\tGSM5550128_Control10_barcodes.tsv.gz\t08/27/2021 03:08:50\t13769\tTSV",
+      "File\tGSM5550128_Control10_features.tsv.gz\t08/27/2021 03:08:50\t304728\tTSV",
+      "File\tGSM5550128_Control10_matrix.mtx.gz\t08/27/2021 03:08:51\t10589491\tMTX"
+    ]
+  },
+  "GSE228421": {
+    "samples": [
+      {
+        "gsm": "GSM7120449",
+        "title": "P1-V1 Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Baseline Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120449/suppl/GSM7120449_P1_V1_L.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120449/suppl/GSM7120449_P1_V1_L.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120449/suppl/GSM7120449_P1_V1_L.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120450",
+        "title": "P1-V1 Non Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Baseline Non Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120450/suppl/GSM7120450_P1_V1_NL.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120450/suppl/GSM7120450_P1_V1_NL.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120450/suppl/GSM7120450_P1_V1_NL.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120451",
+        "title": "P1-V2 Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Day 3 Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120451/suppl/GSM7120451_P1_V2_L.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120451/suppl/GSM7120451_P1_V2_L.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120451/suppl/GSM7120451_P1_V2_L.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120452",
+        "title": "P1-V3 Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Day 14 Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120452/suppl/GSM7120452_P1_V3_L.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120452/suppl/GSM7120452_P1_V3_L.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120452/suppl/GSM7120452_P1_V3_L.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120453",
+        "title": "P2-V1 Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Baseline Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120453/suppl/GSM7120453_P2_V1_L.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120453/suppl/GSM7120453_P2_V1_L.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120453/suppl/GSM7120453_P2_V1_L.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120454",
+        "title": "P2-V1 Non Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Baseline Non Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120454/suppl/GSM7120454_P2_V1_NL.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120454/suppl/GSM7120454_P2_V1_NL.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120454/suppl/GSM7120454_P2_V1_NL.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120455",
+        "title": "P2-V2 Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Day 3 Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120455/suppl/GSM7120455_P2_V2_L.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120455/suppl/GSM7120455_P2_V2_L.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120455/suppl/GSM7120455_P2_V2_L.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120456",
+        "title": "P2-V3 Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Day 14 Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120456/suppl/GSM7120456_P2_V3_L.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120456/suppl/GSM7120456_P2_V3_L.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120456/suppl/GSM7120456_P2_V3_L.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120457",
+        "title": "P3-V1 Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Baseline Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120457/suppl/GSM7120457_P3_V1_L.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120457/suppl/GSM7120457_P3_V1_L.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120457/suppl/GSM7120457_P3_V1_L.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120458",
+        "title": "P3-V1 Non Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Baseline Non Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120458/suppl/GSM7120458_P3_V1_NL.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120458/suppl/GSM7120458_P3_V1_NL.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120458/suppl/GSM7120458_P3_V1_NL.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120459",
+        "title": "P3-V2 Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Day 3 Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120459/suppl/GSM7120459_P3_V2_L.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120459/suppl/GSM7120459_P3_V2_L.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120459/suppl/GSM7120459_P3_V2_L.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120460",
+        "title": "P3-V3 Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Day 14 Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120460/suppl/GSM7120460_P3_V3_L.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120460/suppl/GSM7120460_P3_V3_L.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120460/suppl/GSM7120460_P3_V3_L.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120461",
+        "title": "P4-V1 Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Baseline Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120461/suppl/GSM7120461_P4_V1_L.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120461/suppl/GSM7120461_P4_V1_L.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120461/suppl/GSM7120461_P4_V1_L.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120462",
+        "title": "P4-V1 Non Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Baseline Non Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120462/suppl/GSM7120462_P4_V1_NL.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120462/suppl/GSM7120462_P4_V1_NL.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120462/suppl/GSM7120462_P4_V1_NL.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120463",
+        "title": "P4-V2 Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Day 3 Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120463/suppl/GSM7120463_P4_V2_L.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120463/suppl/GSM7120463_P4_V2_L.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120463/suppl/GSM7120463_P4_V2_L.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120464",
+        "title": "P4-V3 Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Day 14 Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120464/suppl/GSM7120464_P4_V3_L.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120464/suppl/GSM7120464_P4_V3_L.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120464/suppl/GSM7120464_P4_V3_L.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120465",
+        "title": "P5-V1 Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Baseline Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120465/suppl/GSM7120465_P5_V1_L.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120465/suppl/GSM7120465_P5_V1_L.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120465/suppl/GSM7120465_P5_V1_L.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120466",
+        "title": "P5-V1 Non Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Baseline Non Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120466/suppl/GSM7120466_P5_V1_NL.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120466/suppl/GSM7120466_P5_V1_NL.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120466/suppl/GSM7120466_P5_V1_NL.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120467",
+        "title": "P5-V2 Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Day 3 Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120467/suppl/GSM7120467_P5_V2_L.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120467/suppl/GSM7120467_P5_V2_L.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120467/suppl/GSM7120467_P5_V2_L.matrix.mtx.gz"
+        ],
+        "description": []
+      },
+      {
+        "gsm": "GSM7120468",
+        "title": "P5-V3 Lesional",
+        "source": "Skin biopsy",
+        "characteristics": [
+          "tissue: Skin biopsy",
+          "disease state: Day 14 Lesional Psoriasis Skin"
+        ],
+        "supplementary_files": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120468/suppl/GSM7120468_P5_V3_L.barcodes.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120468/suppl/GSM7120468_P5_V3_L.features.tsv.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7120nnn/GSM7120468/suppl/GSM7120468_P5_V3_L.matrix.mtx.gz"
+        ],
+        "description": []
+      }
+    ],
+    "filelist": [
+      "#Archive/File\tName\tTime\tSize\tType",
+      "Archive\tGSE228421_RAW.tar\t12/16/2023 00:18:49\t2651084800\tTAR",
+      "File\tGSM7120449_P1_V1_L.barcodes.tsv.gz\t03/28/2023 07:34:06\t19360229\tTSV",
+      "File\tGSM7120449_P1_V1_L.features.tsv.gz\t03/28/2023 07:33:50\t294488\tTSV",
+      "File\tGSM7120449_P1_V1_L.matrix.mtx.gz\t03/28/2023 07:35:56\t145672586\tMTX",
+      "File\tGSM7120450_P1_V1_NL.barcodes.tsv.gz\t03/28/2023 07:34:24\t19360229\tTSV",
+      "File\tGSM7120450_P1_V1_NL.features.tsv.gz\t03/28/2023 07:34:24\t294488\tTSV",
+      "File\tGSM7120450_P1_V1_NL.matrix.mtx.gz\t03/28/2023 07:35:34\t80353929\tMTX",
+      "File\tGSM7120451_P1_V2_L.barcodes.tsv.gz\t03/28/2023 07:35:51\t19360229\tTSV",
+      "File\tGSM7120451_P1_V2_L.features.tsv.gz\t03/28/2023 07:35:52\t294488\tTSV",
+      "File\tGSM7120451_P1_V2_L.matrix.mtx.gz\t03/28/2023 07:37:50\t135391428\tMTX",
+      "File\tGSM7120452_P1_V3_L.barcodes.tsv.gz\t03/28/2023 07:36:13\t19360229\tTSV",
+      "File\tGSM7120452_P1_V3_L.features.tsv.gz\t03/28/2023 07:36:14\t294488\tTSV",
+      "File\tGSM7120452_P1_V3_L.matrix.mtx.gz\t03/28/2023 07:37:56\t118898107\tMTX",
+      "File\tGSM7120453_P2_V1_L.barcodes.tsv.gz\t03/28/2023 07:38:07\t19367571\tTSV",
+      "File\tGSM7120453_P2_V1_L.features.tsv.gz\t03/28/2023 07:37:57\t294580\tTSV",
+      "File\tGSM7120453_P2_V1_L.matrix.mtx.gz\t03/28/2023 07:39:43\t122355473\tMTX",
+      "File\tGSM7120454_P2_V1_NL.barcodes.tsv.gz\t03/28/2023 07:38:24\t19367571\tTSV",
+      "File\tGSM7120454_P2_V1_NL.features.tsv.gz\t03/28/2023 07:38:25\t294580\tTSV",
+      "File\tGSM7120454_P2_V1_NL.matrix.mtx.gz\t03/28/2023 07:40:10\t122392702\tMTX",
+      "File\tGSM7120455_P2_V2_L.barcodes.tsv.gz\t03/28/2023 07:40:00\t19367571\tTSV",
+      "File\tGSM7120455_P2_V2_L.features.tsv.gz\t03/28/2023 07:40:01\t294580\tTSV",
+      "File\tGSM7120455_P2_V2_L.matrix.mtx.gz\t03/28/2023 07:41:34\t108050699\tMTX",
+      "File\tGSM7120456_P2_V3_L.barcodes.tsv.gz\t03/28/2023 07:40:28\t19367571\tTSV",
+      "File\tGSM7120456_P2_V3_L.features.tsv.gz\t03/28/2023 07:40:28\t294580\tTSV",
+      "File\tGSM7120456_P2_V3_L.matrix.mtx.gz\t03/28/2023 07:42:44\t156708447\tMTX",
+      "File\tGSM7120457_P3_V1_L.barcodes.tsv.gz\t03/28/2023 07:41:51\t19367571\tTSV",
+      "File\tGSM7120457_P3_V1_L.features.tsv.gz\t03/28/2023 07:41:52\t294580\tTSV",
+      "File\tGSM7120457_P3_V1_L.matrix.mtx.gz\t03/28/2023 07:43:02\t81033521\tMTX",
+      "File\tGSM7120458_P3_V1_NL.barcodes.tsv.gz\t03/28/2023 07:43:01\t19367571\tTSV",
+      "File\tGSM7120458_P3_V1_NL.features.tsv.gz\t03/28/2023 07:43:02\t294580\tTSV",
+      "File\tGSM7120458_P3_V1_NL.matrix.mtx.gz\t03/28/2023 07:44:05\t73053268\tMTX",
+      "File\tGSM7120459_P3_V2_L.barcodes.tsv.gz\t03/28/2023 07:43:19\t19367571\tTSV",
+      "File\tGSM7120459_P3_V2_L.features.tsv.gz\t03/28/2023 07:43:20\t294580\tTSV",
+      "File\tGSM7120459_P3_V2_L.matrix.mtx.gz\t03/28/2023 07:44:35\t85990860\tMTX",
+      "File\tGSM7120460_P3_V3_L.barcodes.tsv.gz\t03/28/2023 07:44:23\t19367571\tTSV",
+      "File\tGSM7120460_P3_V3_L.features.tsv.gz\t03/28/2023 07:44:23\t294580\tTSV",
+      "File\tGSM7120460_P3_V3_L.matrix.mtx.gz\t03/28/2023 07:45:39\t87607398\tMTX",
+      "File\tGSM7120461_P4_V1_L.barcodes.tsv.gz\t03/28/2023 07:44:40\t6019585\tTSV",
+      "File\tGSM7120461_P4_V1_L.features.tsv.gz\t03/28/2023 07:44:41\t294580\tTSV",
+      "File\tGSM7120461_P4_V1_L.matrix.mtx.gz\t03/28/2023 07:46:59\t159067586\tMTX",
+      "File\tGSM7120462_P4_V1_NL.barcodes.tsv.gz\t03/28/2023 07:45:45\t5626116\tTSV",
+      "File\tGSM7120462_P4_V1_NL.features.tsv.gz\t03/28/2023 07:45:45\t294580\tTSV",
+      "File\tGSM7120462_P4_V1_NL.matrix.mtx.gz\t03/28/2023 07:47:30\t120729604\tMTX",
+      "File\tGSM7120463_P4_V2_L.barcodes.tsv.gz\t03/28/2023 07:47:04\t5931113\tTSV",
+      "File\tGSM7120463_P4_V2_L.features.tsv.gz\t03/28/2023 07:47:05\t294580\tTSV",
+      "File\tGSM7120463_P4_V2_L.matrix.mtx.gz\t03/28/2023 07:49:03\t136696852\tMTX",
+      "File\tGSM7120464_P4_V3_L.barcodes.tsv.gz\t03/28/2023 07:47:36\t6751810\tTSV",
+      "File\tGSM7120464_P4_V3_L.features.tsv.gz\t03/28/2023 07:47:37\t294580\tTSV",
+      "File\tGSM7120464_P4_V3_L.matrix.mtx.gz\t03/28/2023 07:49:18\t116366000\tMTX",
+      "File\tGSM7120465_P5_V1_L.barcodes.tsv.gz\t03/28/2023 07:49:09\t5898714\tTSV",
+      "File\tGSM7120465_P5_V1_L.features.tsv.gz\t03/28/2023 07:49:09\t294580\tTSV",
+      "File\tGSM7120465_P5_V1_L.matrix.mtx.gz\t03/28/2023 07:51:16\t146685346\tMTX",
+      "File\tGSM7120466_P5_V1_NL.barcodes.tsv.gz\t03/28/2023 07:49:27\t5253850\tTSV",
+      "File\tGSM7120466_P5_V1_NL.features.tsv.gz\t03/28/2023 07:49:28\t294580\tTSV",
+      "File\tGSM7120466_P5_V1_NL.matrix.mtx.gz\t03/28/2023 07:50:58\t103866107\tMTX",
+      "File\tGSM7120467_P5_V2_L.barcodes.tsv.gz\t03/28/2023 07:51:04\t5707625\tTSV",
+      "File\tGSM7120467_P5_V2_L.features.tsv.gz\t03/28/2023 07:51:05\t294580\tTSV",
+      "File\tGSM7120467_P5_V2_L.matrix.mtx.gz\t03/28/2023 07:52:58\t132195350\tMTX",
+      "File\tGSM7120468_P5_V3_L.barcodes.tsv.gz\t03/28/2023 07:51:22\t6341125\tTSV",
+      "File\tGSM7120468_P5_V3_L.features.tsv.gz\t03/28/2023 07:51:23\t294580\tTSV",
+      "File\tGSM7120468_P5_V3_L.matrix.mtx.gz\t03/28/2023 07:53:17\t132108554\tMTX"
+    ]
+  }
+}

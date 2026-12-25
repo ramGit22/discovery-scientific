@@ -45,6 +45,8 @@ jobs:
           failed = False
           checked_props = 0
           checked_audits = 0
+          checked_manuscripts = 0
+          checked_reviews = 0
 
           def find_round_dir(path: Path) -> Path:
               for parent in path.parents:
@@ -60,7 +62,7 @@ jobs:
 
           for root in artifact_roots:
               for prop in sorted(root.rglob("*proposal*.md")):
-                  if prop.name.endswith("_sdvas_audit.md"):
+                  if prop.name.endswith("_sdvas_audit.md") or prop.name.endswith("_peer_review.md"):
                       continue
                   checked_props += 1
                   res = subprocess.run([
@@ -84,7 +86,47 @@ jobs:
                   if res.returncode != 0:
                       failed = True
 
+          # Also validate external publications under studies/*/publication/ (excluding zenodo_bundle/ duplicates)
+          for pub_dir in sorted(Path("studies").glob("*/publication")) if Path("studies").exists() else []:
+              for ms in sorted(pub_dir.glob("manuscript*.md")):
+                  if ms.name.endswith("_sdvas_audit.md") or ms.name.endswith("_peer_review.md"):
+                      continue
+                  checked_manuscripts += 1
+                  res = subprocess.run([
+                      sys.executable, str(validator),
+                      "--stage", "external_manuscript",
+                      "--file", str(ms),
+                      "--round-dir", str(pub_dir),
+                  ])
+                  if res.returncode != 0:
+                      failed = True
+
+              for pr in sorted(pub_dir.glob("*_peer_review.md")):
+                  checked_reviews += 1
+                  res = subprocess.run([
+                      sys.executable, str(validator),
+                      "--stage", "peer_review",
+                      "--file", str(pr),
+                      "--round-dir", str(pub_dir),
+                  ])
+                  if res.returncode != 0:
+                      failed = True
+
+              for audit in sorted(pub_dir.glob("*_sdvas_audit.md")):
+                  checked_audits += 1
+                  res = subprocess.run([
+                      sys.executable, str(validator),
+                      "--stage", "sdvas_audit",
+                      "--file", str(audit),
+                      "--round-dir", str(pub_dir),
+                  ])
+                  if res.returncode != 0:
+                      failed = True
+
           if failed:
               sys.exit(1)
-          print(f"[PASS] All external proposal ({checked_props}) and SDVAS audit ({checked_audits}) gates passed.")
+          print(
+              f"[PASS] All external proposal ({checked_props}), manuscript ({checked_manuscripts}), "
+              f"peer review ({checked_reviews}), and SDVAS audit ({checked_audits}) gates passed."
+          )
           EOF

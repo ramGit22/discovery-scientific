@@ -25,15 +25,30 @@ from typing import Any
 import numpy as np
 from scipy import stats
 
-ROOT = Path(r"c:\Users\karki\Desktop\discovery-scientific")
-sys.path.insert(0, str(ROOT / ".agents" / "skills" / "abductive-discovery" / "scripts"))
-import bio_stats  # noqa: E402
+_SCRIPT_DIR = Path(__file__).resolve().parent
+if (_SCRIPT_DIR / "bio_stats.py").exists() and (_SCRIPT_DIR.parent / "protocols" / "test1_protocol_lock_round1.json").exists():
+    # Standalone Zenodo bundle mode (code/ -> bundle root)
+    STANDALONE_BUNDLE = True
+    BUNDLE_ROOT = _SCRIPT_DIR.parent
+    sys.path.insert(0, str(_SCRIPT_DIR))
+    import bio_stats  # noqa: E402
 
-STUDY_ROOT = ROOT / "studies" / "psoriasis_relapse"
-DATA_DIR = STUDY_ROOT / "data" / "test_1"
-ROUND_DIR = STUDY_ROOT / "artifacts" / "round_1"
-LOCK_PATH = ROUND_DIR / "test1_protocol.lock.json"
-OUT_JSON = ROUND_DIR / "grade_test1_results.json"
+    DATA_DIR = BUNDLE_ROOT / "data" / "test_1"
+    ROUND_DIR = BUNDLE_ROOT / "results"
+    LOCK_PATH = BUNDLE_ROOT / "protocols" / "test1_protocol_lock_round1.json"
+    OUT_JSON = ROUND_DIR / "grade_test1_results_round1.json"
+else:
+    # Monorepo workspace mode
+    STANDALONE_BUNDLE = False
+    ROOT = _SCRIPT_DIR.parents[3]
+    sys.path.insert(0, str(ROOT / ".agents" / "skills" / "abductive-discovery" / "scripts"))
+    import bio_stats  # noqa: E402
+
+    STUDY_ROOT = ROOT / "studies" / "psoriasis_relapse"
+    DATA_DIR = STUDY_ROOT / "data" / "test_1"
+    ROUND_DIR = STUDY_ROOT / "artifacts" / "round_1"
+    LOCK_PATH = ROUND_DIR / "test1_protocol.lock.json"
+    OUT_JSON = ROUND_DIR / "grade_test1_results.json"
 
 
 # ---------------------------------------------------------------------------

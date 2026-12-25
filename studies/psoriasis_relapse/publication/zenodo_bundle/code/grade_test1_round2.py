@@ -30,19 +30,35 @@ import numpy as np
 import pandas as pd
 from scipy import sparse, stats
 
-# Import shared biostatistics toolkit
-REPO_ROOT = Path(__file__).resolve().parents[4]
-SCRIPTS_DIR = REPO_ROOT / ".agents" / "skills" / "abductive-discovery" / "scripts"
-sys.path.insert(0, str(SCRIPTS_DIR))
-import bio_stats  # noqa: E402
+# Import shared biostatistics toolkit (supports standalone Zenodo bundle OR workspace monorepo)
+_SCRIPT_DIR = Path(__file__).resolve().parent
+if (_SCRIPT_DIR / "bio_stats.py").exists() and (_SCRIPT_DIR.parent / "protocols" / "test1_protocol_lock_round2.json").exists():
+    STANDALONE_BUNDLE = True
+    BUNDLE_ROOT = _SCRIPT_DIR.parent
+    REPO_ROOT = BUNDLE_ROOT
+    sys.path.insert(0, str(_SCRIPT_DIR))
+    import bio_stats  # noqa: E402
 
-STUDY_ROOT = REPO_ROOT / "studies" / "psoriasis_relapse"
-ROUND_DIR = STUDY_ROOT / "artifacts" / "round_2"
-DATA_DIR = STUDY_ROOT / "data" / "test_1" / "round_2"
-CACHE_DIR = DATA_DIR / "cache"
-LOCK_PATH = ROUND_DIR / "test1_protocol.lock.json"
-META_PATH = DATA_DIR / "metadata" / "all_geo_soft_metadata.json"
-OUT_JSON = ROUND_DIR / "grade_test1_results.json"
+    ROUND_DIR = BUNDLE_ROOT / "results"
+    DATA_DIR = BUNDLE_ROOT / "data" / "test_1" / "round_2"
+    CACHE_DIR = DATA_DIR / "cache"
+    LOCK_PATH = BUNDLE_ROOT / "protocols" / "test1_protocol_lock_round2.json"
+    META_PATH = BUNDLE_ROOT / "results" / "all_geo_soft_metadata.json"
+    OUT_JSON = ROUND_DIR / "grade_test1_results_round2.json"
+else:
+    STANDALONE_BUNDLE = False
+    REPO_ROOT = _SCRIPT_DIR.parents[3]
+    SCRIPTS_DIR = REPO_ROOT / ".agents" / "skills" / "abductive-discovery" / "scripts"
+    sys.path.insert(0, str(SCRIPTS_DIR))
+    import bio_stats  # noqa: E402
+
+    STUDY_ROOT = REPO_ROOT / "studies" / "psoriasis_relapse"
+    ROUND_DIR = STUDY_ROOT / "artifacts" / "round_2"
+    DATA_DIR = STUDY_ROOT / "data" / "test_1" / "round_2"
+    CACHE_DIR = DATA_DIR / "cache"
+    LOCK_PATH = ROUND_DIR / "test1_protocol.lock.json"
+    META_PATH = DATA_DIR / "metadata" / "all_geo_soft_metadata.json"
+    OUT_JSON = ROUND_DIR / "grade_test1_results.json"
 
 
 # =============================================================================

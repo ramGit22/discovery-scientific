@@ -1,0 +1,2 @@
+# Preserve exact byte-for-byte archival checksums (SHA256SUMS.txt) across Windows, macOS, and Linux CI
+studies/*/publication/zenodo_bundle/** -text

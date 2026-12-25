@@ -26,6 +26,7 @@ Always default to `model="inherit"` (or omit `model`) in `invoke_subagent` and `
 | `researcher-c` Turns 1, 2A, 2B (`audit_turn1.md`, `validation_*.md`) | `inherit` | Runs on the user-selected chat model (optional `deep_model` override in `Args`). |
 | `researcher-d` Engine 4 (`artifact_4_grade.md`) | `inherit` | Runs on the user-selected chat model. |
 | `sdvas-auditor` Engine 5 (`*_sdvas_audit.md`, optional external gate) | `inherit` | Runs on the user-selected chat model. |
+| `peer-reviewer` Engine 5.5 (`*_peer_review.md`, blinded Reviewer #2) | `inherit` | Runs strictly blind to internal round/SDVAS drafts on external preprints/manuscripts. |
 
 ---
 
@@ -104,10 +105,10 @@ Run **ONLY** when drafting **any** external-facing deliverable — `collaborator
 1. **Canonical Citations (`citations.json`)**: Populate or verify `studies/<study>/artifacts/round_<n>/citations.json` directly from live PubMed/Europe PMC/ClinicalTrials APIs. Copy titles, journals, and access labels (`Retrieved Local Full Text` vs `Retrieved Live OA` vs `Abstract Only`) **verbatim** into the References section (zero paraphrasing, zero `...` truncation, zero orphan in-text IDs). Only claim a paper is *"archived locally"* if its file physically exists in `studies/<study>/data/papers/`. Verify any domain/billing/ontology codes (e.g., `ICD-10`) against live registries before outreach.
 2. **Deterministic Rendering (`render_external_doc.py`) — Prefer JSON Injection Over Re-Typing**: Whenever drafting a new external proposal, concept note, or outreach template from canonical JSONs (`citations.json`, `grade_test1_results.json`, `pilot_feasibility.json`), use [render_external_doc.py](./scripts/render_external_doc.py) to inject verbatim references, `[Abstract Only]` tags, exact cell counts, QC caveats, MDEs, and decision tables via `{{...}}` slots instead of manually re-typing verified numbers or titles.
 3. **Balanced-Exploratory & Exact-Integer Sync**: Pull cohort/combined cell & sample counts directly from `grade_test1_results.json` (`summary_manifest`). Whenever citing exploratory metrics from an `INVALID / QC FAILED` run, report the disqualifying caveats in the same block (failed Validity Gate/Spearman `|r|`, primary null contrast, exact `n_case/n_ctrl`, and explicit `%` denominators).
-4. **Wet-Lab Pre-Draft Feasibility Script (`pilot_feasibility.py` -> `pilot_feasibility.json`)**: Before writing prose for a wet-lab pilot, run a lightweight Python script computing:
-   - **Power & MDE calibration** (informational, NOT a small-`n` ban: calculates 80% power MDE so small-`n` pilots place noisy mid-range effects into `INDETERMINATE / EXPAND` instead of falsely killing a real discovery at `p >= 0.05`).
-   - **Single-donor tissue/sample yield budget** (`arms × replicates × anatomical sites` vs. realistic per-donor clinical/surgical yield limits).
-   - **Mutually exclusive 3-state decision partition** (`GO`, `INDETERMINATE / EXPAND`, `KILL`) covering every readout branch in `GO` with zero dead zones, plus operational clinical washout/inclusion and IRB/biosafety checks.
+4. **Wet-Lab Pre-Draft Feasibility Script (`pilot_feasibility.py` / `tier2_feasibility.py`)**: Before writing prose for a wet-lab pilot—**including proposed prospective wet-lab protocols embedded inside a manuscript's Discussion**—run a lightweight Python script computing:
+   - **Power, MDE & EPV calibration** (informational, NOT a small-`n` ban: calculates 80% power MDE, Cox events-per-variable, and equivalence-bound sample size so small-`n` pilots place noisy mid-range effects into `INDETERMINATE / EXPAND` instead of falsely killing a real discovery at `p >= 0.05` or `p > 0.10`).
+   - **Directional sign & tissue/assay feasibility** (verifying protective/deficit biomarkers are reverse-coded before sharing a positive risk threshold, verifying single-donor yield limits, and distinguishing validated assays from preliminary planning assumptions).
+   - **Mutually exclusive, disjoint 3-state decision partition** (`GO / SUPPORTIVE`, `INDETERMINATE / EXPAND`, `KILL / FALSIFICATION BOUND`) with zero overlapping CI regions and zero dead zones, plus operational clinical washout/inclusion and IRB/biosafety checks.
 5. **Deterministic Pre-Flight Gate (`external_proposal`)**: Validate proposals before calling `sdvas-auditor`:
    ```powershell
    python .agents/skills/abductive-discovery/scripts/check_artifact.py --stage external_proposal --file studies/<study>/artifacts/round_<n>/<proposal>.md --round-dir studies/<study>/artifacts/round_<n>
@@ -121,6 +122,16 @@ Run **only** when preparing an external-facing deliverable (proposals, pitches, 
    python .agents/skills/abductive-discovery/scripts/check_artifact.py --stage sdvas_audit --file studies/<study>/artifacts/round_<n>/<doc_stem>_sdvas_audit.md --round-dir studies/<study>/artifacts/round_<n>
    ```
 3. Resolve any `Critical` or `Major` `ISS-###` items (if authorized via `Stage 8`), freeze the accepted version with the Stopping Declaration, and stop.
+
+### Stage 5.5 (Blinded Adversarial Journal Peer Review — v1.7.1, Preprints & Manuscripts)
+Run between Stage 5 SDVAS audit and Stage 8 Release Freeze on every preprint/manuscript (`studies/<study>/publication/manuscript*.md`):
+1. Run deterministic manuscript hygiene check:
+   ```powershell
+   python .agents/skills/abductive-discovery/scripts/check_artifact.py --stage external_manuscript --file studies/<study>/publication/manuscript_biorxiv.md --round-dir studies/<study>/publication
+   ```
+2. Invoke `peer-reviewer` (`model="inherit"`) strictly blind to internal discovery-round drafts (`artifact_1..3`, `critique_*`, `*_sdvas_audit.md`) to interrogate all 7 adversarial peer-review axes (clinical endpoint scope, inferential restraint, across-study causal boundaries, registration integrity, GSM provenance non-overlap, statistical/QC specification, presentation/portability) and write `<doc_stem>_peer_review.md`, validated by `check_artifact.py --stage peer_review`.
+3. Export a zero-API cross-model Reviewer #2 packet via `export_manuscript_peer_review.py` (`tmp/<study>/publication/cross_model_peer_review.md`) so an independent frontier model family (ChatGPT/Claude) can audit the manuscript before Stage 8 Freeze.
+4. Resolve all `REV-MAJ-###` concerns, run a clean-room standalone Zenodo bundle smoke test outside the repo, and execute Stage 8 Freeze.
 
 ---
 

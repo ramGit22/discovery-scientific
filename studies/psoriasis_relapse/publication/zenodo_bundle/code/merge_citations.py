@@ -15,9 +15,19 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
-C1 = json.loads((ROOT / "studies/psoriasis_relapse/artifacts/round_1/citations.json").read_text(encoding="utf-8"))
-C2 = json.loads((ROOT / "studies/psoriasis_relapse/artifacts/round_2/citations.json").read_text(encoding="utf-8"))
+_SCRIPT_DIR = Path(__file__).resolve().parent
+if (_SCRIPT_DIR.parent / "results" / "citations_verified.json").exists():
+    STANDALONE_BUNDLE = True
+    ROOT = _SCRIPT_DIR.parent
+    OUT_PATH = ROOT / "results" / "citations_verified.json"
+    C1 = json.loads(OUT_PATH.read_text(encoding="utf-8"))
+    C2 = {"citations": []}
+else:
+    STANDALONE_BUNDLE = False
+    ROOT = _SCRIPT_DIR.parents[3]
+    OUT_PATH = ROOT / "studies/psoriasis_relapse/publication/citations_merged.json"
+    C1 = json.loads((ROOT / "studies/psoriasis_relapse/artifacts/round_1/citations.json").read_text(encoding="utf-8"))
+    C2 = json.loads((ROOT / "studies/psoriasis_relapse/artifacts/round_2/citations.json").read_text(encoding="utf-8"))
 
 # Strictly exclude Turn 1 UNVERIFIED (paywall / zero-abstract) IDs
 EXCLUDED_IDS = {
@@ -98,6 +108,13 @@ geo_pmids = {
     "GSE278330": ["39978685"],
     "GSE183047": ["37781383"],
 }
+# Foundational methodological citations verified live via PubMed E-utilities
+method_pmids = {
+    "20335814": {
+        "anchor_tag": "[METHOD-LIPSITCH]",
+        "verified_scope": "Foundational negative-control calibration framework in observational and biomedical inference (Lipsitch, Tchetgen Tchetgen, & Cohen, Epidemiology 2010).",
+    },
+}
 # Add GEO metadata citation for GSE102725 (PSORITUS; no Series_pubmed_id linked in GEO header)
 extra_geo_entries = [
     {
@@ -149,10 +166,36 @@ for acc, pmids in geo_pmids.items():
 for ge in extra_geo_entries:
     merged_map[ge["id"]] = ge
 
+# Add foundational methodological citations (e.g., Lipsitch et al. 2010)
+for pmid, meta in method_pmids.items():
+    cid = f"PMID:{pmid}"
+    if cid not in merged_map:
+        entry = fetch_pubmed_entry(pmid, geo_acc="")
+        entry.pop("geo", None)
+        entry["anchor_tag"] = meta["anchor_tag"]
+        entry["verified_scope"] = meta["verified_scope"]
+        merged_map[cid] = entry
+        print(f"Fetched {cid}: {entry['authors_short']} ({entry['year']}) - {entry['exact_title'][:80]}")
+
+# Clarify online-ahead-of-print vs future issue year for Ref 18 (PMID:42218595) via live PubMed XML
+if "PMID:42218595" in merged_map and merged_map["PMID:42218595"].get("year") == 2027:
+    try:
+        xml_str = fetch_text(
+            "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?"
+            + urllib.parse.urlencode({"db": "pubmed", "id": "42218595", "retmode": "xml"})
+        )
+        root_el = ET.fromstring(xml_str)
+        epub_y = root_el.findtext(".//ArticleDate[@DateType='Electronic']/Year") or root_el.findtext(".//PubMedPubDate[@PubStatus='pubmed']/Year")
+        if epub_y and epub_y.isdigit() and int(epub_y) < 2027:
+            merged_map["PMID:42218595"]["year_display"] = f"published online {epub_y}; issue 2027"
+            print(f"Annotated PMID:42218595 year_display = published online {epub_y}; issue 2027")
+    except Exception as exc:
+        print(f"Note: could not query epub date for PMID:42218595: {exc}")
+
 # Verify local_path physical existence for every entry claiming Retrieved Local Full Text
 for cid, e in merged_map.items():
     lp = e.get("local_path")
-    if lp:
+    if lp and not STANDALONE_BUNDLE:
         exists = (ROOT / lp).exists()
         if not exists:
             print(f"WARNING missing local_path for {cid}: {lp}")
@@ -161,12 +204,11 @@ for cid, e in merged_map.items():
 
 out = {
     "study": "psoriasis_relapse",
-    "purpose": "Merged canonical publication citation registry (Round 1 + Round 2 Verified Match + primary GEO dataset papers; zero Turn 1 UNVERIFIED paywalled entries)",
+    "purpose": "Merged canonical publication citation registry (Round 1 + Round 2 Verified Match + primary GEO dataset papers + foundational Lipsitch 2010 methodology; zero Turn 1 UNVERIFIED paywalled entries)",
     "audited_date": "2026-12-24",
     "excluded_unverified_ids": sorted(EXCLUDED_IDS),
     "citations": list(merged_map.values()),
 }
-out_path = ROOT / "studies/psoriasis_relapse/publication/citations_merged.json"
-out_path.parent.mkdir(parents=True, exist_ok=True)
-out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
-print(f"Wrote {len(out['citations'])} verified citations to {out_path}")
+OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+OUT_PATH.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+print(f"Wrote {len(out['citations'])} verified citations to {OUT_PATH}")

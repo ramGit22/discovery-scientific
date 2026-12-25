@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "If you use this reproducibility package, pre-registered protocols, or manuscript, please cite it as below."
+message: "If you use this reproducibility package, internally locked protocols, or manuscript, please cite it as below."
 type: dataset
-title: "Multi-Trial Bulk and Single-Cell Re-Analysis of Post-IL-23p19 Blockade Psoriasis Skin: Code, Pre-Registered Protocols, and Verification Outputs"
+title: "Multi-Trial Bulk and Single-Cell Re-Analysis of Post-IL-23p19 Blockade Psoriasis Skin: Code, Internally Locked Protocols, and Verification Outputs"
 doi: "10.5281/zenodo.25612751"
 authors:
   - family-names: "Karki"

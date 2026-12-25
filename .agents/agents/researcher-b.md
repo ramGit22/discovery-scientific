@@ -63,7 +63,7 @@ For the leading hypothesis and primary competitors, write explicit causal graphs
 - **Causal Path**: `Exposure / Initiating Trigger (X) -> Causal Mediator (M) -> Phenotypic Outcome (Y)`
 - **Confounders (`C`)**: Common causes `C -> X` and `C -> Y`. Name the **concrete measured variable from the actual Artifact 1 cohorts** for each `C` (e.g., baseline severity score, cell-type fraction, age, batch, prior therapy history), or state explicitly that none was identified.
 - **Colliders (`S`)**: Selection variables `X -> S <- Y` conditioned upon via survival, cohort entry, or gating that induce spurious correlations. Name the **concrete selection variable from the actual Artifact 1 cohorts** for each `S`, or state explicitly that none was identified.
-- **Biomarker vs. Driver Audit**: Determine whether proposed target `M` is a true causal node (`X -> M -> Y`, where `do(M)` alters `Y`) or a non-causal epiphenomenon (`X -> Y` and `X -> M`).
+- **Biomarker vs. Driver & Endpoint-Scope Audit**: Determine whether proposed target `M` is a true causal node (`X -> M -> Y`, where `do(M)` alters `Y`) or a non-causal epiphenomenon (`X -> Y` and `X -> M`). Flag any mismatch between whole-body clinical-trial endpoints and spatial/anatomical claims, or any cross-cohort/cross-platform comparison being treated as within-patient longitudinal kinetics.
 - **Attractor & Feedback Audit**: For any proposed self-sustaining loop (`A -> B -> A`), verify whether directional perturbation evidence exists for both arms and whether hysteresis persists after stimulus washout. Strip unsupported loops.
 
 #### B. Lightweight Pairwise Tournament & Anti-Kitchen-Sink Synthesis Check

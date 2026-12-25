@@ -796,6 +796,119 @@ Exploratory analysis of GSE212447 (62,058 QC cells; combined 113,988 QC cells) i
         ):
             self.assertIn(expected_code, codes, f"Missing expected error code {expected_code}; got {codes}")
 
+    def test_external_manuscript_and_peer_review_gates(self) -> None:
+        valid_ms = """# Clean Calibrated Preprint Title
+
+**ORCID:** [0009-0008-2340-5269](https://orcid.org/0009-0008-2340-5269)
+
+## Abstract
+**Results:** The tested bulk contrasts did not detect a persistent group-level signal at Week 48 (mean +0.086, 95% CI [-0.10, +0.27]). Stage 2 was ruled `INVALID / QC FAILED`; secondary single-cell findings are strictly exploratory [1].
+
+## 1. Introduction
+Background citing clinical trials and Lipsitch negative-control principles [1].
+
+## 2. Methods
+Statistical specification with exact locked parameters [1].
+
+## 3. Results
+Across-study crawl-out cohorts showed lower FOLR2 detection than the enzymatic comparator, consistent with under-recovery.
+
+## 4. Discussion
+We outline two proposed prospective falsification protocols (`Test #2A` and `Test #2B`) for future wet-lab testing.
+
+## 5. Data and Code Availability
+Archived at Zenodo DOI 10.5281/zenodo.25612751.
+
+## 6. References
+1. Lipsitch M et al. (2010). Negative controls: a tool for detecting confounding and bias in observational studies. Epidemiology. PMID:20335814.
+"""
+        res_ok = ca.validate_artifact("external_manuscript", self.write("ms_ok.md", valid_ms), round_dir=self.round_dir)
+        self.assertTrue(res_ok["passed"], f"Expected clean manuscript to pass, got: {res_ok['errors']}")
+
+        # Bad manuscript triggering overclaim, unregistered Tier-2 pre-reg, uncited Lipsitch, path leak, internal tag, out-of-range cite
+        bundle_code = self.round_dir / "zenodo_bundle" / "code"
+        bundle_code.mkdir(parents=True, exist_ok=True)
+        (bundle_code / "leaky_script.py").write_text('ROOT = r"C:\\Users\\alice\\repo"\n', encoding="utf-8")
+        bundle_ms = self.round_dir / "zenodo_bundle" / "manuscript"
+        bundle_ms.mkdir(parents=True, exist_ok=True)
+        (bundle_ms / "manuscript_biorxiv.md").write_text("![Fig 1](figures/fig1.png)\n", encoding="utf-8")
+        (self.round_dir / "zenodo_bundle" / "SHA256SUMS.txt").write_text("0" * 64 + "  code/leaky_script.py\n", encoding="utf-8")
+
+        bad_ms = """# Overclaimed Draft
+
+## Abstract
+Continuous therapy refuted bulk DC persistence and completely normalized ZIST [S8] [9].
+
+## 1. Introduction
+Using Lipsitch Negative-Control Calibration with `[ZENODO_DOI_PLACEHOLDER]`.
+
+## 2. Methods
+Ran script from C:\\Users\\alice\\project.
+
+## 3. Results
+48-hour crawl-out proved physically blind to macrophages.
+
+## 4. Discussion
+We pre-register two Tier-2 wet-lab falsifiers without any registry link.
+Falsification boundary: adjusted HR <= 1.25 (p > 0.10, AUC <= 0.58).
+
+## 5. Data and Code Availability
+See code.
+
+## 6. References
+1. Smith et al. (2025). Example paper.
+"""
+        res_bad = ca.validate_artifact("external_manuscript", self.write("ms_bad.md", bad_ms), round_dir=self.round_dir)
+        codes = {e["code"] for e in res_bad["errors"]}
+        for expected in (
+            "MS_DOI_PLACEHOLDER",
+            "MS_HARDCODED_LOCAL_PATH",
+            "MS_INTERNAL_TAG_LEAK",
+            "MS_OVERCLAIM_REFUTES",
+            "MS_OVERCLAIM_PROTOCOL_PROOF",
+            "MS_UNREGISTERED_PREREG_CLAIM",
+            "MS_UNCITED_LIPSITCH",
+            "MS_CITATION_INDEX_OUT_OF_RANGE",
+            "MS_BUNDLE_CODE_HARDCODED_PATH",
+            "MS_INVALID_NULL_PVAL_FALSIFICATION",
+            "MS_BUNDLE_BROKEN_FIGURE_LINK",
+            "MS_BUNDLE_SHA256_MISMATCH",
+            "MS_BUNDLE_SHA256_UNLISTED",
+        ):
+            self.assertIn(expected, codes, f"Missing expected manuscript gate code {expected}; got {codes}")
+
+        valid_pr = """# INDEPENDENT ADVERSARIAL PEER REVIEW REPORT (STAGE 5.5)
+
+## 1. Executive Assessment & Decision
+PEER REVIEW DECISION = MINOR REVISION
+
+## 2. Seven-Axis Review Matrix
+| Axis | Rating | Notes |
+| :--- | :---: | :--- |
+| 1. Clinical Scope | Pass | Verified |
+
+## 3. Major Concerns (Blocking Revision Required)
+None.
+
+## 4. Minor Concerns & Presentation Improvements
+- `REV-MIN-001`: Slightly increase table font size.
+
+## 5. Standalone Archive & Reproducibility Spot-Check
+Verified clean-room execution and GSM manifest.
+
+### Peer Review Self-Check Footer
+- Audited strictly blind to internal discovery-round drafts and SDVAS reports? Yes
+- All 7 adversarial review axes interrogated with concrete locators? Yes
+- Fail-closed decision obeyed (`ACCEPT` only if zero open `REV-MAJ-###` concerns)? Yes
+- Any rule skipped or compressed? None
+"""
+        pr_ok = ca.validate_artifact("peer_review", self.write("pr_ok.md", valid_pr), round_dir=self.round_dir)
+        self.assertTrue(pr_ok["passed"], f"Expected valid peer review to pass, got: {pr_ok['errors']}")
+
+        bad_pr = valid_pr.replace("MINOR REVISION", "ACCEPT").replace("None.", "- `REV-MAJ-001`: Unresolved overclaim in Abstract.")
+        pr_bad = ca.validate_artifact("peer_review", self.write("pr_bad.md", bad_pr), round_dir=self.round_dir)
+        self.assertIn("PR_ACCEPT_WITH_MAJOR_CONCERN", {e["code"] for e in pr_bad["errors"]})
+
 
 if __name__ == "__main__":
     unittest.main()
